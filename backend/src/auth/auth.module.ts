@@ -10,9 +10,11 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 @Module({
   imports: [
     ConfigModule,
+
     PassportModule.register({
       defaultStrategy: 'jwt',
     }),
+
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -24,8 +26,20 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       }),
     }),
   ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
-  exports: [AuthService, PassportModule],
+
+  controllers: [
+    AuthController,
+  ],
+
+  providers: [
+    AuthService,
+    JwtStrategy,
+  ],
+
+  exports: [
+    AuthService,
+    PassportModule,
+    JwtModule,
+  ],
 })
 export class AuthModule {}

@@ -1,6 +1,7 @@
 
 ---
 import Layout from "./Layout.astro";
+import BrandLogo from "../components/common/BrandLogo.astro";
 
 interface Props {
   title?: string;
@@ -8,142 +9,165 @@ interface Props {
 }
 
 const {
-  title = "ChatMod",
+  title = "Wydovibe",
   active = "mensajes"
 } = Astro.props;
 
 const menu = [
-  { id: "mensajes", nombre: "Mensajes", icono: "💬", url: "/app/mensajes/" },
-  { id: "contactos", nombre: "Contactos", icono: "👥", url: "/app/contactos/" },
-  { id: "comunidades", nombre: "Comunidades", icono: "🌐", url: "/app/comunidades/" },
-  { id: "notificaciones", nombre: "Notificaciones", icono: "🔔", url: "/app/notificaciones/" },
-  { id: "perfil", nombre: "Mi perfil", icono: "👤", url: "/app/perfil/" },
-  { id: "configuracion", nombre: "Configuración", icono: "⚙️", url: "/app/configuracion/" }
+  {
+    id: "mensajes",
+    nombre: "Chats",
+    url: "/app/mensajes/",
+    soloAdmin: false
+  },
+  {
+    id: "comunidades",
+    nombre: "Comunidades",
+    url: "/app/comunidades/",
+    soloAdmin: false
+  },
+  {
+    id: "meet",
+    nombre: "Meet",
+    url: "/app/meet/",
+    soloAdmin: false
+  },
+  {
+    id: "administracion",
+    nombre: "Administración",
+    url: "/app/administracion/",
+    soloAdmin: true
+  }
 ];
 ---
 
-<Layout title={`${title} | ChatMod`}>
-  <div class="flex min-h-screen bg-slate-50">
+<Layout title={`${title} | Wydovibe`}>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+  <div class="min-h-screen bg-slate-100 transition-colors duration-200 dark:bg-slate-950">
 
-    <aside class="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
+    <!-- BARRA SUPERIOR -->
+    <header class="sticky top-0 z-50 border-b border-slate-200 bg-white transition-colors duration-200 dark:border-slate-700 dark:bg-slate-900">
+      <div class="flex min-h-[64px] items-center justify-between gap-4 px-4 sm:px-6">
 
-      <a href="/app/mensajes/" class="flex h-20 items-center gap-3 border-b border-slate-100 px-6">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 font-black text-white">
-          C
-        </div>
+        <!-- LOGO -->
+        <BrandLogo href="/app/mensajes/" size="header" />
 
-        <span class="text-xl font-black text-slate-900">
-          Chat<span class="text-indigo-600">Mod</span>
-        </span>
-      </a>
-
-      <div class="flex-1 px-4 py-7">
-
-        <p class="mb-4 px-3 text-xs font-extrabold uppercase tracking-widest text-slate-400">
-          Menú principal
-        </p>
-
-        <nav class="space-y-2">
+        <!-- NAVEGACIÓN -->
+        <nav class="flex flex-1 items-center justify-center gap-2 overflow-x-auto" aria-label="Navegación principal">
           {menu.map((item) => (
             <a
+              id={item.id === 'administracion' ? 'nav-administracion' : undefined}
               href={item.url}
+              aria-current={active === item.id ? 'page' : undefined}
               class:list={[
-                "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition",
+                "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm",
+                item.soloAdmin ? 'hidden' : '',
                 active === item.id
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
+                  ? "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-violet-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-violet-400"
               ]}
             >
-              <span>{item.icono}</span>
+              <span class="nav-icon" aria-hidden="true">
+                {item.id === "mensajes" ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 4.75h14a2.25 2.25 0 0 1 2.25 2.25v8A2.25 2.25 0 0 1 19 17.25h-7.2l-4.3 3v-3H5A2.25 2.25 0 0 1 2.75 15V7A2.25 2.25 0 0 1 5 4.75Z" />
+                    <path d="m6.5 8 5.5 4 5.5-4" />
+                  </svg>
+                ) : item.id === "comunidades" ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="8" r="3" />
+                    <path d="M3.5 19v-1.2A4.8 4.8 0 0 1 8.3 13h1.4a4.8 4.8 0 0 1 4.8 4.8V19Z" />
+                    <path d="M16 5.3a3 3 0 0 1 0 5.8M17 13.2a4.7 4.7 0 0 1 3.5 4.6V19h-3" />
+                  </svg>
+                ) : item.id === 'meet' ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="6.5" width="12.5" height="11" rx="2" />
+                    <path d="m15.5 10 5-3v10l-5-3" />
+                    <circle cx="9.25" cy="12" r="2.1" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42" />
+                    <circle cx="12" cy="12" r="3.5" />
+                  </svg>
+                )}
+              </span>
               {item.nombre}
             </a>
           ))}
         </nav>
 
-      </div>
+        <!-- PERFIL, TEMA Y NOTIFICACIONES -->
+        <div class="flex shrink-0 items-center gap-2">
 
-      <div class="border-t border-slate-100 p-4">
-        <button
-          id="cerrar-sesion"
-          type="button"
-          class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-500 transition hover:bg-red-50"
-        >
-          <span>↪</span>
-          Cerrar sesión
-        </button>
-      </div>
-
-    </aside>
-
-    <div class="flex min-w-0 flex-1 flex-col">
-
-      <header class="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-5 sm:px-8">
-
-        <div>
-          <h1 class="text-lg font-extrabold text-slate-900">{title}</h1>
-          <p id="bienvenida-usuario" class="text-xs text-slate-400">
-            Bienvenido a ChatMod
-          </p>
-        </div>
-
-        <div class="flex items-center gap-3">
+          <a
+            href="/app/configuracion/"
+            aria-label="Configuración"
+            title="Configuración"
+            class="flex h-9 w-9 items-center justify-center rounded-full text-lg text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            ⚙
+          </a>
 
           <a
             href="/app/notificaciones/"
+            id="enlace-notificaciones"
             aria-label="Notificaciones"
-            class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-lg transition hover:bg-indigo-50"
+            class="relative flex h-9 w-9 items-center justify-center rounded-full text-lg text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             🔔
+            <span id="contador-notificaciones" class="hidden absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-red-500 px-1 text-center text-xs font-extrabold leading-4 text-white"></span>
           </a>
 
           <a
             href="/app/perfil/"
-            id="usuario-avatar"
-            aria-label="Mi perfil"
-            class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700"
+            id="usuario-espacio"
+            aria-label="Mi espacio y perfil"
+            class="flex items-center gap-2 rounded-full border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-800 transition hover:border-violet-200 hover:bg-violet-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
           >
-            U
+            <span>Mi espacio</span>
+            <span id="usuario-avatar" class="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-extrabold text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">U</span>
           </a>
+
+          <button
+            id="cerrar-sesion"
+            type="button"
+            class="rounded-lg px-2 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10 sm:px-3"
+          >
+            Salir
+          </button>
 
         </div>
+      </div>
 
-      </header>
+      <!-- BIENVENIDA: se omite en Meet para conservar la cabecera compacta del diseño. -->
+      {active !== "meet" && (
+        <div class="border-t border-slate-100 px-4 py-2 transition-colors dark:border-slate-700 sm:px-6">
+          <p id="bienvenida-usuario" data-user-content class="text-xs text-slate-500 dark:text-slate-400">
+            Hola, bienvenido a Wydovibe
+          </p>
+        </div>
+      )}
+    </header>
 
-      <nav class="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-        {menu.map((item) => (
-          <a
-            href={item.url}
-            class:list={[
-              "shrink-0 rounded-xl px-3 py-2 text-xs font-semibold",
-              active === item.id
-                ? "bg-indigo-600 text-white"
-                : "bg-slate-100 text-slate-600"
-            ]}
-          >
-            {item.icono} {item.nombre}
-          </a>
-        ))}
+    <!-- CONTENIDO -->
+    <main id="contenido-principal" tabindex="-1" class="app-main-content min-h-[calc(100vh-100px)] p-4 transition-colors duration-200 sm:p-5 lg:p-6">
+      <slot />
+    </main>
 
-        <button
-          id="cerrar-sesion-movil"
-          type="button"
-          class="shrink-0 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-600"
-        >
-          Cerrar sesión
-        </button>
-      </nav>
 
-      <main class="flex-1 p-5 sm:p-8">
-        <slot />
-      </main>
 
-    </div>
   </div>
 </Layout>
 
 <script>
+
   import { authGuard } from '../utils/auth.guard';
   import { authService } from '../services/api/auth.service';
+  import { notificacionesService } from '../services/api/notificaciones.service';
+  // ==========================================
+  // INICIALIZAR APLICACIÓN
+  // ==========================================
 
   async function inicializarAplicacion() {
     const autorizado = await authGuard.protegerRuta();
@@ -153,6 +177,10 @@ const menu = [
     }
 
     const usuario = authService.obtenerUsuarioGuardado();
+    const enlaceAdministracion = document.getElementById('nav-administracion');
+    if (enlaceAdministracion) {
+      enlaceAdministracion.classList.toggle('hidden', usuario?.rol !== 'administrador');
+    }
 
     if (usuario) {
       const bienvenida = document.getElementById('bienvenida-usuario');
@@ -163,29 +191,62 @@ const menu = [
       }
 
       if (avatar) {
-        const iniciales = usuario.nombre_completo
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((parte) => parte.charAt(0).toUpperCase())
-          .join('');
-
-        avatar.textContent = iniciales || 'U';
+        if (usuario.foto_perfil) {
+          avatar.innerHTML = `<img src="${String(usuario.foto_perfil).replace(/[&<>"']/g, '')}" alt="" class="h-7 w-7 rounded-full object-cover" />`;
+        } else {
+          const iniciales = usuario.nombre_completo
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((parte) => parte.charAt(0).toUpperCase())
+            .join('');
+          avatar.textContent = iniciales || 'U';
+        }
       }
     }
 
-    const cerrarSesion = () => {
-      authService.cerrarSesion();
-      window.location.replace('/login/');
+    const cerrarSesion = async () => {
+      const boton = document.getElementById('cerrar-sesion') as HTMLButtonElement | null;
+      if (boton) { boton.disabled = true; boton.textContent = 'Saliendo…'; }
+      try {
+        await authService.cerrarSesionRemota();
+      } finally {
+        window.location.replace('/login/');
+      }
     };
 
     document
       .getElementById('cerrar-sesion')
       ?.addEventListener('click', cerrarSesion);
 
-    document
-      .getElementById('cerrar-sesion-movil')
-      ?.addEventListener('click', cerrarSesion);
+    const actualizarContadorNotificaciones = async () => {
+      try {
+        const total = await notificacionesService.contarNoLeidas();
+        const contador = document.getElementById('contador-notificaciones');
+        if (contador) {
+          contador.textContent = total > 99 ? '99+' : String(total);
+          contador.classList.toggle('hidden', total === 0);
+          document.getElementById('enlace-notificaciones')?.setAttribute(
+            'aria-label', total ? `Notificaciones, ${total} sin leer` : 'Notificaciones'
+          );
+        }
+      } catch {
+        // La navegación no debe bloquearse si el contador no está disponible.
+      }
+    };
+
+    await actualizarContadorNotificaciones();
+    // Mantener actualizado el contador aunque los avisos lleguen desde otra vista o pestaña.
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void actualizarContadorNotificaciones();
+      }
+    }, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        void actualizarContadorNotificaciones();
+      }
+    });
   }
 
   inicializarAplicacion();

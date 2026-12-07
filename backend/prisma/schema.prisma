@@ -107,6 +107,7 @@ model mensaje_destinatarios {
   @@index([destinatario_id], map: "destinatario_id")
 }
 
+/// CHECK chk_destino_mensaje se conserva mediante la migración SQL versionada; Prisma no representa CHECK de MySQL.
 model mensajes {
   id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
   conversacion_id       BigInt?                 @db.UnsignedBigInt
@@ -128,6 +129,8 @@ model mensajes {
   @@unique([remitente_id, clave_idempotencia], map: "remitente_id")
   @@index([canal_id, creado_en], map: "idx_mensajes_canal")
   @@index([conversacion_id, creado_en], map: "idx_mensajes_conversacion")
+  @@index([remitente_id, creado_en], map: "idx_mensajes_remitente_fecha")
+  @@index([creado_en], map: "idx_mensajes_fecha")
 }
 
 model miembros_comunidad {
@@ -185,6 +188,7 @@ model permisos_canal {
   @@id([canal_id, rol])
 }
 
+/// CHECK chk_reportes_destino se gestiona en docs/SQL-CORRECCIONES-INTEGRIDAD.sql.
 model reportes {
   id                                               BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
   reportante_id                                    BigInt          @db.UnsignedBigInt
@@ -206,6 +210,8 @@ model reportes {
   @@index([reportante_id], map: "fk_reportes_reportante")
   @@index([revisado_por], map: "fk_reportes_revisor")
   @@index([usuario_reportado_id], map: "fk_reportes_usuario")
+  @@index([estado, creado_en], map: "idx_reportes_estado_fecha")
+  @@index([creado_en], map: "idx_reportes_fecha")
 }
 
 model sesiones {
@@ -257,6 +263,7 @@ model usuarios {
   foto_perfil                                                         String?                      @db.VarChar(500)
   biografia                                                           String?                      @db.VarChar(255)
   estado                                                              usuarios_estado              @default(activo)
+  suspendido_hasta                                                    DateTime?                    @db.DateTime(0)
   rol                                                                 usuarios_rol                 @default(usuario)
   ultimo_acceso                                                       DateTime?                    @db.DateTime(0)
   creado_en                                                           DateTime?                    @default(now()) @db.Timestamp(0)
@@ -271,14 +278,367 @@ model usuarios {
   mensajes                                                            mensajes[]
   miembros_comunidad                                                  miembros_comunidad[]
   notificaciones                                                      notificaciones[]
+  reuniones_creadas                                                   reuniones[]                  @relation("reuniones_creador")
+  participantes_reuniones                                              reuniones_participantes[]     @relation("reuniones_participantes_usuario")
   participantes_conversacion                                          participantes_conversacion[]
   reportes_reportes_reportante_idTousuarios                           reportes[]                   @relation("reportes_reportante_idTousuarios")
   reportes_reportes_revisado_porTousuarios                            reportes[]                   @relation("reportes_revisado_porTousuarios")
   reportes_reportes_usuario_reportado_idTousuarios                    reportes[]                   @relation("reportes_usuario_reportado_idTousuarios")
   sesiones                                                            sesiones[]
+  registros_administrativos                                             registros_administrativos[]
+  eventos_sistema                                                       eventos_sistema[]
+  proyectos_integrados_creados                                          proyectos_integrados[] @relation("proyectos_integrados_creador")
+  configuraciones_sistema_actualizadas                                  configuracion_sistema[] @relation("configuracion_sistema_actualizador")
   solicitudes_comunidad                                               solicitudes_comunidad[]
   solicitudes_contacto_solicitudes_contacto_remitente_idTousuarios    solicitudes_contacto[]       @relation("solicitudes_contacto_remitente_idTousuarios")
   solicitudes_contacto_solicitudes_contacto_destinatario_idTousuarios solicitudes_contacto[]       @relation("solicitudes_contacto_destinatario_idTousuarios")
+
+  @@index([estado, suspendido_hasta], map: "idx_usuarios_estado_suspension")
+  @@index([creado_en], map: "idx_usuarios_fecha")
+}
+
+model reuniones {
+  id                    BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  codigo                String                    @unique(map: "codigo") @db.VarChar(64)
+  nombre                String                    @db.VarChar(100)
+  creador_id            BigInt                    @db.UnsignedBigInt
+  estado                reuniones_estado           @default(activa)
+  acceso_por_enlace     Boolean                   @default(true)
+  creado_en             DateTime?                 @default(now()) @db.Timestamp(0)
+  finalizado_en         DateTime?                 @db.DateTime(0)
+  creador               usuarios                  @relation("reuniones_creador", fields: [creador_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "reuniones_ibfk_1")
+  participantes         reuniones_participantes[]
+
+  @@index([creador_id, estado, creado_en], map: "idx_reuniones_creador_estado")
+}
+
+model reuniones_participantes {
+  reunion_id            BigInt                         @db.UnsignedBigInt
+  usuario_id            BigInt                         @db.UnsignedBigInt
+  invitado_por          BigInt?                        @db.UnsignedBigInt
+  rol                   reuniones_participantes_rol   @default(invitado)
+  estado                reuniones_participantes_estado @default(invitado)
+  invitado_en           DateTime?                      @default(now()) @db.Timestamp(0)
+  unido_en              DateTime?                      @db.DateTime(0)
+  salio_en              DateTime?                      @db.DateTime(0)
+  reunion               reuniones                      @relation(fields: [reunion_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "reuniones_participantes_ibfk_1")
+  usuario               usuarios                       @relation("reuniones_participantes_usuario", fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "reuniones_participantes_ibfk_2")
+
+  @@id([reunion_id, usuario_id])
+  @@index([usuario_id, estado], map: "idx_reuniones_participantes_usuario_estado")
+}
+
+model configuracion_sistema {
+  id                              Int       @id @default(1) @db.UnsignedTinyInt
+  tamano_maximo_archivo_mb        Int       @default(20) @db.UnsignedSmallInt
+  maximo_caracteres_mensaje       Int       @default(5000) @db.UnsignedSmallInt
+  mensajes_por_minuto             Int       @default(30) @db.UnsignedSmallInt
+  reuniones_activas_por_usuario  Int       @default(3) @db.UnsignedTinyInt
+  actualizado_por                 BigInt?   @db.UnsignedBigInt
+  actualizado_en                  DateTime  @default(now()) @updatedAt @db.DateTime(0)
+  actualizador                    usuarios? @relation("configuracion_sistema_actualizador", fields: [actualizado_por], references: [id], onDelete: SetNull, onUpdate: Restrict)
+
+  @@index([actualizado_por], map: "idx_configuracion_actualizador")
+}
+
+model proyectos_integrados {
+  id                    BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  identificador         String                       @unique(map: "uq_proyectos_integrados_identificador") @db.Char(36)
+  nombre                String                       @db.VarChar(120)
+  descripcion           String?                      @db.VarChar(500)
+  url_base_api          String                       @db.VarChar(500)
+  url_websocket         String                       @db.VarChar(500)
+  origen_permitido      String                       @db.VarChar(500)
+  adaptador_persistencia String                      @db.VarChar(40)
+  client_id             String                       @unique(map: "uq_proyectos_integrados_client_id") @db.VarChar(64)
+  secreto_hash          String                       @db.Char(64)
+  permisos               proyectos_integrados_permisos[]
+  usuarios_externos      integraciones_usuarios[]
+  conversaciones_externas integraciones_conversaciones[]
+  mensajes_externos      integraciones_mensajes[]
+  comunidades_externas   integraciones_comunidades[]
+  solicitudes_comunidad_externas integraciones_solicitudes_comunidad[]
+  canales_comunidad_externos integraciones_canales[]
+  mensajes_canal_externos integraciones_mensajes_canal[]
+  reuniones_externas     integraciones_reuniones[]
+  senales_meet           integraciones_meet_senales[]
+  estado                proyectos_integrados_estado  @default(activo)
+  ultima_validacion_ok  Boolean                      @default(false)
+  ultimo_error          String?                      @db.VarChar(500)
+  ultimo_chequeo        DateTime?                    @db.DateTime(0)
+  creado_por            BigInt                       @db.UnsignedBigInt
+  creado_en             DateTime                     @default(now()) @db.Timestamp(0)
+  actualizado_en        DateTime                     @default(now()) @db.Timestamp(0)
+  creador               usuarios                     @relation("proyectos_integrados_creador", fields: [creado_por], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([estado, creado_en], map: "idx_proyectos_integrados_estado")
+  @@index([creado_en], map: "idx_proyectos_integrados_fecha")
+  @@index([creado_por], map: "idx_proyectos_integrados_creador")
+}
+
+model registros_administrativos {
+  id                 BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  administrador_id  BigInt   @db.UnsignedBigInt
+  accion             String   @db.VarChar(80)
+  entidad            String   @db.VarChar(80)
+  entidad_id         String?  @db.VarChar(100)
+  detalle            String?  @db.VarChar(500)
+  creado_en          DateTime @default(now()) @db.Timestamp(0)
+  administrador      usuarios @relation(fields: [administrador_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([creado_en], map: "idx_registros_admin_fecha")
+  @@index([administrador_id, creado_en], map: "idx_registros_admin_actor")
+  @@index([entidad, entidad_id], map: "idx_registros_admin_entidad")
+}
+
+model eventos_sistema {
+  id          BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  categoria   eventos_sistema_categoria
+  nivel       eventos_sistema_nivel     @default(info)
+  origen      String                    @db.VarChar(80)
+  codigo      String                    @db.VarChar(80)
+  detalle     String?                   @db.VarChar(500)
+  usuario_id  BigInt?                   @db.UnsignedBigInt
+  creado_en   DateTime                  @default(now()) @db.Timestamp(0)
+  usuario     usuarios?                 @relation(fields: [usuario_id], references: [id], onDelete: SetNull, onUpdate: Restrict)
+
+  @@index([categoria, creado_en], map: "idx_eventos_categoria_fecha")
+  @@index([creado_en], map: "idx_eventos_fecha")
+  @@index([nivel, creado_en], map: "idx_eventos_nivel_fecha")
+  @@index([usuario_id, creado_en], map: "idx_eventos_usuario_fecha")
+}
+
+
+
+model proyectos_integrados_permisos {
+  id          BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id BigInt              @db.UnsignedBigInt
+  permiso     String              @db.VarChar(40)
+  creado_en   DateTime            @default(now()) @db.Timestamp(0)
+  proyecto    proyectos_integrados @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([proyecto_id, permiso], map: "uq_proyecto_permiso")
+  @@index([proyecto_id], map: "idx_proyecto_permisos_proyecto")
+}
+
+model integraciones_usuarios {
+  id                  BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id         BigInt                       @db.UnsignedBigInt
+  usuario_externo_id  String                       @db.VarChar(120)
+  nombre              String                       @db.VarChar(120)
+  correo              String?                      @db.VarChar(150)
+  foto_url            String?                      @db.VarChar(500)
+  creado_en           DateTime                     @default(now()) @db.Timestamp(0)
+  actualizado_en      DateTime                     @default(now()) @updatedAt @db.Timestamp(0)
+  proyecto            proyectos_integrados         @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  conversaciones      integraciones_conversaciones[]
+  conversaciones_participante integraciones_participantes_conversacion[]
+  mensajes            integraciones_mensajes[]
+  comunidades_creadas integraciones_comunidades[] @relation("integraciones_comunidades_creador")
+  membresias_comunidad integraciones_miembros_comunidad[]
+  solicitudes_comunidad integraciones_solicitudes_comunidad[]
+  canales_creados integraciones_canales[] @relation("integraciones_canales_creador")
+  mensajes_canal integraciones_mensajes_canal[]
+  reuniones_creadas integraciones_reuniones[] @relation("integraciones_reuniones_creador")
+  participaciones_reunion integraciones_reuniones_participantes[]
+  senales_enviadas integraciones_meet_senales[] @relation("integraciones_meet_senal_remitente")
+  senales_recibidas integraciones_meet_senales[] @relation("integraciones_meet_senal_destinatario")
+
+  @@unique([proyecto_id, usuario_externo_id], map: "uq_integraciones_usuario_externo")
+  @@index([proyecto_id, creado_en], map: "idx_integraciones_usuarios_proyecto_fecha")
+}
+
+model integraciones_conversaciones {
+  id                    BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id           BigInt                    @db.UnsignedBigInt
+  usuario_integracion_id BigInt                   @db.UnsignedBigInt
+  asunto                String?                   @db.VarChar(160)
+  tipo                  String                    @default("soporte") @db.VarChar(20)
+  estado                String                    @default("abierta") @db.VarChar(20)
+  creado_en             DateTime                  @default(now()) @db.Timestamp(0)
+  actualizado_en        DateTime                  @default(now()) @updatedAt @db.Timestamp(0)
+  proyecto              proyectos_integrados      @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  usuario               integraciones_usuarios    @relation(fields: [usuario_integracion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  mensajes              integraciones_mensajes[]
+  participantes         integraciones_participantes_conversacion[]
+
+  @@index([proyecto_id, usuario_integracion_id, actualizado_en], map: "idx_integraciones_conversaciones_usuario")
+  @@index([proyecto_id, tipo, actualizado_en], map: "idx_integraciones_conversaciones_tipo")
+}
+
+model integraciones_participantes_conversacion {
+  conversacion_id        BigInt                      @db.UnsignedBigInt
+  usuario_integracion_id BigInt                      @db.UnsignedBigInt
+  unido_en               DateTime                    @default(now()) @db.Timestamp(0)
+  ultimo_leido_en        DateTime?                   @db.DateTime(0)
+  conversacion           integraciones_conversaciones @relation(fields: [conversacion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  usuario                integraciones_usuarios      @relation(fields: [usuario_integracion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([conversacion_id, usuario_integracion_id])
+  @@index([usuario_integracion_id, unido_en], map: "idx_integraciones_participantes_usuario")
+}
+
+model integraciones_mensajes {
+  id                     BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id            BigInt                       @db.UnsignedBigInt
+  conversacion_id        BigInt                       @db.UnsignedBigInt
+  usuario_integracion_id BigInt                       @db.UnsignedBigInt
+  autor_tipo             String                       @default("usuario") @db.VarChar(20)
+  contenido              String                       @db.Text
+  creado_en              DateTime                     @default(now()) @db.Timestamp(0)
+  proyecto               proyectos_integrados         @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  conversacion           integraciones_conversaciones @relation(fields: [conversacion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  usuario                integraciones_usuarios       @relation(fields: [usuario_integracion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([proyecto_id, conversacion_id, creado_en], map: "idx_integraciones_mensajes_conversacion")
+}
+
+model integraciones_comunidades {
+  id                  BigInt                           @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id         BigInt                           @db.UnsignedBigInt
+  nombre              String                           @db.VarChar(120)
+  descripcion         String?                          @db.Text
+  privacidad          String                           @default("publica") @db.VarChar(20)
+  creador_usuario_id  BigInt                           @db.UnsignedBigInt
+  creado_en           DateTime                         @default(now()) @db.Timestamp(0)
+  actualizado_en      DateTime                         @default(now()) @updatedAt @db.Timestamp(0)
+  proyecto            proyectos_integrados             @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  creador             integraciones_usuarios           @relation("integraciones_comunidades_creador", fields: [creador_usuario_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  miembros            integraciones_miembros_comunidad[]
+  solicitudes         integraciones_solicitudes_comunidad[]
+  canales             integraciones_canales[]
+
+  @@index([proyecto_id, privacidad, nombre], map: "idx_integraciones_comunidades_proyecto")
+  @@index([creador_usuario_id], map: "idx_integraciones_comunidades_creador")
+}
+
+model integraciones_miembros_comunidad {
+  comunidad_id          BigInt                 @db.UnsignedBigInt
+  usuario_integracion_id BigInt                @db.UnsignedBigInt
+  rol                   String                 @default("miembro") @db.VarChar(20)
+  unido_en              DateTime               @default(now()) @db.Timestamp(0)
+  comunidad             integraciones_comunidades @relation(fields: [comunidad_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  usuario               integraciones_usuarios   @relation(fields: [usuario_integracion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([comunidad_id, usuario_integracion_id])
+  @@index([usuario_integracion_id], map: "idx_integraciones_miembros_usuario")
+}
+
+model integraciones_solicitudes_comunidad {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id           BigInt                  @db.UnsignedBigInt
+  comunidad_id          BigInt                  @db.UnsignedBigInt
+  usuario_integracion_id BigInt                 @db.UnsignedBigInt
+  estado                String                  @default("pendiente") @db.VarChar(20)
+  creado_en             DateTime                @default(now()) @db.Timestamp(0)
+  respondido_en         DateTime?               @db.DateTime(0)
+  proyecto              proyectos_integrados    @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  comunidad             integraciones_comunidades @relation(fields: [comunidad_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  usuario               integraciones_usuarios  @relation(fields: [usuario_integracion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([comunidad_id, usuario_integracion_id], map: "uq_integraciones_solicitud_comunidad_usuario")
+  @@index([proyecto_id, comunidad_id, estado], map: "idx_integraciones_solicitudes_estado")
+}
+
+model integraciones_canales {
+  id             BigInt                         @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id    BigInt                         @db.UnsignedBigInt
+  comunidad_id   BigInt                         @db.UnsignedBigInt
+  nombre         String                         @db.VarChar(100)
+  descripcion    String?                        @db.VarChar(255)
+  tipo           String                         @default("texto") @db.VarChar(20)
+  orden          Int                            @default(0)
+  creado_por     BigInt                         @db.UnsignedBigInt
+  creado_en      DateTime                       @default(now()) @db.Timestamp(0)
+  proyecto       proyectos_integrados           @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  comunidad      integraciones_comunidades      @relation(fields: [comunidad_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  creador        integraciones_usuarios         @relation("integraciones_canales_creador", fields: [creado_por], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  permisos       integraciones_permisos_canal[]
+  mensajes       integraciones_mensajes_canal[]
+
+  @@index([proyecto_id, comunidad_id, orden], map: "idx_integraciones_canales_comunidad")
+  @@index([creado_por], map: "idx_integraciones_canales_creador")
+}
+
+model integraciones_permisos_canal {
+  canal_id          BigInt                @db.UnsignedBigInt
+  rol               String                @db.VarChar(20)
+  puede_ver         Boolean               @default(true)
+  puede_escribir    Boolean               @default(true)
+  puede_administrar Boolean               @default(false)
+  canal             integraciones_canales @relation(fields: [canal_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([canal_id, rol])
+}
+
+model integraciones_mensajes_canal {
+  id                     BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id            BigInt                 @db.UnsignedBigInt
+  canal_id               BigInt                 @db.UnsignedBigInt
+  usuario_integracion_id BigInt                 @db.UnsignedBigInt
+  contenido              String                 @db.Text
+  creado_en              DateTime               @default(now()) @db.Timestamp(0)
+  proyecto               proyectos_integrados   @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  canal                  integraciones_canales  @relation(fields: [canal_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  usuario                integraciones_usuarios @relation(fields: [usuario_integracion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([proyecto_id, canal_id, id], map: "idx_integraciones_mensajes_canal")
+  @@index([usuario_integracion_id], map: "idx_integraciones_mensajes_canal_usuario")
+}
+
+model integraciones_reuniones {
+  id                    BigInt                                @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id           BigInt                                @db.UnsignedBigInt
+  codigo                String                                @db.VarChar(64)
+  nombre                String                                @db.VarChar(100)
+  creador_usuario_id    BigInt                                @db.UnsignedBigInt
+  estado                String                                @default("activa") @db.VarChar(20)
+  acceso_por_enlace     Boolean                               @default(true)
+  max_participantes     Int                                   @default(6) @db.UnsignedTinyInt
+  creado_en             DateTime                              @default(now()) @db.Timestamp(0)
+  finalizado_en         DateTime?                             @db.DateTime(0)
+  proyecto              proyectos_integrados                  @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  creador               integraciones_usuarios                @relation("integraciones_reuniones_creador", fields: [creador_usuario_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  participantes         integraciones_reuniones_participantes[]
+  senales               integraciones_meet_senales[]
+
+  @@unique([proyecto_id, codigo], map: "uq_integraciones_reunion_codigo")
+  @@index([proyecto_id, estado, creado_en], map: "idx_integraciones_reuniones_estado")
+  @@index([creador_usuario_id, estado], map: "idx_integraciones_reuniones_creador")
+}
+
+model integraciones_reuniones_participantes {
+  reunion_id             BigInt                 @db.UnsignedBigInt
+  usuario_integracion_id  BigInt                 @db.UnsignedBigInt
+  rol                    String                 @default("invitado") @db.VarChar(20)
+  estado                 String                 @default("invitado") @db.VarChar(20)
+  invitado_en            DateTime               @default(now()) @db.Timestamp(0)
+  unido_en               DateTime?              @db.DateTime(0)
+  salio_en               DateTime?              @db.DateTime(0)
+  ultimo_latido          DateTime?              @db.DateTime(0)
+  reunion                integraciones_reuniones @relation(fields: [reunion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  usuario                integraciones_usuarios  @relation(fields: [usuario_integracion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([reunion_id, usuario_integracion_id])
+  @@index([usuario_integracion_id, estado], map: "idx_integraciones_meet_usuario_estado")
+}
+
+model integraciones_meet_senales {
+  id                       BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  proyecto_id              BigInt                  @db.UnsignedBigInt
+  reunion_id               BigInt                  @db.UnsignedBigInt
+  remitente_usuario_id     BigInt                  @db.UnsignedBigInt
+  destinatario_usuario_id  BigInt                  @db.UnsignedBigInt
+  tipo                     String                  @db.VarChar(20)
+  payload                  String                  @db.LongText
+  creado_en                DateTime                @default(now()) @db.Timestamp(0)
+  proyecto                 proyectos_integrados    @relation(fields: [proyecto_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  reunion                  integraciones_reuniones @relation(fields: [reunion_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  remitente                integraciones_usuarios  @relation("integraciones_meet_senal_remitente", fields: [remitente_usuario_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  destinatario             integraciones_usuarios  @relation("integraciones_meet_senal_destinatario", fields: [destinatario_usuario_id], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([proyecto_id, reunion_id, destinatario_usuario_id, id], map: "idx_integraciones_meet_senales_destino")
+  @@index([creado_en], map: "idx_integraciones_meet_senales_fecha")
 }
 
 enum configuracion_usuario_privacidad_perfil {
@@ -382,4 +742,50 @@ enum usuarios_estado {
 enum usuarios_rol {
   usuario
   administrador
+}
+
+
+enum reuniones_estado {
+  activa
+  finalizada
+}
+
+enum reuniones_participantes_rol {
+  anfitrion
+  invitado
+}
+
+enum proyectos_integrados_estado {
+  activo
+  inactivo
+}
+
+enum eventos_sistema_categoria {
+  conexion
+  error
+  uso
+}
+
+enum eventos_sistema_nivel {
+  info
+  advertencia
+  error
+}
+
+enum reuniones_participantes_estado {
+  invitado
+  participando
+  salio
+}
+
+
+// Contador compartido para aplicar rate limiting de traducciones entre instancias.
+// Las restricciones CHECK de mensajes/reportes se mantienen en SQL versionado.
+model rate_limits_traduccion {
+  ip_hash         String   @id @db.Char(64)
+  ventana_inicio  BigInt   @db.UnsignedBigInt
+  solicitudes     Int      @default(0) @db.UnsignedSmallInt
+  actualizado_en  DateTime @default(now()) @updatedAt @db.Timestamp(0)
+
+  @@index([actualizado_en], map: "idx_rate_limits_traduccion_actualizado")
 }

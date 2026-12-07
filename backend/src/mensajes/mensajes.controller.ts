@@ -51,11 +51,13 @@ export class MensajesController {
     @Req() req: RequestConUsuario,
     @Param('conversacionId') conversacionId: string,
     @Query('limite') limite?: string,
+    @Query('antesDe') antesDe?: string,
   ) {
     return this.mensajesService.listarMensajes(
       req.user.id,
       conversacionId,
       limite,
+      antesDe,
     );
   }
 
@@ -77,11 +79,13 @@ export class MensajesController {
     @Req() req: RequestConUsuario,
     @Param('canalId') canalId: string,
     @Query('limite') limite?: string,
+    @Query('antesDe') antesDe?: string,
   ) {
     return this.mensajesService.listarMensajesCanal(
       req.user.id,
       canalId,
       limite,
+      antesDe,
     );
   }
 

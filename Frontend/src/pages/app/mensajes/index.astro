@@ -1,1042 +1,1939 @@
-
 ---
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
 <AppLayout title="Chats" active="mensajes">
-  <section class="chat-page">
-    <div class="chat-heading">
+  <section class="chat-page" aria-label="Mensajería Wydovibe">
+    <header class="chat-page-heading">
       <div>
         <p class="chat-eyebrow">TU ESPACIO PERSONAL</p>
-        <h2>Chats</h2>
+        <h1>Chats</h1>
+        <p class="chat-intro">Conversaciones privadas y grupos en un solo lugar.</p>
       </div>
+      <div class="heading-actions">
+        <span id="estado-conexion" class="connection-pill is-connecting" role="status">
+          <span class="connection-dot"></span>
+          Conectando…
+        </span>
+        <button id="btn-actualizar-conversaciones" class="secondary-button" type="button" data-feedback-managed="true">
+          ↻ Actualizar
+        </button>
+      </div>
+    </header>
 
-      <input
-        id="buscar-conversaciones"
-        class="chat-search"
-        type="search"
-        placeholder="⌕ Buscar personas, mensajes..."
-        autocomplete="off"
-      />
-    </div>
-
-    <div class="chat-container">
-      <aside class="conversation-sidebar">
-        <div class="sidebar-title">
-          <span>Conversaciones</span>
-          <span id="contador-conversaciones" class="conversation-count">0</span>
+    <div class="chat-shell">
+      <aside class="conversation-sidebar" aria-label="Lista de conversaciones">
+        <div class="sidebar-heading">
+          <div>
+            <h2>Conversaciones</h2>
+            <p><span id="contador-conversaciones">0</span> chats</p>
+          </div>
+          <a href="/app/contactos/" class="contacts-shortcut" aria-label="Ir a Contactos" title="Ir a Contactos">Contactos</a>
         </div>
 
-        <div id="lista-conversaciones" class="conversation-list">
-          <p class="loading-text">Cargando conversaciones...</p>
+        <label class="search-wrapper" for="buscar-conversaciones">
+          <span aria-hidden="true">⌕</span>
+          <input
+            id="buscar-conversaciones"
+            type="search"
+            placeholder="Buscar chats o mensajes…"
+            autocomplete="off"
+            aria-label="Buscar conversaciones y mensajes"
+          />
+          <button id="limpiar-busqueda" type="button" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
+        </label>
+
+        <div id="lista-conversaciones" data-user-content class="conversation-list" aria-live="polite">
+          <p class="state-message">Cargando conversaciones…</p>
         </div>
 
-        <a href="/app/contactos/" class="new-chat-button">
-          <span>+</span>
-          Nuevo chat
-        </a>
+        <div class="sidebar-actions">
+          <a href="/app/contactos/" class="primary-button"><span aria-hidden="true">＋</span> Nuevo chat</a>
+          <button id="btn-crear-grupo" class="secondary-button" type="button" data-feedback-managed="true">Crear grupo</button>
+        </div>
       </aside>
 
       <section class="chat-main">
-        <div id="chat-vacio" class="chat-empty">
-          <div class="empty-icon">▣</div>
-          <h3>Bienvenido a ChatMod</h3>
-          <p>Selecciona una conversación para comenzar a chatear.</p>
-          <a href="/app/contactos/">Buscar contactos</a>
-        </div>
+        <section id="chat-vacio" class="chat-empty" aria-live="polite">
+          <div class="empty-illustration" aria-hidden="true">✉</div>
+          <h2>Tu espacio de conversación</h2>
+          <p>Selecciona un chat de la lista o inicia una conversación con uno de tus contactos.</p>
+          <a href="/app/contactos/" class="primary-button">Buscar contactos</a>
+        </section>
 
-        <div id="chat-activo" class="active-chat hidden">
-          <header class="chat-header">
-            <div class="chat-user">
-              <div id="chat-avatar" class="avatar">C</div>
-
-              <div>
-                <h3 id="chat-nombre">Conversación</h3>
-                <p id="chat-estado">Chat privado</p>
+        <section id="chat-activo" class="active-chat hidden" aria-label="Conversación activa">
+          <header class="active-chat-header">
+            <div class="chat-identity">
+              <div id="chat-avatar" class="avatar avatar-large" aria-hidden="true">C</div>
+              <div class="chat-identity-copy">
+                <h2 id="chat-nombre" data-user-content>Conversación</h2>
+                <p id="chat-estado" data-user-content>Chat privado</p>
               </div>
+              <button id="btn-ver-perfil-contacto" class="profile-shortcut hidden" type="button" data-feedback-managed="true">Ver perfil</button>
+            </div>
+            <div class="active-chat-actions">
+              <button id="btn-administrar-grupo" class="secondary-button hidden" type="button" data-feedback-managed="true">Administrar grupo</button>
+              <button id="btn-recargar-mensajes" class="icon-action" type="button" title="Actualizar mensajes" aria-label="Actualizar mensajes" data-feedback-managed="true">↻</button>
             </div>
           </header>
 
-          <div id="chat-mensajes" class="messages-area">
-            <p class="loading-text">Cargando mensajes...</p>
+          <div id="aviso-desconexion" class="offline-banner hidden" role="status">
+            Sin conexión en tiempo real. Los mensajes pendientes se pueden reintentar cuando vuelva la conexión.
           </div>
 
-          <form id="form-enviar-mensaje" class="message-form">
-            <input
-              id="input-mensaje"
-              type="text"
-              maxlength="5000"
-              placeholder="Escribe un mensaje..."
-              autocomplete="off"
-            />
+          <div class="history-toolbar">
+            <button id="btn-cargar-anteriores" class="text-button hidden" type="button" data-feedback-managed="true">↑ Cargar mensajes anteriores</button>
+            <span id="estado-historial" class="history-hint" aria-live="polite"></span>
+          </div>
 
-            <button id="btn-enviar-mensaje" type="submit">
-              Enviar ➤
-            </button>
+          <div id="chat-mensajes" data-user-content class="messages-area" role="log" aria-live="polite" aria-relevant="additions text">
+            <p class="state-message">Selecciona una conversación para ver sus mensajes.</p>
+          </div>
+
+          <div id="aviso-solo-lectura" class="read-only-banner hidden" role="status">
+            Tienes permiso para leer esta conversación, pero no para enviar mensajes.
+          </div>
+
+          <div id="aviso-adjunto-pendiente" class="attachment-retry hidden" role="alert">
+            <span id="texto-adjunto-pendiente">El mensaje se envió, pero el archivo no se adjuntó.</span>
+            <button id="btn-reintentar-adjunto" type="button" data-feedback-managed="true">Reintentar archivo</button>
+          </div>
+
+          <form id="form-enviar-mensaje" class="composer" novalidate>
+            <div id="archivo-seleccionado" class="selected-file hidden">
+              <span id="nombre-archivo-seleccionado"></span>
+              <button id="btn-quitar-archivo" type="button" aria-label="Quitar archivo seleccionado" data-feedback-managed="true">×</button>
+            </div>
+            <div class="composer-row">
+              <input
+                id="input-adjunto"
+                class="visually-hidden"
+                type="file"
+                accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.webm,.ogg,.mp3,.wav,.m4a"
+              />
+              <button id="btn-adjuntar" class="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar archivo" data-feedback-managed="true">📎</button>
+              <button id="btn-grabar-audio" class="attach-button audio-record-button" type="button" aria-label="Grabar audio" title="Grabar audio" data-feedback-managed="true">🎙️</button>
+              <span id="estado-grabacion-audio" class="recording-status hidden" role="status">Grabando…</span>
+              <textarea
+                id="input-mensaje"
+                rows="1"
+                maxlength="5000"
+                placeholder="Escribe un mensaje… (Enter para enviar)"
+                aria-label="Escribe un mensaje"
+              ></textarea>
+              <span id="contador-caracteres" class="character-count">0/5000</span>
+              <button id="btn-enviar-mensaje" class="send-button" type="submit" data-feedback-managed="true">Enviar <span aria-hidden="true">➤</span></button>
+            </div>
+            <p class="composer-help">Máximo 5000 caracteres · Archivos de hasta 20 MB · Shift + Enter para nueva línea</p>
           </form>
-
-          <p id="mensaje-error" class="message-error"></p>
-        </div>
+          <div id="mensaje-error" class="message-feedback" role="alert" aria-live="assertive"></div>
+        </section>
       </section>
     </div>
   </section>
+
+  <dialog id="dialog-crear-grupo" class="chat-dialog">
+    <form id="form-crear-grupo" method="dialog">
+      <div class="dialog-heading">
+        <div><p class="chat-eyebrow">NUEVA CONVERSACIÓN</p><h2>Crear grupo privado</h2></div>
+        <button class="dialog-close" type="button" data-close-dialog="dialog-crear-grupo" aria-label="Cerrar" data-feedback-managed="true">×</button>
+      </div>
+      <label class="field-label" for="nuevo-grupo-nombre">Nombre del grupo</label>
+      <input id="nuevo-grupo-nombre" data-wydovibe-suggest class="dialog-input" type="text" maxlength="120" minlength="3" required placeholder="Ej. Equipo de proyecto" />
+      <label class="field-label" for="nuevo-grupo-descripcion">Descripción (opcional)</label>
+      <textarea id="nuevo-grupo-descripcion" class="dialog-input dialog-textarea" maxlength="255" rows="2" placeholder="¿De qué trata este grupo?"></textarea>
+      <div class="field-label">Añadir contactos aceptados</div>
+      <div id="contactos-para-grupo" class="contact-picker"><p class="state-message">Cargando contactos…</p></div>
+      <p id="error-crear-grupo" class="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close-dialog="dialog-crear-grupo" data-feedback-managed="true">Cancelar</button>
+        <button id="btn-confirmar-crear-grupo" class="primary-button" type="submit" data-feedback-managed="true">Crear grupo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-administrar-grupo" class="chat-dialog group-dialog">
+    <div>
+      <div class="dialog-heading">
+        <div><p class="chat-eyebrow">CONFIGURACIÓN</p><h2>Administrar grupo</h2></div>
+        <button class="dialog-close" type="button" data-close-dialog="dialog-administrar-grupo" aria-label="Cerrar" data-feedback-managed="true">×</button>
+      </div>
+      <form id="form-editar-grupo" class="group-edit-form">
+        <label class="field-label" for="editar-grupo-nombre">Nombre</label>
+        <input id="editar-grupo-nombre" data-wydovibe-suggest class="dialog-input" type="text" minlength="3" maxlength="120" required />
+        <label class="field-label" for="editar-grupo-descripcion">Descripción</label>
+        <textarea id="editar-grupo-descripcion" class="dialog-input dialog-textarea" rows="2" maxlength="255"></textarea>
+        <button class="primary-button" type="submit" data-feedback-managed="true">Guardar información</button>
+      </form>
+      <div class="group-members-section">
+        <h3>Participantes</h3>
+        <div id="lista-miembros-grupo" data-user-content class="group-members-list"></div>
+      </div>
+      <div id="seccion-agregar-participantes" class="group-add-section">
+        <h3>Añadir contactos</h3>
+        <div id="contactos-para-agregar" class="contact-picker compact-picker"><p class="state-message">Cargando contactos…</p></div>
+        <button id="btn-agregar-participantes" class="secondary-button" type="button" data-feedback-managed="true">Añadir seleccionados</button>
+      </div>
+      <section id="seccion-eliminar-grupo" class="group-danger-section hidden" aria-labelledby="titulo-eliminar-grupo">
+        <div><h3 id="titulo-eliminar-grupo">Zona de peligro</h3><p>Eliminar el grupo borrará su historial, participantes y adjuntos. Esta acción no se puede deshacer.</p></div>
+        <button id="btn-eliminar-grupo" class="danger-button" type="button" data-feedback-managed="true">Eliminar grupo</button>
+      </section>
+      <p id="error-administrar-grupo" class="dialog-error" role="alert"></p>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-perfil-contacto" class="chat-dialog contact-profile-dialog">
+    <div>
+      <div class="dialog-heading"><div><p class="chat-eyebrow">CONTACTO</p><h2>Perfil</h2></div><button class="dialog-close" type="button" id="cerrar-perfil-contacto" aria-label="Cerrar perfil" data-feedback-managed="true">×</button></div>
+      <div class="contact-profile-summary"><div id="perfil-contacto-avatar" class="contact-profile-avatar">U</div><div><h3 id="perfil-contacto-nombre">Usuario</h3><p id="perfil-contacto-usuario">@usuario</p></div></div>
+      <p id="perfil-contacto-biografia" class="contact-profile-bio">Sin biografía.</p>
+      <p id="perfil-contacto-error" class="dialog-error" role="alert"></p>
+      <div class="dialog-actions"><button id="cerrar-perfil-contacto-secundario" class="secondary-button" type="button" data-feedback-managed="true">Cerrar</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-reportar-mensaje" class="chat-dialog">
+    <form id="form-reportar-mensaje" method="dialog">
+      <div class="dialog-heading"><div><p class="chat-eyebrow">SEGURIDAD</p><h2>Reportar mensaje</h2></div><button class="dialog-close" type="button" id="cerrar-reportar-mensaje" aria-label="Cerrar" data-feedback-managed="true">×</button></div>
+      <input id="mensaje-reportado-id" type="hidden" />
+      <label class="field-label" for="motivo-reporte-mensaje">Motivo</label>
+      <select id="motivo-reporte-mensaje" class="dialog-input" required><option value="spam">Spam</option><option value="acoso">Acoso</option><option value="contenido_inapropiado">Contenido inapropiado</option><option value="suplantacion">Suplantación de identidad</option><option value="otro">Otro</option></select>
+      <label class="field-label" for="descripcion-reporte-mensaje">Descripción (opcional)</label>
+      <textarea id="descripcion-reporte-mensaje" class="dialog-input dialog-textarea" rows="3" maxlength="5000" placeholder="Describe por qué este mensaje debe revisarse…"></textarea>
+      <p id="error-reporte-mensaje" class="dialog-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="secondary-button" id="cancelar-reporte-mensaje" data-feedback-managed="true">Cancelar</button><button type="submit" class="primary-button" id="confirmar-reporte-mensaje" data-feedback-managed="true">Enviar reporte</button></div>
+    </form>
+  </dialog>
 </AppLayout>
 
-<style>
-  .chat-page {
-    width: 100%;
-    color: #1e293b;
+<style is:global>
+  .chat-page { color: #172554; width: 100%; }
+  .message-report-actions { display:flex; justify-content:flex-end; margin-top:5px; }
+  .message-report-action { border:0; border-radius:7px; background:transparent; color:#64748b; padding:3px 6px; font-size: 15px; cursor:pointer; }
+  .message-report-action:hover { background:#fff1f2; color:#be123c; }
+  .chat-page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:18px; }
+  .chat-eyebrow { margin:0 0 6px; color:#7c3aed; font-size: 15px; font-weight:800; letter-spacing:.08em; }
+  .chat-page-heading h1 { margin:0; font-size:27px; line-height:1.15; font-weight:850; }
+  .chat-intro { margin:6px 0 0; color:#64748b; font-size: 15px; }
+  .heading-actions,.active-chat-actions { display:flex; align-items:center; gap:9px; }
+  .connection-pill { display:inline-flex; align-items:center; gap:7px; border:1px solid #e2e8f0; border-radius:999px; background:white; padding:7px 10px; color:#64748b; font-size: 15px; white-space:nowrap; }
+  .connection-dot { width:7px; height:7px; border-radius:50%; background:#f59e0b; }
+  .connection-pill.is-online { color:#047857; background:#ecfdf5; border-color:#a7f3d0; }
+  .connection-pill.is-online .connection-dot { background:#10b981; }
+  .connection-pill.is-offline { color:#b91c1c; background:#fef2f2; border-color:#fecaca; }
+  .connection-pill.is-offline .connection-dot { background:#ef4444; }
+  .chat-shell { display:grid; grid-template-columns:minmax(270px,320px) minmax(0,1fr); min-height:650px; height:min(760px,calc(100vh - 230px)); overflow:hidden; border:1px solid #e2e8f0; border-radius:16px; background:#fff; box-shadow:0 5px 24px rgb(15 23 42 / 5%); }
+  .conversation-sidebar { display:flex; min-height:0; flex-direction:column; border-right:1px solid #e8edf5; background:#fbfcff; padding:17px 14px 13px; }
+  .sidebar-heading { display:flex; align-items:center; justify-content:space-between; margin:0 2px 14px; }
+  .sidebar-heading h2 { margin:0; font-size: 15px; font-weight:800; }
+  .sidebar-heading p { margin:4px 0 0; color:#94a3b8; font-size: 15px; }
+  .icon-action { display:inline-flex; width:36px; height:36px; flex:0 0 36px; align-items:center; justify-content:center; border:1px solid #e2e8f0; border-radius:10px; background:white; color:#7c3aed; font-size:18px; text-decoration:none; cursor:pointer; }
+  .icon-action:hover { border-color:#c7d2fe; background:#f5f3ff; }
+  .contacts-shortcut { display:inline-flex; min-height:36px; align-items:center; justify-content:center; border:1px solid #dbe3f0; border-radius:10px; background:#fff; padding:0 12px; color:#7c3aed; font-size: 15px; font-weight:850; text-decoration:none; white-space:nowrap; }
+  .contacts-shortcut:hover,.profile-shortcut:hover { border-color:#c7d2fe; background:#f5f3ff; }
+  .search-wrapper { display:flex; height:40px; align-items:center; gap:7px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; padding:0 9px; color:#94a3b8; }
+  .search-wrapper:focus-within { border-color:#a78bfa; box-shadow:0 0 0 3px rgb(124 58 237 / 10%); }
+  .search-wrapper > span { font-size:20px; line-height:1; }
+  .search-wrapper input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#1e293b; font:inherit; font-size: 15px; }
+  .search-wrapper button { display:none; border:0; background:transparent; color:#64748b; font-size:18px; cursor:pointer; }
+  .search-wrapper.has-value button { display:block; }
+  .conversation-list { flex:1; min-height:0; overflow:auto; margin:12px -4px 12px 0; padding-right:4px; }
+  .conversation-item { display:flex; width:100%; align-items:center; gap:10px; margin:0 0 5px; border:1px solid transparent; border-radius:11px; background:transparent; padding:10px 8px; text-align:left; cursor:pointer; transition:background .15s,border-color .15s; }
+  .conversation-item:hover { background:#f1f5ff; }
+  .conversation-item.selected { border-color:#ede9fe; background:#f5f3ff; }
+  .avatar { display:flex; width:41px; height:41px; flex:0 0 41px; align-items:center; justify-content:center; border-radius:50%; background:#e0eaff; color:#7c3aed; font-size: 15px; font-weight:850; }
+  .avatar-large { width:43px; height:43px; flex-basis:43px; font-size: 15px; }
+  .conversation-info { min-width:0; flex:1; }
+  .conversation-item-header { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+  .conversation-name { min-width:0; overflow:hidden; color:#1e293b; font-size: 15px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
+  .conversation-date { flex-shrink:0; color:#94a3b8; font-size: 15px; }
+  .conversation-preview { overflow:hidden; margin:5px 0 0; color:#8492a6; font-size: 15px; text-overflow:ellipsis; white-space:nowrap; }
+  .conversation-bottom { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .unread-count { display:inline-flex; min-width:18px; height:18px; align-items:center; justify-content:center; border-radius:999px; background:#7c3aed; padding:0 5px; color:white; font-size: 15px; font-weight:800; }
+  .sidebar-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .primary-button,.secondary-button { display:inline-flex; min-height:37px; align-items:center; justify-content:center; gap:7px; border:1px solid transparent; border-radius:9px; padding:0 12px; font-size: 15px; font-weight:800; text-decoration:none; cursor:pointer; transition:background .15s,border-color .15s; }
+  .primary-button { background:#7c3aed; color:white; }
+  .primary-button:hover { background:#6d28d9; }
+  .secondary-button { border-color:#e2e8f0; background:white; color:#475569; }
+  .secondary-button:hover { border-color:#c7d2fe; background:#f8faff; color:#7c3aed; }
+  .chat-main { display:flex; min-width:0; min-height:0; flex-direction:column; background:white; }
+  .chat-empty { display:flex; height:100%; min-height:400px; flex-direction:column; align-items:center; justify-content:center; padding:28px; text-align:center; }
+  .empty-illustration { display:flex; width:74px; height:74px; align-items:center; justify-content:center; border-radius:23px; background:#f5f3ff; color:#7c3aed; font-size:35px; }
+  .chat-empty h2 { margin:18px 0 5px; color:#1e293b; font-size:18px; font-weight:850; }
+  .chat-empty p { max-width:360px; margin:0 0 17px; color:#94a3b8; font-size: 15px; line-height:1.6; }
+  .active-chat { display:flex; height:100%; min-height:0; flex-direction:column; }
+  .active-chat-header { display:flex; min-height:73px; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid #edf1f6; padding:12px 18px; }
+  .chat-identity { display:flex; min-width:0; align-items:center; gap:11px; }
+  .chat-identity-copy { min-width:0; }
+  .chat-identity h2 { overflow:hidden; margin:0; color:#172554; font-size: 15px; font-weight:850; text-overflow:ellipsis; white-space:nowrap; }
+  .chat-identity p { margin:4px 0 0; color:#94a3b8; font-size: 15px; }
+  .active-chat-actions .secondary-button { min-height:33px; padding:0 9px; font-size: 15px; }
+  .profile-shortcut { min-height:32px; border:1px solid #dbe3f0; border-radius:9px; background:#fff; padding:0 10px; color:#7c3aed; font-size: 15px; font-weight:800; cursor:pointer; }
+  .contact-profile-summary { display:flex; align-items:center; gap:14px; }
+  .contact-profile-avatar { display:grid; width:64px; height:64px; flex:0 0 64px; place-items:center; overflow:hidden; border-radius:50%; background:#e0eaff; color:#7c3aed; font-size:18px; font-weight:850; }
+  .contact-profile-avatar img { width:100%; height:100%; object-fit:cover; }
+  .contact-profile-summary h3 { margin:0; font-size:16px; font-weight:850; }
+  .contact-profile-summary p,.contact-profile-bio { margin:4px 0 0; color:#64748b; font-size: 15px; line-height:1.6; }
+  .contact-profile-bio { margin-top:16px; border-radius:10px; background:#f7f9fd; padding:12px; white-space:pre-wrap; }
+  .offline-banner,.read-only-banner { border-bottom:1px solid #fed7aa; background:#fff7ed; padding:8px 15px; color:#9a3412; font-size: 15px; }
+  .read-only-banner { border-color:#bfdbfe; background:#eff6ff; color:#1d4ed8; }
+  .history-toolbar { display:flex; min-height:32px; align-items:center; justify-content:center; padding:4px 10px 0; }
+  .text-button { border:0; background:transparent; color:#7c3aed; font-size: 15px; font-weight:750; cursor:pointer; }
+  .text-button:hover { text-decoration:underline; }
+  .history-hint { color:#94a3b8; font-size: 15px; }
+  .messages-area { display:flex; min-height:0; flex:1; flex-direction:column; gap:12px; overflow:auto; background:#f7faff; padding:15px 18px; scroll-behavior:smooth; }
+  .message-row { display:flex; width:100%; align-items:flex-end; gap:7px; }
+  .message-row.mine { justify-content:flex-end; }
+  .message-bubble { max-width:min(74%,520px); border-radius:14px 14px 14px 4px; background:white; padding:10px 12px 8px; color:#334155; box-shadow:0 1px 3px rgb(15 23 42 / 5%); overflow-wrap:anywhere; }
+  .message-row.mine .message-bubble { border-radius:14px 14px 4px 14px; background:#7c3aed; color:white; }
+  .message-content { margin:0; font-size: 15px; line-height:1.55; white-space:pre-wrap; }
+  .message-meta { display:flex; align-items:center; justify-content:flex-end; gap:7px; margin-top:5px; color:#94a3b8; font-size: 15px; }
+  .message-row.mine .message-meta { color:#f3e8ff; }
+  .message-status { font-weight:750; }
+  .message-status.is-read { color:#bfdbfe; }
+  .message-status.is-failed { color:#fecaca; }
+  .message-file-list { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:8px; margin-top:8px; }
+  .message-row.mine .message-file-list { align-items:flex-end; }
+  .message-image-preview { display:block; width:fit-content; max-width:min(100%,380px); min-width:0; margin:2px 0 0; overflow:hidden; border:1px solid #e2e8f0; border-radius:12px; background:transparent; line-height:0; }
+  .message-image-open { display:block; max-width:100%; line-height:0; cursor:zoom-in; }
+  .message-image-preview img { display:block; width:auto; max-width:100%; max-height:380px; object-fit:contain; object-position:left center; }
+  .message-row.mine .message-image-preview { margin-left:auto; }
+  .message-audio-name { font-size:13px; }
+  .message-audio-preview { display:grid; gap:6px; min-width:min(260px,70vw); max-width:100%; margin-top:8px; }
+  .message-audio-preview audio { width:100%; height:38px; }
+  .message-audio-preview small { opacity:.8; font-size: 15px; }
+  .message-file { display:flex; align-items:center; gap:8px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; padding:7px 8px; color:#334155; }
+  .message-row.mine .message-file { border-color:rgb(255 255 255 / 22%); background:rgb(255 255 255 / 12%); color:white; }
+  .file-symbol { font-size:17px; }
+  .file-details { min-width:0; flex:1; }
+  .file-details strong { display:block; overflow:hidden; font-size: 15px; text-overflow:ellipsis; white-space:nowrap; }
+  .file-details small { display:block; margin-top:2px; opacity:.7; font-size: 15px; }
+  .file-download { border:0; background:transparent; color:#7c3aed; font-size: 15px; font-weight:800; cursor:pointer; }
+  .message-row.mine .file-download { color:white; }
+  .pending-actions { margin-top:7px; text-align:right; }
+  .retry-message { border:0; background:transparent; color:#fecaca; font-size: 15px; font-weight:800; text-decoration:underline; cursor:pointer; }
+  .message-feedback { min-height:16px; padding:0 16px 7px; color:#dc2626; font-size: 15px; }
+  .composer { border-top:1px solid #edf1f6; background:white; padding:9px 12px 7px; }
+  .composer-row { display:flex; align-items:flex-end; gap:8px; }
+  .attach-button { display:flex; width:38px; height:38px; flex:0 0 38px; align-items:center; justify-content:center; border:1px solid #e2e8f0; border-radius:10px; background:white; font-size:16px; cursor:pointer; }
+  .attach-button:hover { background:#f1f5ff; }
+  .audio-record-button.is-recording { border-color:#fecaca; background:#fff1f2; color:#be123c; }
+  .recording-status { color:#be123c; font-size: 15px; font-weight:800; white-space:nowrap; }
+  #input-mensaje { display:block; min-height:54px; max-height:180px; min-width:0; flex:1; resize:vertical; border:1px solid #e2e8f0; border-radius:10px; outline:0; padding:12px 14px; color:#1e293b; font:inherit; font-size:16px; line-height:1.55; }
+  #input-mensaje:focus { border-color:#a78bfa; box-shadow:0 0 0 3px rgb(124 58 237 / 10%); }
+  .character-count { align-self:center; color:#94a3b8; font-size: 15px; white-space:nowrap; }
+  .send-button { min-height:38px; border:0; border-radius:10px; background:#7c3aed; padding:0 14px; color:white; font-size: 15px; font-weight:850; cursor:pointer; white-space:nowrap; }
+  .send-button:hover { background:#6d28d9; }
+  .send-button:disabled { cursor:not-allowed; opacity:.55; }
+  .composer-help { margin:5px 2px 0; color:#94a3b8; font-size: 15px; line-height:1.4; }
+  .selected-file { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 7px 45px; border:1px solid #c7d2fe; border-radius:8px; background:#f5f3ff; padding:6px 9px; color:#3730a3; font-size: 15px; }
+  .selected-file button { border:0; background:transparent; color:#6d28d9; font-size:17px; cursor:pointer; }
+  .attachment-retry { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff7ed; padding:8px 13px; color:#9a3412; font-size: 15px; }
+  .attachment-retry button { border:0; background:transparent; color:#c2410c; font-size: 15px; font-weight:800; text-decoration:underline; cursor:pointer; }
+  .state-message { margin:0; padding:20px 10px; color:#94a3b8; font-size: 15px; line-height:1.5; text-align:center; }
+  .hidden { display:none !important; }
+  .visually-hidden { position:absolute !important; width:1px !important; height:1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; white-space:nowrap !important; }
+
+  .chat-dialog { width:min(540px,calc(100vw - 28px)); max-height:min(86vh,760px); overflow:auto; border:1px solid #e2e8f0; border-radius:16px; background:white; padding:20px; box-shadow:0 20px 70px rgb(15 23 42 / 25%); color:#1e293b; }
+  .chat-dialog::backdrop { background:rgb(15 23 42 / 48%); backdrop-filter:blur(2px); }
+  .dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:17px; }
+  .dialog-heading h2 { margin:0; font-size:17px; font-weight:850; }
+  .dialog-close { width:32px; height:32px; border:0; border-radius:8px; background:#f1f5f9; color:#475569; font-size:19px; cursor:pointer; }
+  .field-label { display:block; margin:12px 0 6px; color:#475569; font-size: 15px; font-weight:800; }
+  .dialog-input { width:100%; min-height:38px; border:1px solid #e2e8f0; border-radius:9px; outline:0; padding:9px 10px; color:#1e293b; font:inherit; font-size: 15px; }
+  .dialog-input:focus { border-color:#a78bfa; }
+  .dialog-textarea { resize:vertical; }
+  .contact-picker { display:grid; max-height:160px; gap:5px; overflow:auto; border:1px solid #e2e8f0; border-radius:9px; padding:8px; }
+  .contact-option { display:flex; align-items:center; gap:8px; border-radius:7px; padding:6px; color:#475569; font-size: 15px; cursor:pointer; }
+  .contact-option:hover { background:#f8fafc; }
+  .contact-option input { accent-color:#7c3aed; }
+  .dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:17px; }
+  .dialog-error { min-height:14px; margin:8px 0 0; color:#dc2626; font-size: 15px; }
+  .group-dialog { width:min(700px,calc(100vw - 28px)); }
+  .group-edit-form { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .group-edit-form .field-label:nth-of-type(1),.group-edit-form input:nth-of-type(1) { grid-column:1; }
+  .group-edit-form .field-label:nth-of-type(2),.group-edit-form textarea { grid-column:2; grid-row:auto; }
+  .group-edit-form button { grid-column:1/-1; justify-self:end; margin-top:9px; }
+  .group-members-section,.group-add-section { margin-top:19px; border-top:1px solid #edf1f6; padding-top:14px; }
+  .group-members-section h3,.group-add-section h3 { margin:0 0 9px; font-size: 15px; font-weight:850; }
+  .group-members-list { display:grid; gap:7px; }
+  .group-member { display:grid; grid-template-columns:minmax(130px,1fr) repeat(3,auto) auto; align-items:center; gap:8px; border:1px solid #edf1f6; border-radius:9px; padding:8px; }
+  .group-member-name { overflow:hidden; font-size: 15px; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
+  .permission-option { display:flex; align-items:center; gap:4px; color:#64748b; font-size: 15px; white-space:nowrap; }
+  .permission-option input { accent-color:#7c3aed; }
+  .remove-member { border:0; background:transparent; color:#dc2626; font-size: 15px; font-weight:800; cursor:pointer; }
+  .compact-picker { max-height:120px; margin-bottom:8px; }
+
+  @media (max-width:850px) {
+    .chat-shell { grid-template-columns:260px minmax(0,1fr); height:calc(100vh - 245px); min-height:560px; }
+    .character-count { display:none; }
   }
-
-  .chat-heading {
-    margin-bottom: 16px;
+  @media (max-width:650px) {
+    .chat-page-heading { align-items:flex-start; flex-direction:column; }
+    .heading-actions { width:100%; justify-content:space-between; }
+    .chat-shell { grid-template-columns:105px minmax(0,1fr); height:calc(100vh - 300px); min-height:500px; }
+    .conversation-sidebar { padding:9px 6px; }
+    .sidebar-heading { justify-content:center; margin:0 0 10px; }
+    .sidebar-heading > div { display:none; }
+    .search-wrapper { height:35px; gap:2px; padding:0 4px; }
+    .search-wrapper input { min-width:0; font-size: 15px; }
+    .search-wrapper > span { font-size:16px; }
+    .search-wrapper button { font-size: 15px; }
+    .conversation-item { flex-direction:column; gap:4px; padding:7px 2px; text-align:center; }
+    .conversation-item-header { flex-direction:column; gap:2px; }
+    .conversation-name { max-width:88px; font-size: 15px; }
+    .conversation-date,.conversation-preview { display:none; }
+    .conversation-bottom { justify-content:center; }
+    .unread-count { min-width:16px; height:16px; font-size: 15px; }
+    .sidebar-actions { grid-template-columns:1fr; }
+    .sidebar-actions .primary-button,.sidebar-actions .secondary-button { min-height:35px; overflow:hidden; padding:0 2px; font-size:0; }
+    .sidebar-actions .primary-button span { font-size:18px; }
+    .active-chat-header { min-height:61px; padding:8px; }
+    .chat-identity { gap:6px; }
+    .avatar-large { width:34px; height:34px; flex-basis:34px; font-size: 15px; }
+    .chat-identity h2 { max-width:100px; font-size: 15px; }
+    .chat-identity p { font-size: 15px; }
+    .active-chat-actions { gap:4px; }
+    .active-chat-actions .secondary-button { max-width:75px; min-height:30px; font-size: 15px; }
+    .active-chat-actions .icon-action { width:30px; height:30px; flex-basis:30px; }
+    .messages-area { padding:10px 7px; }
+    .message-bubble { max-width:90%; padding:8px 9px; }
+    .message-content { font-size: 15px; }
+    .composer { padding:7px 6px; }
+    .composer-row { gap:4px; }
+    .attach-button { width:30px; height:34px; flex-basis:30px; font-size: 15px; }
+    #input-mensaje { min-height:48px; padding:10px; font-size:16px; }
+    .send-button { min-height:34px; padding:0 8px; font-size: 15px; }
+    .composer-help { font-size: 15px; }
+    .group-member { grid-template-columns:1fr auto; }
+    .permission-option { grid-column:span 1; }
+    .group-edit-form { grid-template-columns:1fr; }
+    .group-edit-form .field-label:nth-of-type(2),.group-edit-form textarea { grid-column:1; }
   }
-
-  .chat-eyebrow {
-    margin-bottom: 8px;
-    color: #315df0;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .04em;
-  }
-
-  .chat-heading h2 {
-    margin: 0 0 10px;
-    font-size: 26px;
-    font-weight: 800;
-  }
-
-  .chat-search {
-    width: min(100%, 420px);
-    height: 42px;
-    padding: 0 13px;
-    border: 1px solid #e2e8f0;
-    border-radius: 9px;
-    outline: none;
-    background: white;
-    font-size: 13px;
-  }
-
-  .chat-search:focus,
-  #input-mensaje:focus {
-    border-color: #315df0;
-  }
-
-  .chat-container {
-    display: grid;
-    grid-template-columns: 250px minmax(0, 1fr);
-    height: min(660px, calc(100vh - 250px));
-    min-height: 490px;
-    overflow: hidden;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background: white;
-    box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
-  }
-
-  .conversation-sidebar {
-    display: flex;
-    min-height: 0;
-    flex-direction: column;
-    border-right: 1px solid #e2e8f0;
-    background: #fbfdff;
-    padding: 12px;
-  }
-
-  .sidebar-title {
-    display: flex;
-    justify-content: space-between;
-    padding: 5px 4px 12px;
-    color: #64748b;
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .conversation-count {
-    border-radius: 20px;
-    background: #eef2ff;
-    padding: 2px 8px;
-    color: #315df0;
-  }
-
-  .conversation-list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  .conversation-item {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 7px;
-    border: 0;
-    border-radius: 9px;
-    background: transparent;
-    padding: 9px 7px;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .conversation-item:hover {
-    background: #f1f5f9;
-  }
-
-  .conversation-item.selected {
-    background: #edf3ff;
-  }
-
-  .avatar {
-    display: flex;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #dce8ff;
-    color: #315df0;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  .conversation-info {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .conversation-name {
-    overflow: hidden;
-    color: #1e293b;
-    font-size: 12px;
-    font-weight: 750;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .conversation-preview {
-    overflow: hidden;
-    margin-top: 3px;
-    color: #8492a6;
-    font-size: 10px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .new-chat-button {
-    display: flex;
-    min-height: 38px;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border-radius: 9px;
-    background: #315df0;
-    color: white;
-    font-size: 12px;
-    font-weight: 800;
-    text-decoration: none;
-  }
-
-  .new-chat-button:hover,
-  #btn-enviar-mensaje:hover {
-    background: #244bd0;
-  }
-
-  .new-chat-button span {
-    font-size: 20px;
-  }
-
-  .chat-main {
-    display: flex;
-    min-width: 0;
-    min-height: 0;
-    flex-direction: column;
-    background: white;
-  }
-
-  .chat-empty {
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    text-align: center;
-  }
-
-  .empty-icon {
-    display: flex;
-    width: 65px;
-    height: 65px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 20px;
-    background: #edf3ff;
-    color: #315df0;
-    font-size: 28px;
-  }
-
-  .chat-empty h3 {
-    margin-top: 15px;
-    font-size: 18px;
-    font-weight: 800;
-  }
-
-  .chat-empty p {
-    margin-top: 6px;
-    color: #94a3b8;
-    font-size: 12px;
-  }
-
-  .chat-empty a {
-    margin-top: 16px;
-    color: #315df0;
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .active-chat {
-    display: flex;
-    height: 100%;
-    min-height: 0;
-    flex-direction: column;
-  }
-
-  .chat-header {
-    display: flex;
-    min-height: 64px;
-    align-items: center;
-    border-bottom: 1px solid #f1f5f9;
-    padding: 10px 15px;
-  }
-
-  .chat-user {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .chat-user h3 {
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .chat-user p {
-    margin-top: 2px;
-    color: #64748b;
-    font-size: 10px;
-  }
-
-  .messages-area {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    gap: 10px;
-    overflow-y: auto;
-    background: #f8fbff;
-    padding: 15px;
-  }
-
-  .message-row {
-    display: flex;
-    width: 100%;
-  }
-
-  .message-row.mine {
-    justify-content: flex-end;
-  }
-
-  .message-bubble {
-    max-width: min(75%, 430px);
-    border-radius: 12px;
-    background: #e2efff;
-    padding: 10px 12px;
-    color: #1e293b;
-    overflow-wrap: anywhere;
-    font-size: 12px;
-    line-height: 1.5;
-  }
-
-  .message-row.mine .message-bubble {
-    background: #315df0;
-    color: white;
-  }
-
-  .message-time {
-    display: block;
-    margin-top: 4px;
-    color: #94a3b8;
-    font-size: 9px;
-  }
-
-  .message-row.mine .message-time {
-    color: #dbeafe;
-  }
-
-  .message-form {
-    display: flex;
-    gap: 8px;
-    margin: 9px 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 7px;
-  }
-
-  #input-mensaje {
-    min-width: 0;
-    flex: 1;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    outline: none;
-    padding: 9px;
-    font-size: 12px;
-  }
-
-  #btn-enviar-mensaje {
-    border: 0;
-    border-radius: 8px;
-    background: #315df0;
-    padding: 0 14px;
-    color: white;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  #btn-enviar-mensaje:disabled {
-    cursor: not-allowed;
-    opacity: .6;
-  }
-
-  .message-error {
-    min-height: 16px;
-    padding: 0 12px 5px;
-    color: #dc2626;
-    font-size: 11px;
-  }
-
-  .loading-text,
-  .empty-list {
-    padding: 18px 8px;
-    color: #94a3b8;
-    font-size: 12px;
-    text-align: center;
-  }
-
-  .hidden {
-    display: none !important;
-  }
-
-  @media (max-width: 700px) {
-    .chat-container {
-      grid-template-columns: 105px minmax(0, 1fr);
-      height: calc(100vh - 260px);
-      min-height: 430px;
-    }
-
-    .conversation-sidebar {
-      padding: 7px;
-    }
-
-    .conversation-item {
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 8px 3px;
-      text-align: center;
-    }
-
-    .conversation-info {
-      width: 100%;
-    }
-
-    .conversation-name {
-      font-size: 10px;
-    }
-
-    .conversation-preview {
-      font-size: 9px;
-    }
-
-    .sidebar-title {
-      font-size: 9px;
-    }
-
-    .new-chat-button {
-      font-size: 0;
-    }
-
-    .new-chat-button span {
-      font-size: 20px;
-    }
-
-    .message-bubble {
-      max-width: 90%;
-    }
-
-    #btn-enviar-mensaje {
-      padding: 0 9px;
-      font-size: 10px;
-    }
+  @media (prefers-reduced-motion: reduce) {
+    .conversation-item,.primary-button,.secondary-button { transition:none; }
+    .messages-area { scroll-behavior:auto; }
   }
 </style>
 
 <script>
+  import { confirmarAccion, mostrarMensajeUI } from '../../../services/ui-feedback.service';
   import { conversacionesService } from '../../../services/api/conversaciones.service';
   import { mensajesService } from '../../../services/api/mensajes.service';
+  import { contactosService } from '../../../services/api/contactos.service';
+  import { archivosService, type ArchivoAdjunto } from '../../../services/api/archivos.service';
   import { authService } from '../../../services/api/auth.service';
+  import { configuracionService } from '../../../services/api/configuracion.service';
+  import { usuariosService } from '../../../services/api/usuarios.service';
   import { socketService } from '../../../services/api/socket.service';
+  import { seguridadService } from '../../../services/api/seguridad.service';
+  import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
 
-  import type { Conversacion } from '../../../types/conversacion.types';
+  import type { Conversacion, ParticipanteConversacion } from '../../../types/conversacion.types';
   import type { Mensaje } from '../../../types/mensaje.types';
+  import type { Contacto } from '../../../types/contactos.types';
+  import type { MotivoReporte } from '../../../types/usuario.types';
 
-  const lista = document.querySelector<HTMLDivElement>('#lista-conversaciones');
-  const contador = document.querySelector<HTMLSpanElement>('#contador-conversaciones');
-  const buscador = document.querySelector<HTMLInputElement>('#buscar-conversaciones');
+  type Pendiente = {
+    id: string;
+    contenido: string;
+    clave: string;
+    estado: 'pendiente' | 'error';
+    archivo: File | null;
+    conversacionId: string;
+    tipo?: 'texto' | 'archivo';
+    error?: string;
+  };
 
-  const chatVacio = document.querySelector<HTMLDivElement>('#chat-vacio');
-  const chatActivo = document.querySelector<HTMLDivElement>('#chat-activo');
+  type AdjuntoPendiente = { mensajeId: string; archivo: File; conversacionId: string; subido: boolean };
 
-  const chatAvatar = document.querySelector<HTMLDivElement>('#chat-avatar');
-  const chatNombre = document.querySelector<HTMLHeadingElement>('#chat-nombre');
-  const chatEstado = document.querySelector<HTMLParagraphElement>('#chat-estado');
-
-  const mensajesContenedor = document.querySelector<HTMLDivElement>('#chat-mensajes');
-
-  const formulario = document.querySelector<HTMLFormElement>('#form-enviar-mensaje');
-  const inputMensaje = document.querySelector<HTMLInputElement>('#input-mensaje');
-  const botonEnviar = document.querySelector<HTMLButtonElement>('#btn-enviar-mensaje');
-
-  const mensajeError = document.querySelector<HTMLParagraphElement>('#mensaje-error');
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
+  const lista = $('#lista-conversaciones');
+  const contador = $('#contador-conversaciones');
+  const buscador = $('#buscar-conversaciones') as HTMLInputElement | null;
+  const limpiarBusqueda = $('#limpiar-busqueda');
+  const chatVacio = $('#chat-vacio');
+  const chatActivo = $('#chat-activo');
+  const estadoConexion = $('#estado-conexion');
+  const avisoDesconexion = $('#aviso-desconexion');
+  const chatAvatar = $('#chat-avatar');
+  const chatNombre = $('#chat-nombre');
+  const chatEstado = $('#chat-estado');
+  const mensajesContenedor = $('#chat-mensajes');
+  const formulario = $('#form-enviar-mensaje') as HTMLFormElement | null;
+  const inputMensaje = $('#input-mensaje') as HTMLTextAreaElement | null;
+  const botonEnviar = $('#btn-enviar-mensaje') as HTMLButtonElement | null;
+  const mensajeError = $('#mensaje-error');
+  const contadorCaracteres = $('#contador-caracteres');
+  const inputAdjunto = $('#input-adjunto') as HTMLInputElement | null;
+  const archivoSeleccionado = $('#archivo-seleccionado');
+  const nombreArchivo = $('#nombre-archivo-seleccionado');
+  const avisoAdjuntoPendiente = $('#aviso-adjunto-pendiente');
+  const textoAdjuntoPendiente = $('#texto-adjunto-pendiente');
+  const btnAdministrarGrupo = $('#btn-administrar-grupo') as HTMLButtonElement | null;
+  const btnCargarAnteriores = $('#btn-cargar-anteriores') as HTMLButtonElement | null;
+  const estadoHistorial = $('#estado-historial');
+  const avisoSoloLectura = $('#aviso-solo-lectura');
+  const dialogCrearGrupo = $('#dialog-crear-grupo') as HTMLDialogElement | null;
+  const dialogAdministrarGrupo = $('#dialog-administrar-grupo') as HTMLDialogElement | null;
+  const dialogReportarMensaje = $('#dialog-reportar-mensaje') as HTMLDialogElement | null;
+  const dialogPerfilContacto = $('#dialog-perfil-contacto') as HTMLDialogElement | null;
 
   let conversaciones: Conversacion[] = [];
+  let conversacionesVisibles: Conversacion[] = [];
   let conversacionActiva: Conversacion | null = null;
   let usuarioId = '';
   let salaActual: string | null = null;
   let socketInicializado = false;
+  const mensajesNotificados = new Set<string>();
+  const mensajesRecibidosEnSocket = new Set<string>();
+  let mensajesActuales: Mensaje[] = [];
+  let mensajesPendientes: Pendiente[] = [];
+  let archivoActual: File | null = null;
+  let grabadorAudio: MediaRecorder | null = null;
+  let flujoAudio: MediaStream | null = null;
+  let partesAudio: BlobPart[] = [];
+  let adjuntoPendiente: AdjuntoPendiente | null = null;
+  const urlsAdjuntosTemporales = new Set<string>();
+  let contactosDisponibles: Contacto[] = [];
+  let temporizadorBusqueda: number | undefined;
+  let temporizadorActualizacionSocket: number | undefined;
+  let ultimaBusqueda = 0;
+  let cargandoMensajes = false;
+  let hayMensajesAnteriores = false;
+  let puedeEnviar = true;
+  let puedeAdjuntar = true;
+  let envioEnCurso = false;
+  let administrandoGrupoId: string | null = null;
 
-  function crearElemento<K extends keyof HTMLElementTagNameMap>(
-    etiqueta: K,
-    clase: string,
-    texto = '',
-  ): HTMLElementTagNameMap[K] {
-    const elemento = document.createElement(etiqueta);
+  let maximoArchivoMb = 20;
+  let maximoCaracteresMensaje = 5000;
+  let MAX_ARCHIVO = maximoArchivoMb * 1024 * 1024;
+  const EXTENSIONES_PERMITIDAS = new Set(['jpg','jpeg','png','gif','webp','pdf','txt','csv','doc','docx','xls','xlsx','ppt','pptx','webm','ogg','mp3','wav','m4a']);
+
+  function crearElemento<K extends keyof HTMLElementTagNameMap>(tag: K, clase = '', texto = ''): HTMLElementTagNameMap[K] {
+    const elemento = document.createElement(tag);
     elemento.className = clase;
     elemento.textContent = texto;
     return elemento;
   }
 
+  function escapar(texto: string): string {
+    return texto.replace(/[&<>"']/g, caracter => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[caracter] ?? caracter);
+  }
+
   function obtenerNombre(conversacion: Conversacion): string {
-    if (conversacion.tipo === 'grupal') {
-      return conversacion.nombre || 'Grupo sin nombre';
-    }
-
-    const otro = conversacion.participantes.find(
-      participante => participante.id !== usuarioId,
-    );
-
-    return otro?.nombre_completo || 'Conversación';
+    if (conversacion.tipo === 'grupal') return conversacion.nombre || 'Grupo sin nombre';
+    const otro = conversacion.participantes.find(participante => String(participante.id) !== String(usuarioId));
+    return otro?.nombre_completo || otro?.nombre_usuario || 'Conversación';
   }
 
-  function obtenerIniciales(nombre: string): string {
-    return nombre
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map(parte => parte.charAt(0).toUpperCase())
-      .join('') || 'C';
+  function obtenerParticipanteActual(conversacion: Conversacion): ParticipanteConversacion | undefined {
+    return conversacion.participantes.find(participante => String(participante.id) === String(usuarioId));
   }
 
-  function formatearHora(fecha: string | null): string {
+  function iniciales(nombre: string): string {
+    return nombre.trim().split(/\s+/).slice(0, 2).map(parte => parte.charAt(0).toUpperCase()).join('') || 'C';
+  }
+
+  function fechaHora(fecha: string | null | undefined): string {
     if (!fecha) return '';
+    const valor = new Date(fecha);
+    return Number.isNaN(valor.getTime()) ? '' : valor.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+  }
 
-    const date = new Date(fecha);
-
-    if (Number.isNaN(date.getTime())) return '';
-
-    return date.toLocaleTimeString('es-PE', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  function fechaCorta(fecha: string | null | undefined): string {
+    if (!fecha) return '';
+    const valor = new Date(fecha);
+    if (Number.isNaN(valor.getTime())) return '';
+    const hoy = new Date();
+    return valor.toDateString() === hoy.toDateString()
+      ? fechaHora(fecha)
+      : valor.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' });
   }
 
   function mostrarError(mensaje: string): void {
-    if (mensajeError) {
-      mensajeError.textContent = mensaje;
+    if (mensaje.trim()) mostrarMensajeUI(mensaje, 'error');
+    if (mensajeError) mensajeError.textContent = mensaje;
+  }
+
+  function mostrarEstadoConexion(conectado: boolean, conectando = false): void {
+    if (!estadoConexion) return;
+    estadoConexion.classList.remove('is-online', 'is-offline', 'is-connecting');
+    if (conectado) {
+      estadoConexion.classList.add('is-online');
+      estadoConexion.lastChild && (estadoConexion.lastChild.textContent = ' Conectado');
+    } else if (conectando) {
+      estadoConexion.classList.add('is-connecting');
+      estadoConexion.lastChild && (estadoConexion.lastChild.textContent = ' Conectando…');
+    } else {
+      estadoConexion.classList.add('is-offline');
+      estadoConexion.lastChild && (estadoConexion.lastChild.textContent = ' Sin conexión');
+    }
+    avisoDesconexion?.classList.toggle('hidden', conectado);
+  }
+
+  function claveBorrador(conversacionId: string): string {
+    return `chatmod_borrador_${usuarioId}_${conversacionId}`;
+  }
+
+  function clavePendientes(): string {
+    return `chatmod_pendientes_${usuarioId}`;
+  }
+
+  function guardarPendientes(): void {
+    try {
+      // Los objetos File no se guardan aquí: solo se persisten mensajes de texto
+      // para mantener la misma clave de idempotencia después de una recarga.
+      const datos = mensajesPendientes
+        .filter(item => item.archivo === null)
+        .map(({ id, contenido, clave, estado, conversacionId, error }) => ({
+          id, contenido, clave, estado, conversacionId, error,
+        }));
+      if (datos.length > 0) localStorage.setItem(clavePendientes(), JSON.stringify(datos));
+      else localStorage.removeItem(clavePendientes());
+    } catch { /* La aplicación conserva el envío en memoria si storage no está disponible. */ }
+  }
+
+  function cargarPendientesGuardados(): Pendiente[] {
+    try {
+      const contenido = localStorage.getItem(clavePendientes());
+      if (!contenido) return [];
+      const registros: unknown = JSON.parse(contenido);
+      if (!Array.isArray(registros)) return [];
+      return registros.flatMap((registro): Pendiente[] => {
+        if (!registro || typeof registro !== 'object') return [];
+        const item = registro as Record<string, unknown>;
+        if (typeof item.id !== 'string' || typeof item.contenido !== 'string' ||
+            typeof item.clave !== 'string' || typeof item.conversacionId !== 'string') return [];
+        return [{
+          id: item.id,
+          contenido: item.contenido,
+          clave: item.clave,
+          conversacionId: item.conversacionId,
+          archivo: null,
+          estado: 'error',
+          error: 'El envío quedó interrumpido. Reintenta para comprobarlo sin duplicar el mensaje.',
+        }];
+      });
+    } catch {
+      return [];
     }
   }
 
-  // ==========================================
-  // RENDERIZAR CONVERSACIONES
-  // ==========================================
+  function guardarBorradorDeConversacion(conversacionId: string, contenido: string): void {
+    try {
+      const key = claveBorrador(conversacionId);
+      if (contenido) localStorage.setItem(key, contenido);
+      else localStorage.removeItem(key);
+    } catch { /* La redacción sigue funcionando sin almacenamiento local. */ }
+  }
+
+  function guardarBorrador(): void {
+    if (!inputMensaje || !conversacionActiva) return;
+    guardarBorradorDeConversacion(conversacionActiva.id, inputMensaje.value);
+  }
+
+  function restaurarBorrador(): void {
+    if (!inputMensaje || !conversacionActiva) return;
+    try {
+      inputMensaje.value = localStorage.getItem(claveBorrador(conversacionActiva.id)) || '';
+      actualizarContador();
+    } catch { inputMensaje.value = ''; }
+  }
+
+  function aplicarLimitesOperativos(): void {
+    if (inputMensaje) inputMensaje.maxLength = maximoCaracteresMensaje;
+    if (contadorCaracteres && inputMensaje) contadorCaracteres.textContent = `${inputMensaje.value.length}/${maximoCaracteresMensaje}`;
+    const ayuda = document.querySelector<HTMLElement>('.composer-help');
+    if (ayuda) ayuda.textContent = `Máximo ${maximoCaracteresMensaje.toLocaleString('es-PE')} caracteres · Archivos de hasta ${maximoArchivoMb} MB · Shift + Enter para nueva línea`;
+  }
+
+  async function cargarLimitesOperativos(): Promise<void> {
+    try {
+      const limites = await configuracionService.obtenerLimitesOperativos();
+      if (Number.isInteger(limites.maximoCaracteresMensaje) && limites.maximoCaracteresMensaje >= 100) maximoCaracteresMensaje = limites.maximoCaracteresMensaje;
+      if (Number.isInteger(limites.tamanoMaximoArchivoMb) && limites.tamanoMaximoArchivoMb >= 1) maximoArchivoMb = limites.tamanoMaximoArchivoMb;
+    } catch {
+      // Se mantienen los valores seguros por defecto si no se puede recuperar la configuración.
+    }
+    MAX_ARCHIVO = maximoArchivoMb * 1024 * 1024;
+    aplicarLimitesOperativos();
+  }
+
+  function actualizarContador(): void {
+    if (!inputMensaje || !contadorCaracteres) return;
+    contadorCaracteres.textContent = `${inputMensaje.value.length}/${maximoCaracteresMensaje}`;
+  }
 
   function renderizarConversaciones(): void {
     if (!lista || !contador) return;
-
     lista.replaceChildren();
-
-    const termino = buscador?.value.trim().toLowerCase() || '';
-
-    const filtradas = conversaciones.filter(conversacion => {
-      const nombre = obtenerNombre(conversacion).toLowerCase();
-
-      const ultimo =
-        conversacion.ultimo_mensaje?.contenido?.toLowerCase() || '';
-
-      return nombre.includes(termino) || ultimo.includes(termino);
-    });
-
     contador.textContent = String(conversaciones.length);
 
-    if (filtradas.length === 0) {
-      lista.append(
-        crearElemento(
-          'p',
-          'empty-list',
-          conversaciones.length
-            ? 'No se encontraron conversaciones.'
-            : 'Todavía no tienes conversaciones. Agrega contactos para comenzar.',
-        ),
-      );
-
+    if (conversacionesVisibles.length === 0) {
+      lista.append(crearElemento('p', 'state-message', buscador?.value.trim()
+        ? 'No hay conversaciones que coincidan. Prueba con otro nombre o palabra.'
+        : 'Todavía no tienes conversaciones. Agrega un contacto o crea un grupo.'));
       return;
     }
 
-    for (const conversacion of filtradas) {
+    for (const conversacion of conversacionesVisibles) {
       const nombre = obtenerNombre(conversacion);
-
-      const boton = crearElemento(
-        'button',
-        `conversation-item ${
-          conversacionActiva?.id === conversacion.id ? 'selected' : ''
-        }`,
-      );
-
-      boton.type = 'button';
-
-      const avatar = crearElemento(
-        'div',
-        'avatar',
-        obtenerIniciales(nombre),
-      );
-
-      const info = crearElemento('div', 'conversation-info');
-
-      const titulo = crearElemento(
-        'p',
-        'conversation-name',
-        nombre,
-      );
-
       const ultimo = conversacion.ultimo_mensaje;
-
-      const vistaPrevia =
-        ultimo?.contenido || 'Comienza una conversación';
-
-      const preview = crearElemento(
-        'p',
-        'conversation-preview',
-        vistaPrevia,
+      const boton = crearElemento('button', `conversation-item ${conversacionActiva?.id === conversacion.id ? 'selected' : ''}`);
+      boton.type = 'button';
+      boton.setAttribute('aria-label', `Abrir conversación con ${nombre}`);
+      const avatar = crearElemento('div', 'avatar', iniciales(nombre));
+      const info = crearElemento('div', 'conversation-info');
+      const encabezado = crearElemento('div', 'conversation-item-header');
+      encabezado.append(
+        crearElemento('span', 'conversation-name', nombre),
+        crearElemento('span', 'conversation-date', fechaCorta(ultimo?.creado_en)),
       );
-
-      info.append(titulo, preview);
+      const preview = crearElemento('p', 'conversation-preview', ultimo?.contenido || (ultimo?.tipo === 'archivo' ? '📎 Archivo adjunto' : 'Comienza una conversación'));
+      const inferior = crearElemento('div', 'conversation-bottom');
+      const tipo = crearElemento('span', 'conversation-preview', conversacion.tipo === 'grupal' ? `${conversacion.participantes.length} participantes` : 'Chat privado');
+      inferior.append(tipo);
+      const noLeidos = Number(conversacion.no_leidos || 0);
+      if (noLeidos > 0) inferior.append(crearElemento('span', 'unread-count', noLeidos > 99 ? '99+' : String(noLeidos)));
+      info.append(encabezado, preview, inferior);
       boton.append(avatar, info);
-
-      boton.addEventListener('click', () => {
-        void seleccionarConversacion(conversacion);
-      });
-
+      boton.addEventListener('click', () => void seleccionarConversacion(conversacion));
       lista.append(boton);
     }
   }
 
-  // ==========================================
-  // RENDERIZAR MENSAJES
-  // ==========================================
+  async function cargarConversaciones(): Promise<void> {
+    if (!lista) return;
+    try {
+      // Mantener la colección completa separada de los resultados filtrados.
+      // Así, al borrar el texto de búsqueda, vuelven a aparecer todos los chats.
+      const termino = buscador?.value.trim() || '';
+      let resultado: Conversacion[];
+      if (termino) {
+        resultado = await conversacionesService.buscar(termino);
+        conversacionesVisibles = resultado;
+      } else {
+        resultado = await conversacionesService.listar();
+        conversaciones = resultado;
+        conversacionesVisibles = resultado;
+      }
+      renderizarConversaciones();
+      if (conversacionActiva) {
+        const actualizada = conversaciones.find(item => item.id === conversacionActiva?.id);
+        if (actualizada) conversacionActiva = actualizada;
+      }
+      const idSolicitado = new URLSearchParams(window.location.search).get('conversacionId');
+      if (idSolicitado) {
+        const encontrada = resultado.find(item => item.id === idSolicitado);
+        if (encontrada) {
+          await seleccionarConversacion(encontrada);
+          window.history.replaceState({}, '', window.location.pathname);
+          return;
+        }
+        mostrarError('No se encontró la conversación solicitada o no tienes acceso a ella.');
+      }
+      if (!conversacionActiva && resultado.length > 0) await seleccionarConversacion(resultado[0]);
+    } catch (error) {
+      lista.replaceChildren(crearElemento('p', 'state-message', error instanceof Error ? error.message : 'No se pudieron cargar las conversaciones.'));
+      void multimodalFeedback.error();
+    }
+  }
 
-  function renderizarMensajes(mensajes: Mensaje[]): void {
-    if (!mensajesContenedor) return;
+  function estadoDelMensaje(mensaje: Mensaje): { texto: string; clase: string } {
+    const total = Number(mensaje.totalDestinatarios || 0);
+    const entregados = Number(mensaje.totalEntregados || 0);
+    const leidos = Number(mensaje.totalLeidos || 0);
+    if (total > 0 && leidos === total) return { texto: total > 1 ? `Leído (${leidos}/${total})` : 'Leído', clase: 'is-read' };
+    if (entregados > 0) return { texto: total > 1 ? `Entregado (${entregados}/${total})` : 'Entregado', clase: '' };
+    return { texto: 'Enviado', clase: '' };
+  }
 
-    mensajesContenedor.replaceChildren();
+  function tamanoLegible(valor: string): string {
+    const bytes = Number(valor);
+    if (!Number.isFinite(bytes) || bytes <= 0) return '';
+    return bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
 
-    if (mensajes.length === 0) {
-      mensajesContenedor.append(
-        crearElemento(
-          'p',
-          'empty-list',
-          'No hay mensajes todavía. ¡Escribe el primero!',
-        ),
-      );
+  function iconoArchivo(nombre: string, mime: string): string {
+    if (mime.startsWith('image/')) return '🖼️';
+    if (mime === 'application/pdf' || nombre.toLowerCase().endsWith('.pdf')) return '📕';
+    return '📄';
+  }
 
+  function liberarPrevisualizaciones(): void {
+    for (const url of urlsAdjuntosTemporales) URL.revokeObjectURL(url);
+    urlsAdjuntosTemporales.clear();
+  }
+
+  function contenidoEsMarcadorAdjunto(contenido: string | null | undefined): boolean {
+    const texto = (contenido ?? '').trim();
+    if (!texto) return true;
+    return /^(archivo adjunto)(?:\s*:.*)?$/i.test(texto) || /^audio de voz$/i.test(texto) || /^mensaje sin contenido$/i.test(texto);
+  }
+
+  async function renderizarAdjunto(contenedor: HTMLElement, archivo: ArchivoAdjunto | NonNullable<Mensaje['archivos']>[number]): Promise<void> {
+    const mime = archivo.tipoMime.toLowerCase();
+    const esImagen = mime.startsWith('image/');
+    const esAudio = mime.startsWith('audio/');
+    if (esImagen || esAudio) {
+      const bloque = crearElemento('div', esImagen ? 'message-image-preview' : 'message-audio-preview');
+      if (esAudio) bloque.append(crearElemento('small', 'message-audio-name', archivo.nombreOriginal));
+      const cargando = crearElemento('small', 'attachment-loading', esImagen ? 'Cargando imagen…' : 'Cargando audio…');
+      bloque.append(cargando);
+      contenedor.append(bloque);
+      try {
+        const blob = await archivosService.obtenerContenido(archivo.id);
+        const url = URL.createObjectURL(blob);
+        if (!bloque.isConnected) { URL.revokeObjectURL(url); return; }
+        urlsAdjuntosTemporales.add(url);
+        cargando.remove();
+        if (esImagen) {
+          const abrir = document.createElement('a');
+          abrir.className = 'message-image-open';
+          abrir.href = url;
+          abrir.target = '_blank';
+          abrir.rel = 'noopener noreferrer';
+          abrir.setAttribute('aria-label', `Abrir imagen enviada: ${archivo.nombreOriginal}`);
+          const imagen = document.createElement('img');
+          imagen.src = url;
+          imagen.alt = `Imagen enviada${archivo.nombreOriginal ? `: ${archivo.nombreOriginal}` : ''}`;
+          imagen.loading = 'lazy';
+          imagen.decoding = 'async';
+          imagen.addEventListener('error', () => { imagen.alt = 'No se pudo mostrar esta imagen'; }, { once: true });
+          abrir.append(imagen);
+          bloque.append(abrir);
+        } else {
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.preload = 'metadata';
+          audio.src = url;
+          audio.setAttribute('aria-label', `Reproducir audio: ${archivo.nombreOriginal}`);
+          bloque.append(audio);
+        }
+      } catch {
+        cargando.textContent = esImagen ? 'No se pudo cargar la imagen.' : 'No se pudo cargar el audio.';
+      }
       return;
     }
 
-    for (const mensaje of mensajes) {
-      const esMio = mensaje.remitenteId === usuarioId;
+    const fila = crearElemento('div', 'message-file');
+    fila.append(crearElemento('span', 'file-symbol', iconoArchivo(archivo.nombreOriginal, archivo.tipoMime)));
+    const detalles = crearElemento('div', 'file-details');
+    detalles.append(
+      crearElemento('strong', '', archivo.nombreOriginal),
+      crearElemento('small', '', 'tamanoBytes' in archivo ? tamanoLegible(archivo.tamanoBytes) : ''),
+    );
+    const descargar = crearElemento('button', 'file-download', 'Descargar');
+    descargar.type = 'button';
+    descargar.dataset.feedbackManaged = 'true';
+    descargar.addEventListener('click', () => void descargarAdjunto(archivo as ArchivoAdjunto));
+    fila.append(detalles, descargar);
+    contenedor.append(fila);
+  }
 
-      const fila = crearElemento(
-        'div',
-        `message-row ${esMio ? 'mine' : ''}`,
-      );
+  function renderizarMensajes(): void {
+    if (!mensajesContenedor) return;
+    liberarPrevisualizaciones();
+    const mantenerAlFinal = mensajesContenedor.scrollHeight - mensajesContenedor.scrollTop - mensajesContenedor.clientHeight < 80;
+    mensajesContenedor.replaceChildren();
+    const pendientesVisibles = mensajesPendientes.filter(item => item.conversacionId === conversacionActiva?.id);
+    if (mensajesActuales.length === 0 && pendientesVisibles.length === 0) {
+      mensajesContenedor.append(crearElemento('p', 'state-message', 'No hay mensajes todavía. Escribe el primero para iniciar la conversación.'));
+      return;
+    }
 
+    for (const mensaje of mensajesActuales) {
+      const esMio = String(mensaje.remitenteId) === String(usuarioId);
+      const fila = crearElemento('div', `message-row ${esMio ? 'mine' : ''}`);
       fila.dataset.mensajeId = mensaje.id;
-
       const burbuja = crearElemento('div', 'message-bubble');
-
-      const contenido = crearElemento(
-        'p',
-        '',
-        mensaje.contenido || 'Mensaje sin contenido',
-      );
-
-      const hora = crearElemento(
-        'span',
-        'message-time',
-        formatearHora(mensaje.creadoEn),
-      );
-
-      burbuja.append(contenido, hora);
+      const adjuntos = mensaje.archivos ?? [];
+      const contenido = (mensaje.contenido ?? '').trim();
+      // Los mensajes con archivo pueden guardar un texto técnico como "Archivo adjunto: foto.png".
+      // No se muestra ese marcador; sí se conserva el texto que el usuario escribió como descripción.
+      if (contenido && !contenidoEsMarcadorAdjunto(contenido)) {
+        burbuja.append(crearElemento('p', 'message-content', contenido));
+      }
+      if (adjuntos.length) {
+        const archivos = crearElemento('div', 'message-file-list');
+        for (const archivo of adjuntos) void renderizarAdjunto(archivos, archivo);
+        burbuja.append(archivos);
+      }
+      const meta = crearElemento('div', 'message-meta');
+      meta.append(crearElemento('span', '', fechaHora(mensaje.creadoEn)));
+      if (esMio) {
+        const estado = estadoDelMensaje(mensaje);
+        meta.append(crearElemento('span', `message-status ${estado.clase}`, estado.texto));
+      }
+      burbuja.append(meta);
+      if (!esMio) {
+        const acciones = crearElemento('div', 'message-report-actions');
+        const reportar = crearElemento('button', 'message-report-action', 'Reportar mensaje');
+        reportar.type = 'button';
+        reportar.dataset.mensajeId = mensaje.id;
+        reportar.setAttribute('aria-label', 'Reportar este mensaje');
+        reportar.addEventListener('click', () => abrirDialogReporteMensaje(mensaje.id));
+        acciones.append(reportar);
+        burbuja.append(acciones);
+      }
       fila.append(burbuja);
       mensajesContenedor.append(fila);
     }
 
-    mensajesContenedor.scrollTop =
-      mensajesContenedor.scrollHeight;
+    for (const pendiente of pendientesVisibles) {
+      const fila = crearElemento('div', 'message-row mine');
+      fila.dataset.pendienteId = pendiente.id;
+      const burbuja = crearElemento('div', 'message-bubble');
+      if (!contenidoEsMarcadorAdjunto(pendiente.contenido)) {
+        burbuja.append(crearElemento('p', 'message-content', pendiente.contenido));
+      }
+      if (pendiente.archivo && pendiente.archivo.type.startsWith('image/')) {
+        const preview = crearElemento('div', 'message-image-preview pending-image-preview');
+        const localUrl = URL.createObjectURL(pendiente.archivo);
+        urlsAdjuntosTemporales.add(localUrl);
+        const imagen = document.createElement('img');
+        imagen.src = localUrl;
+        imagen.alt = `Imagen pendiente: ${pendiente.archivo.name}`;
+        preview.append(imagen);
+        burbuja.append(preview);
+      }
+      const meta = crearElemento('div', 'message-meta');
+      meta.append(crearElemento('span', '', pendiente.estado === 'error' ? 'No enviado' : 'Enviando…'));
+      const estado = crearElemento('span', `message-status ${pendiente.estado === 'error' ? 'is-failed' : ''}`, pendiente.estado === 'error' ? 'Error' : 'Pendiente');
+      meta.append(estado);
+      burbuja.append(meta);
+      if (pendiente.estado === 'error') {
+        const acciones = crearElemento('div', 'pending-actions');
+        const reintentar = crearElemento('button', 'retry-message', 'Reintentar envío');
+        reintentar.type = 'button';
+        reintentar.dataset.feedbackManaged = 'true';
+        reintentar.addEventListener('click', () => void reintentarMensaje(pendiente));
+        acciones.append(reintentar);
+        burbuja.append(acciones);
+      }
+      fila.append(burbuja);
+      mensajesContenedor.append(fila);
+    }
+    if (mantenerAlFinal) mensajesContenedor.scrollTop = mensajesContenedor.scrollHeight;
   }
 
-  // ==========================================
-  // RECIBIR MENSAJES EN TIEMPO REAL
-  // ==========================================
+  function abrirDialogReporteMensaje(mensajeId: string): void {
+    const campo = $('#mensaje-reportado-id') as HTMLInputElement | null;
+    const error = $('#error-reporte-mensaje');
+    if (campo) campo.value = mensajeId;
+    if (error) error.textContent = '';
+    const descripcion = $('#descripcion-reporte-mensaje') as HTMLTextAreaElement | null;
+    if (descripcion) descripcion.value = '';
+    dialogReportarMensaje?.showModal();
+  }
 
-  function recibirMensaje(mensaje: Mensaje): void {
-    if (!conversacionActiva || !mensajesContenedor) return;
+  async function enviarReporteMensaje(evento: Event): Promise<void> {
+    evento.preventDefault();
+    const mensajeId = ($('#mensaje-reportado-id') as HTMLInputElement | null)?.value;
+    const boton = $('#confirmar-reporte-mensaje') as HTMLButtonElement | null;
+    if (!mensajeId || !boton) return;
+    boton.disabled = true;
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await seguridadService.crearReporte({
+        mensajeReportadoId: mensajeId,
+        motivo: ($('#motivo-reporte-mensaje') as HTMLSelectElement).value as MotivoReporte,
+        descripcion: ($('#descripcion-reporte-mensaje') as HTMLTextAreaElement).value.trim() || undefined,
+      });
+      dialogReportarMensaje?.close();
+      mostrarError('Reporte enviado correctamente. Puedes consultar su estado en Configuración → Mis reportes.');
+      await multimodalFeedback.exito();
+    } catch (error) {
+      const salida = $('#error-reporte-mensaje');
+      if (salida) salida.textContent = error instanceof Error ? error.message : 'No se pudo enviar el reporte.';
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); boton.disabled = false; }
+  }
 
-    if (mensaje.conversacionId !== conversacionActiva.id) {
+  async function abrirPerfilContacto(): Promise<void> {
+    const boton = $('#btn-ver-perfil-contacto') as HTMLButtonElement | null;
+    const contactoId = boton?.dataset.usuarioId;
+    if (!contactoId || !dialogPerfilContacto) return;
+    const error = $('#perfil-contacto-error');
+    const avatar = $('#perfil-contacto-avatar');
+    const nombre = $('#perfil-contacto-nombre');
+    const usuario = $('#perfil-contacto-usuario');
+    const bio = $('#perfil-contacto-biografia');
+    if (error) error.textContent = '';
+    if (nombre) nombre.textContent = 'Cargando perfil…';
+    if (usuario) usuario.textContent = '';
+    if (bio) bio.textContent = '';
+    if (avatar) avatar.textContent = '…';
+    dialogPerfilContacto.showModal();
+    try {
+      const perfil = await usuariosService.obtenerPerfilPublico(contactoId);
+      if (boton.dataset.usuarioId !== contactoId) return;
+      if (nombre) nombre.textContent = perfil.nombre_completo;
+      if (usuario) usuario.textContent = `@${perfil.nombre_usuario}`;
+      if (bio) bio.textContent = perfil.biografia || 'Este contacto todavía no ha añadido una biografía.';
+      if (avatar) {
+        avatar.replaceChildren();
+        if (perfil.foto_perfil) {
+          const img = document.createElement('img');
+          img.src = perfil.foto_perfil;
+          img.alt = `Foto de perfil de ${perfil.nombre_completo}`;
+          avatar.append(img);
+        } else avatar.textContent = iniciales(perfil.nombre_completo);
+      }
+    } catch (errorPerfil) {
+      if (nombre) nombre.textContent = 'Perfil no disponible';
+      if (error) error.textContent = errorPerfil instanceof Error ? errorPerfil.message : 'No se pudo consultar el perfil.';
+      await multimodalFeedback.error();
+    }
+  }
+
+  async function marcarRecibidosComoEntregados(mensajes: Mensaje[], marcarLeidos: boolean): Promise<void> {
+    const conversacionId = conversacionActiva?.id;
+    if (!conversacionId || !socketService.estaConectado()) return;
+    const pendientes = mensajes.filter(mensaje => String(mensaje.remitenteId) !== String(usuarioId));
+    await Promise.all(pendientes.map(async mensaje => {
+      if (!mensaje.entregadoEn) {
+        await socketService.marcarEntregado({ conversacionId, mensajeId: mensaje.id });
+      }
+      if (marcarLeidos && !mensaje.leidoEn) {
+        await socketService.marcarLeido({ conversacionId, mensajeId: mensaje.id });
+      }
+    }));
+  }
+
+  async function seleccionarConversacion(conversacion: Conversacion): Promise<void> {
+    if (salaActual && salaActual !== conversacion.id) socketService.salirConversacion(salaActual);
+    conversacionActiva = conversacion;
+    salaActual = conversacion.id;
+    if (socketService.estaConectado()) socketService.unirseConversacion(conversacion.id);
+
+    chatVacio?.classList.add('hidden');
+    chatActivo?.classList.remove('hidden');
+    const nombre = obtenerNombre(conversacion);
+    if (chatNombre) chatNombre.textContent = nombre;
+    if (chatAvatar) chatAvatar.textContent = iniciales(nombre);
+    if (chatEstado) chatEstado.textContent = conversacion.tipo === 'grupal'
+      ? `${conversacion.participantes.length} participantes · Grupo privado`
+      : `@${conversacion.participantes.find(item => String(item.id) !== String(usuarioId))?.nombre_usuario || 'contacto'}`;
+    const otroParticipante = conversacion.tipo === 'individual'
+      ? conversacion.participantes.find(item => String(item.id) !== String(usuarioId))
+      : undefined;
+    const botonPerfil = $('#btn-ver-perfil-contacto') as HTMLButtonElement | null;
+    botonPerfil?.classList.toggle('hidden', !otroParticipante);
+    if (botonPerfil) botonPerfil.dataset.usuarioId = otroParticipante?.id || '';
+
+    const participante = obtenerParticipanteActual(conversacion);
+    puedeEnviar = participante?.puede_enviar_mensajes !== false;
+    puedeAdjuntar = participante?.puede_adjuntar_archivos !== false;
+    if (inputMensaje) inputMensaje.disabled = !puedeEnviar;
+    if (botonEnviar) botonEnviar.disabled = !puedeEnviar || envioEnCurso;
+    $('#btn-adjuntar')?.classList.toggle('hidden', !puedeEnviar || !puedeAdjuntar);
+    $('#btn-grabar-audio')?.classList.toggle('hidden', !puedeEnviar || !puedeAdjuntar);
+    avisoSoloLectura?.classList.toggle('hidden', puedeEnviar);
+    btnAdministrarGrupo?.classList.toggle('hidden', conversacion.tipo !== 'grupal' || (!['propietario','administrador'].includes(participante?.rol || '') && participante?.puede_invitar !== true));
+    if (avisoAdjuntoPendiente) avisoAdjuntoPendiente.classList.toggle('hidden', !adjuntoPendiente || adjuntoPendiente.conversacionId !== conversacion.id);
+    renderizarConversaciones();
+    mostrarError('');
+    restaurarBorrador();
+    mensajesActuales = [];
+    renderizarMensajes();
+    if (estadoHistorial) estadoHistorial.textContent = 'Cargando historial…';
+
+    const idObjetivo = conversacion.id;
+    if (btnCargarAnteriores) btnCargarAnteriores.classList.add('hidden');
+    try {
+      await multimodalFeedback.progresoIniciar();
+      const mensajes = await mensajesService.listar(idObjetivo, 50);
+      if (conversacionActiva?.id !== idObjetivo) return;
+      mensajesActuales = mensajes;
+      hayMensajesAnteriores = mensajes.length === 50;
+      renderizarMensajes();
+      btnCargarAnteriores?.classList.toggle('hidden', !hayMensajesAnteriores);
+      if (estadoHistorial) estadoHistorial.textContent = mensajes.length ? `${mensajes.length} mensajes cargados` : 'Inicio de conversación';
+      void marcarRecibidosComoEntregados(mensajes, document.visibilityState === 'visible');
+      void cargarConversaciones();
+      await multimodalFeedback.exito();
+    } catch (error) {
+      if (conversacionActiva?.id !== idObjetivo) return;
+      if (mensajesContenedor) {
+        mensajesContenedor.replaceChildren(crearElemento('p', 'state-message', error instanceof Error ? error.message : 'No se pudo cargar el historial.'));
+      }
+      if (estadoHistorial) estadoHistorial.textContent = 'No se pudo cargar el historial';
+      await multimodalFeedback.error();
+    } finally {
+      multimodalFeedback.detenerProgreso();
+    }
+  }
+
+  async function cargarMensajesAnteriores(): Promise<void> {
+    if (!conversacionActiva || !hayMensajesAnteriores || cargandoMensajes || mensajesActuales.length === 0) return;
+    const conversacionId = conversacionActiva.id;
+    const antesDe = mensajesActuales[0].id;
+    const alturaAnterior = mensajesContenedor?.scrollHeight ?? 0;
+    cargandoMensajes = true;
+    if (btnCargarAnteriores) btnCargarAnteriores.disabled = true;
+    if (estadoHistorial) estadoHistorial.textContent = 'Cargando mensajes anteriores…';
+    try {
+      await multimodalFeedback.progresoIniciar();
+      const anteriores = await mensajesService.listar(conversacionId, 50, antesDe);
+      if (conversacionActiva?.id !== conversacionId) return;
+      const conocidos = new Set(mensajesActuales.map(item => item.id));
+      mensajesActuales = [...anteriores.filter(item => !conocidos.has(item.id)), ...mensajesActuales];
+      hayMensajesAnteriores = anteriores.length === 50;
+      renderizarMensajes();
+      if (mensajesContenedor) mensajesContenedor.scrollTop = mensajesContenedor.scrollHeight - alturaAnterior;
+      btnCargarAnteriores?.classList.toggle('hidden', !hayMensajesAnteriores);
+      if (estadoHistorial) estadoHistorial.textContent = anteriores.length ? 'Historial actualizado' : 'No hay más mensajes';
+      await multimodalFeedback.exito();
+    } catch (error) {
+      if (estadoHistorial) estadoHistorial.textContent = error instanceof Error ? error.message : 'No se pudo cargar el historial';
+      await multimodalFeedback.error();
+    } finally {
+      cargandoMensajes = false;
+      if (btnCargarAnteriores) btnCargarAnteriores.disabled = false;
+      multimodalFeedback.detenerProgreso();
+    }
+  }
+
+  async function recargarMensajes(conFeedback = true): Promise<void> {
+    if (!conversacionActiva) return;
+    const id = conversacionActiva.id;
+    try {
+      if (conFeedback) await multimodalFeedback.progresoIniciar();
+      const mensajes = await mensajesService.listar(id, 50);
+      if (conversacionActiva?.id !== id) return;
+      mensajesActuales = mensajes;
+      hayMensajesAnteriores = mensajes.length === 50;
+      renderizarMensajes();
+      btnCargarAnteriores?.classList.toggle('hidden', !hayMensajesAnteriores);
+      await marcarRecibidosComoEntregados(mensajes, document.visibilityState === 'visible');
+      await cargarConversaciones();
+      if (conFeedback) await multimodalFeedback.exito();
+    } catch (error) {
+      if (conFeedback) {
+        mostrarError(error instanceof Error ? error.message : 'No se pudieron actualizar los mensajes.');
+        await multimodalFeedback.error();
+      }
+    } finally { if (conFeedback) multimodalFeedback.detenerProgreso(); }
+  }
+
+  async function recibirMensaje(mensaje: Mensaje): Promise<void> {
+    const esMio = String(mensaje.remitenteId) === String(usuarioId);
+    const coincide = conversacionActiva?.id === mensaje.conversacionId;
+    const yaExiste = mensajesActuales.some(item => item.id === mensaje.id);
+    if (coincide && !yaExiste) {
+      if (!esMio) {
+        mensajesRecibidosEnSocket.add(mensaje.id);
+        if (mensajesRecibidosEnSocket.size > 500) {
+          mensajesRecibidosEnSocket.delete(mensajesRecibidosEnSocket.values().next().value as string);
+        }
+      }
+      mensajesActuales.push(mensaje);
+      renderizarMensajes();
+      if (!esMio) {
+        await marcarRecibidosComoEntregados([mensaje], document.visibilityState === 'visible');
+      }
+    }
+  }
+
+  async function recibirActualizacionConversacion(datos: {
+    conversacionId?: string;
+    mensajeId?: string;
+    remitenteId?: string;
+    tipo?: string;
+  }): Promise<void> {
+    const recibidoEnEstaSesion = Boolean(datos.mensajeId && mensajesRecibidosEnSocket.has(datos.mensajeId));
+    const yaConocido = Boolean(datos.mensajeId && (
+      mensajesNotificados.has(datos.mensajeId) ||
+      (!recibidoEnEstaSesion && (
+        mensajesActuales.some(item => item.id === datos.mensajeId) ||
+        conversaciones.some(item => item.id === datos.conversacionId && item.ultimo_mensaje?.id === datos.mensajeId)
+      ))
+    ));
+    if (datos.mensajeId) mensajesRecibidosEnSocket.delete(datos.mensajeId);
+    if (datos.tipo === 'mensaje:nuevo' && datos.mensajeId && String(datos.remitenteId) !== String(usuarioId)) {
+      mensajesNotificados.add(datos.mensajeId);
+      if (mensajesNotificados.size > 500) mensajesNotificados.delete(mensajesNotificados.values().next().value as string);
+      if (!yaConocido) await multimodalFeedback.exito();
+    }
+    if (temporizadorActualizacionSocket !== undefined) window.clearTimeout(temporizadorActualizacionSocket);
+    temporizadorActualizacionSocket = window.setTimeout(() => {
+      temporizadorActualizacionSocket = undefined;
+      void cargarConversaciones();
+    }, 150);
+  }
+
+  function recibirEstadoMensaje(datos: { mensajeId?: string; estado?: string; usuarioId?: string }): void {
+    if (!datos.mensajeId || !conversacionActiva) return;
+    const mensaje = mensajesActuales.find(item => item.id === datos.mensajeId);
+    if (!mensaje) return;
+    if (datos.estado === 'entregado') {
+      mensaje.totalEntregados = Math.min(Number(mensaje.totalDestinatarios || 1), Number(mensaje.totalEntregados || 0) + 1);
+      if (mensaje.totalDestinatarios && mensaje.totalEntregados >= mensaje.totalDestinatarios) mensaje.entregadoEn = new Date().toISOString();
+    }
+    if (datos.estado === 'leido') {
+      mensaje.totalLeidos = Math.min(Number(mensaje.totalDestinatarios || 1), Number(mensaje.totalLeidos || 0) + 1);
+      mensaje.totalEntregados = Math.max(Number(mensaje.totalEntregados || 0), Number(mensaje.totalLeidos || 0));
+      if (mensaje.totalDestinatarios && mensaje.totalLeidos >= mensaje.totalDestinatarios) mensaje.leidoEn = new Date().toISOString();
+    }
+    renderizarMensajes();
+  }
+
+  async function recibirAdjunto(datos: { conversacionId?: string }): Promise<void> {
+    if (!conversacionActiva || datos.conversacionId !== conversacionActiva.id) {
+      await cargarConversaciones();
       return;
     }
-
-    const existe = Array.from(
-      mensajesContenedor.querySelectorAll<HTMLElement>(
-        '[data-mensaje-id]',
-      ),
-    ).some(
-      elemento => elemento.dataset.mensajeId === mensaje.id,
-    );
-
-    if (existe) return;
-
-    const esMio = mensaje.remitenteId === usuarioId;
-
-    const fila = crearElemento(
-      'div',
-      `message-row ${esMio ? 'mine' : ''}`,
-    );
-
-    fila.dataset.mensajeId = mensaje.id;
-
-    const burbuja = crearElemento('div', 'message-bubble');
-
-    const contenido = crearElemento(
-      'p',
-      '',
-      mensaje.contenido || 'Mensaje sin contenido',
-    );
-
-    const hora = crearElemento(
-      'span',
-      'message-time',
-      formatearHora(mensaje.creadoEn),
-    );
-
-    burbuja.append(contenido, hora);
-    fila.append(burbuja);
-    mensajesContenedor.append(fila);
-
-    mensajesContenedor.scrollTop =
-      mensajesContenedor.scrollHeight;
-
-    if (!esMio && mensaje.conversacionId) {
-      socketService.marcarLeido({
-        conversacionId: mensaje.conversacionId,
-        mensajeId: mensaje.id,
-      });
-    }
-
-    void cargarConversaciones();
+    await recargarMensajes(false);
   }
-
-  // ==========================================
-  // CONECTAR SOCKET.IO
-  // ==========================================
 
   function conectarSocket(): void {
     if (socketInicializado) return;
-
     const socket = socketService.conectar();
-
     socketInicializado = true;
-
+    mostrarEstadoConexion(socket.connected, !socket.connected);
     socket.on('connect', () => {
-      console.log('Socket conectado:', socket.id);
-
-      if (salaActual) {
-        socketService.unirseConversacion(salaActual);
-      }
+      mostrarEstadoConexion(true);
+      if (salaActual) socketService.unirseConversacion(salaActual);
+      if (conversacionActiva) void recargarMensajes(false);
     });
-
-    socket.on('disconnect', motivo => {
-      console.log('Socket desconectado:', motivo);
+    socket.on('disconnect', () => mostrarEstadoConexion(false));
+    socket.on('connect_error', (error: Error) => {
+      mostrarEstadoConexion(false);
+      mostrarError(`Conexión en tiempo real: ${error.message}`);
     });
-
-    socket.on('connect_error', error => {
-      console.error(
-        'Error de conexión Socket.IO:',
-        error.message,
-      );
-
-      mostrarError(
-        'No se pudo establecer la conexión en tiempo real.',
-      );
-    });
-
-    socket.on('conexion:establecida', datos => {
-      console.log(
-        'Sesión Socket.IO autenticada:',
-        datos,
-      );
-    });
-
-    socket.on('mensaje:nuevo', (mensaje: Mensaje) => {
-      recibirMensaje(mensaje);
-    });
-
-    socket.on('mensaje:estado', datos => {
-      console.log(
-        'Estado de mensaje actualizado:',
-        datos,
-      );
-    });
+    socket.on('conexion:establecida', () => mostrarEstadoConexion(true));
+    socket.on('mensaje:nuevo', (mensaje: Mensaje) => void recibirMensaje(mensaje));
+    socket.on('conversacion:actualizada', (datos: { conversacionId?: string; mensajeId?: string; remitenteId?: string; tipo?: string }) => void recibirActualizacionConversacion(datos));
+    socket.on('mensaje:estado', (datos: { mensajeId?: string; estado?: string; usuarioId?: string }) => recibirEstadoMensaje(datos));
+    socket.on('mensaje:adjunto', (datos: { conversacionId?: string }) => void recibirAdjunto(datos));
   }
 
-  // ==========================================
-  // SELECCIONAR CONVERSACIÓN
-  // ==========================================
-
-  async function seleccionarConversacion(
-    conversacion: Conversacion,
-  ): Promise<void> {
-    if (
-      salaActual &&
-      salaActual !== conversacion.id
-    ) {
-      socketService.salirConversacion(salaActual);
-    }
-
-    conversacionActiva = conversacion;
-    salaActual = conversacion.id;
-
-    socketService.unirseConversacion(conversacion.id);
-
-    if (chatVacio) {
-      chatVacio.classList.add('hidden');
-    }
-
-    if (chatActivo) {
-      chatActivo.classList.remove('hidden');
-    }
-
-    const nombre = obtenerNombre(conversacion);
-
-    if (chatNombre) {
-      chatNombre.textContent = nombre;
-    }
-
-    if (chatAvatar) {
-      chatAvatar.textContent = obtenerIniciales(nombre);
-    }
-
-    if (chatEstado) {
-      chatEstado.textContent =
-        conversacion.tipo === 'grupal'
-          ? `${conversacion.participantes.length} participantes`
-          : 'Conversación privada';
-    }
-
-    renderizarConversaciones();
-
-    if (mensajesContenedor) {
-      mensajesContenedor.replaceChildren(
-        crearElemento(
-          'p',
-          'loading-text',
-          'Cargando mensajes...',
-        ),
-      );
-    }
-
-    mostrarError('');
-
-    try {
-      const mensajes = await mensajesService.listar(
-        conversacion.id,
-      );
-
-      if (conversacionActiva?.id !== conversacion.id) {
-        return;
-      }
-
-      renderizarMensajes(mensajes);
-
-      const recibidos = mensajes.filter(
-        mensaje =>
-          mensaje.remitenteId !== usuarioId &&
-          !mensaje.leidoEn,
-      );
-
-      for (const mensaje of recibidos) {
-        socketService.marcarLeido({
-          conversacionId: conversacion.id,
-          mensajeId: mensaje.id,
-        });
-      }
-    } catch (error) {
-      if (mensajesContenedor) {
-        mensajesContenedor.replaceChildren(
-          crearElemento(
-            'p',
-            'empty-list',
-            error instanceof Error
-              ? error.message
-              : 'No se pudieron cargar los mensajes.',
-          ),
-        );
-      }
-    }
+  function limpiarArchivoSeleccionado(archivo: File): void {
+    // No borrar una selección nueva que el usuario haya hecho durante otra operación.
+    if (archivoActual !== archivo) return;
+    archivoActual = null;
+    if (inputAdjunto) inputAdjunto.value = '';
+    archivoSeleccionado?.classList.add('hidden');
   }
 
-  // ==========================================
-  // CARGAR CONVERSACIONES
-  // ==========================================
-
-  async function cargarConversaciones(): Promise<void> {
-    if (!lista) return;
-
-    try {
-      conversaciones = await conversacionesService.listar();
-
-      renderizarConversaciones();
-
-      if (
-        conversaciones.length > 0 &&
-        !conversacionActiva
-      ) {
-        await seleccionarConversacion(
-          conversaciones[0],
-        );
-      }
-    } catch (error) {
-      lista.replaceChildren(
-        crearElemento(
-          'p',
-          'empty-list',
-          error instanceof Error
-            ? error.message
-            : 'No se pudieron cargar las conversaciones.',
-        ),
-      );
-    }
-  }
-
-  // ==========================================
-  // ENVIAR MENSAJE
-  // ==========================================
-
-  async function enviarMensaje(
-    event: SubmitEvent,
-  ): Promise<void> {
-    event.preventDefault();
-
-    if (
-      !conversacionActiva ||
-      !inputMensaje ||
-      !botonEnviar
-    ) {
+  async function ejecutarEnvio(pendiente: Pendiente): Promise<void> {
+    if (!conversacionActiva || !botonEnviar || envioEnCurso) return;
+    const conversacionId = pendiente.conversacionId;
+    if (conversacionActiva.id !== conversacionId) {
+      mostrarError('Abre la conversación original para reintentar este mensaje.');
       return;
     }
-
-    const contenido = inputMensaje.value.trim();
-
-    if (!contenido) return;
-
-    const conversacionId = conversacionActiva.id;
-
+    envioEnCurso = true;
+    pendiente.estado = 'pendiente';
+    pendiente.error = undefined;
+    guardarPendientes();
+    renderizarMensajes();
     botonEnviar.disabled = true;
     mostrarError('');
-
     try {
-      await socketService.enviarMensaje({
+      await multimodalFeedback.progresoIniciar();
+      const mensaje = await socketService.enviarMensaje({
         conversacionId,
-        contenido,
-        claveIdempotencia: crypto.randomUUID(),
+        contenido: pendiente.contenido,
+        claveIdempotencia: pendiente.clave,
+        tipo: pendiente.tipo ?? (pendiente.archivo ? 'archivo' : 'texto'),
       });
-
-      inputMensaje.value = '';
-
-      const mensajes = await mensajesService.listar(
-        conversacionId,
-      );
-
-      if (conversacionActiva?.id === conversacionId) {
-        renderizarMensajes(mensajes);
+      mensajesPendientes = mensajesPendientes.filter(item => item.id !== pendiente.id);
+      guardarPendientes();
+      if (conversacionActiva?.id === conversacionId && !mensajesActuales.some(item => item.id === mensaje.id)) {
+        mensajesActuales.push(mensaje);
       }
-
+      // Vaciar solamente el texto que se acaba de enviar; conservar cualquier nuevo borrador.
+      if (pendiente.contenido && !pendiente.contenido.startsWith('Archivo adjunto: ')) {
+        if (conversacionActiva?.id === conversacionId && inputMensaje?.value.trim() === pendiente.contenido.trim()) {
+          inputMensaje.value = '';
+          guardarBorrador();
+        } else {
+          try {
+            const borradorGuardado = localStorage.getItem(claveBorrador(conversacionId)) || '';
+            if (borradorGuardado.trim() === pendiente.contenido.trim()) {
+              guardarBorradorDeConversacion(conversacionId, '');
+            }
+          } catch { /* No se altera el borrador actual si storage está bloqueado. */ }
+        }
+      }
+      if (pendiente.archivo) {
+        const archivoDelEnvio = pendiente.archivo;
+        try {
+          await archivosService.subir(mensaje.id, archivoDelEnvio);
+          const notificado = await socketService.notificarAdjunto({ conversacionId, mensajeId: mensaje.id });
+          if (!notificado) {
+            adjuntoPendiente = { mensajeId: mensaje.id, archivo: archivoDelEnvio, conversacionId, subido: true };
+            limpiarArchivoSeleccionado(archivoDelEnvio);
+            if (textoAdjuntoPendiente) textoAdjuntoPendiente.textContent = `El archivo ${archivoDelEnvio.name} se subió, pero falta notificar a los participantes.`;
+            if (conversacionActiva?.id === conversacionId) avisoAdjuntoPendiente?.classList.remove('hidden');
+            if (conversacionActiva?.id === conversacionId) mostrarError('El archivo quedó guardado, pero no se pudo actualizar la conversación. Reintenta la notificación.');
+            await multimodalFeedback.error();
+            return;
+          }
+          limpiarArchivoSeleccionado(archivoDelEnvio);
+          avisoAdjuntoPendiente?.classList.add('hidden');
+        } catch (errorArchivo) {
+          adjuntoPendiente = { mensajeId: mensaje.id, archivo: archivoDelEnvio, conversacionId, subido: false };
+          limpiarArchivoSeleccionado(archivoDelEnvio);
+          if (textoAdjuntoPendiente) textoAdjuntoPendiente.textContent = `El mensaje se envió, pero no se pudo adjuntar ${archivoDelEnvio.name}.`;
+          if (conversacionActiva?.id === conversacionId) {
+            avisoAdjuntoPendiente?.classList.remove('hidden');
+            mostrarError(errorArchivo instanceof Error ? errorArchivo.message : 'No se pudo adjuntar el archivo.');
+          }
+          await multimodalFeedback.error();
+          renderizarMensajes();
+          await cargarConversaciones();
+          return;
+        }
+      }
+      if (conversacionActiva?.id === conversacionId) renderizarMensajes();
       await cargarConversaciones();
+      await multimodalFeedback.exito();
+      if (pendiente.archivo) limpiarArchivoSeleccionado(pendiente.archivo);
     } catch (error) {
-      mostrarError(
-        error instanceof Error
-          ? error.message
-          : 'No se pudo enviar el mensaje.',
-      );
+      pendiente.estado = 'error';
+      pendiente.error = error instanceof Error ? error.message : 'No se pudo enviar el mensaje.';
+      guardarPendientes();
+      if (pendiente.contenido && !pendiente.contenido.startsWith('Archivo adjunto: ')) {
+        try {
+          const borradorGuardado = localStorage.getItem(claveBorrador(conversacionId)) || '';
+          if (!borradorGuardado) guardarBorradorDeConversacion(conversacionId, pendiente.contenido);
+        } catch { /* El envío pendiente permanece en memoria. */ }
+      }
+      if (conversacionActiva?.id === conversacionId) {
+        mostrarError(`${pendiente.error} Tu texto se conservó; puedes reintentar el envío.`);
+        if (inputMensaje && !inputMensaje.value.trim()) inputMensaje.value = pendiente.contenido;
+        guardarBorrador();
+        renderizarMensajes();
+      }
+      await multimodalFeedback.error();
     } finally {
-      botonEnviar.disabled = false;
-      inputMensaje.focus();
+      if (botonEnviar) botonEnviar.disabled = !puedeEnviar;
+      if (inputMensaje && puedeEnviar) inputMensaje.focus();
+      envioEnCurso = false;
+      multimodalFeedback.detenerProgreso();
     }
   }
 
-  // ==========================================
-  // INICIALIZAR PÁGINA
-  // ==========================================
+  async function reintentarMensaje(pendiente: Pendiente): Promise<void> {
+    if (!mensajesPendientes.some(item => item.id === pendiente.id)) return;
+    if (envioEnCurso) {
+      mostrarError('Ya hay otro mensaje en proceso de envío. Espera a que termine para reintentar.');
+      await multimodalFeedback.error();
+      return;
+    }
+    if (conversacionActiva?.id !== pendiente.conversacionId) {
+      try {
+        const conversacion = conversaciones.find(item => item.id === pendiente.conversacionId)
+          || await conversacionesService.obtenerPorId(pendiente.conversacionId);
+        await seleccionarConversacion(conversacion);
+      } catch (error) {
+        mostrarError(error instanceof Error ? error.message : 'No se pudo volver a la conversación original.');
+        await multimodalFeedback.error();
+        return;
+      }
+    }
+    if (conversacionActiva?.id === pendiente.conversacionId) await ejecutarEnvio(pendiente);
+  }
+
+  async function enviarMensaje(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    if (!conversacionActiva || !inputMensaje || !puedeEnviar) return;
+    if (envioEnCurso) {
+      mostrarError('El mensaje anterior todavía se está enviando.');
+      return;
+    }
+    const contenido = inputMensaje.value.trim();
+    if (!contenido && !archivoActual) {
+      mostrarError('Escribe un mensaje o selecciona un archivo antes de enviar.');
+      await multimodalFeedback.error();
+      inputMensaje.focus();
+      return;
+    }
+    if (contenido.length > maximoCaracteresMensaje) {
+      mostrarError(`El mensaje supera el máximo actual de ${maximoCaracteresMensaje.toLocaleString('es-PE')} caracteres.`);
+      await multimodalFeedback.error();
+      return;
+    }
+    const reintentoExistente = mensajesPendientes.find(item =>
+      item.conversacionId === conversacionActiva?.id && item.contenido === contenido && item.archivo === null
+    );
+    if (reintentoExistente) {
+      if (reintentoExistente.estado === 'error') await reintentarMensaje(reintentoExistente);
+      else mostrarError('Este mensaje ya se está enviando.');
+      return;
+    }
+    const archivo = archivoActual;
+    const esAudio = Boolean(archivo?.type.startsWith('audio/'));
+    const texto = contenido || (esAudio ? 'Audio de voz' : `Archivo adjunto: ${archivo?.name || 'archivo'}`);
+    const pendiente: Pendiente = {
+      id: `temp-${crypto.randomUUID()}`,
+      contenido: texto,
+      clave: crypto.randomUUID(),
+      estado: 'pendiente',
+      archivo,
+      tipo: archivo ? 'archivo' : 'texto',
+      conversacionId: conversacionActiva.id,
+    };
+    mensajesPendientes.push(pendiente);
+    guardarPendientes();
+    await ejecutarEnvio(pendiente);
+  }
+
+  function actualizarEstadoGrabacion(activo: boolean): void {
+    const boton = $('#btn-grabar-audio') as HTMLButtonElement | null;
+    const estado = $('#estado-grabacion-audio');
+    if (boton) {
+      boton.classList.toggle('is-recording', activo);
+      boton.textContent = activo ? '■' : '🎙️';
+      boton.setAttribute('aria-label', activo ? 'Detener grabación' : 'Grabar audio');
+      boton.title = activo ? 'Detener grabación' : 'Grabar audio';
+    }
+    if (estado) {
+      estado.textContent = activo ? 'Grabando audio… pulsa ■ para terminar' : '';
+      estado.classList.toggle('hidden', !activo);
+    }
+  }
+
+  async function alternarGrabacionAudio(): Promise<void> {
+    if (grabadorAudio?.state === 'recording') {
+      grabadorAudio.stop();
+      actualizarEstadoGrabacion(false);
+      return;
+    }
+    if (archivoActual) {
+      mostrarError('Quita el archivo seleccionado antes de grabar un audio.');
+      await multimodalFeedback.error();
+      return;
+    }
+    if (!puedeEnviar || !puedeAdjuntar || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      mostrarError('Este navegador o esta conversación no permite grabar audios.');
+      await multimodalFeedback.error();
+      return;
+    }
+    try {
+      await multimodalFeedback.progresoIniciar();
+      flujoAudio = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const preferidos = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm', 'audio/ogg'];
+      const mime = preferidos.find((tipo) => MediaRecorder.isTypeSupported(tipo));
+      grabadorAudio = new MediaRecorder(flujoAudio, mime ? { mimeType: mime } : undefined);
+      partesAudio = [];
+      grabadorAudio.addEventListener('dataavailable', (evento) => {
+        if (evento.data.size > 0) partesAudio.push(evento.data);
+      });
+      grabadorAudio.addEventListener('stop', async () => {
+        const tipo = (grabadorAudio?.mimeType || 'audio/webm').split(';')[0];
+        const extension = tipo === 'audio/ogg' ? 'ogg' : tipo === 'audio/mp4' ? 'm4a' : 'webm';
+        const grabacion = new File(partesAudio, `audio-wydovibe-${Date.now()}.${extension}`, { type: tipo });
+        flujoAudio?.getTracks().forEach((track) => track.stop());
+        flujoAudio = null;
+        grabadorAudio = null;
+        partesAudio = [];
+        const problema = validarArchivo(grabacion);
+        if (problema) { mostrarError(problema); await multimodalFeedback.error(); return; }
+        archivoActual = grabacion;
+        if (nombreArchivo) nombreArchivo.textContent = `🎙️ Audio grabado · ${tamanoLegible(String(grabacion.size))}`;
+        archivoSeleccionado?.classList.remove('hidden');
+        mostrarError('Audio listo. Pulsa Enviar para compartirlo.');
+        await multimodalFeedback.exito();
+      }, { once: true });
+      grabadorAudio.start(250);
+      actualizarEstadoGrabacion(true);
+      mostrarError('');
+    } catch (error) {
+      flujoAudio?.getTracks().forEach((track) => track.stop());
+      flujoAudio = null;
+      grabadorAudio = null;
+      actualizarEstadoGrabacion(false);
+      mostrarError(error instanceof Error ? error.message : 'No se pudo acceder al micrófono.');
+      await multimodalFeedback.error();
+    } finally {
+      multimodalFeedback.detenerProgreso();
+    }
+  }
+
+  function validarArchivo(archivo: File): string | null {
+    const extension = archivo.name.split('.').pop()?.toLowerCase() || '';
+    if (!EXTENSIONES_PERMITIDAS.has(extension)) return 'Tipo de archivo no permitido. Puedes adjuntar imágenes, audio, PDF y documentos comunes.';
+    if (archivo.size > MAX_ARCHIVO) return `El archivo supera el límite actual de ${maximoArchivoMb} MB.`;
+    if (archivo.size === 0) return 'El archivo está vacío.';
+    return null;
+  }
+
+  async function seleccionarArchivo(): Promise<void> {
+    inputAdjunto?.click();
+  }
+
+  async function reintentarAdjunto(): Promise<void> {
+    if (!adjuntoPendiente || !conversacionActiva) return;
+    if (conversacionActiva.id !== adjuntoPendiente.conversacionId) {
+      mostrarError('Vuelve a la conversación donde quedó pendiente el archivo.');
+      await multimodalFeedback.error();
+      return;
+    }
+    try {
+      await multimodalFeedback.progresoIniciar();
+      if (!adjuntoPendiente.subido) {
+        await archivosService.subir(adjuntoPendiente.mensajeId, adjuntoPendiente.archivo);
+        adjuntoPendiente.subido = true;
+      }
+      const notificado = await socketService.notificarAdjunto({
+        conversacionId: adjuntoPendiente.conversacionId,
+        mensajeId: adjuntoPendiente.mensajeId,
+      });
+      if (!notificado) throw new Error('El archivo está guardado, pero no se pudo notificar a los participantes. Comprueba la conexión y reintenta.');
+      adjuntoPendiente = null;
+      avisoAdjuntoPendiente?.classList.add('hidden');
+      archivoActual = null;
+      if (inputAdjunto) inputAdjunto.value = '';
+      archivoSeleccionado?.classList.add('hidden');
+      mostrarError('');
+      await recargarMensajes(false);
+      await multimodalFeedback.exito();
+    } catch (error) {
+      mostrarError(error instanceof Error ? error.message : 'No se pudo completar el adjunto.');
+      await multimodalFeedback.error();
+    } finally {
+      multimodalFeedback.detenerProgreso();
+    }
+  }
+
+  async function descargarAdjunto(archivo: ArchivoAdjunto): Promise<void> {
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await archivosService.descargar(archivo);
+      await multimodalFeedback.exito();
+    } catch (error) {
+      mostrarError(error instanceof Error ? error.message : 'No se pudo descargar el archivo.');
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  async function actualizarBusqueda(): Promise<void> {
+    if (!buscador) return;
+    const termino = buscador.value.trim();
+    if (temporizadorBusqueda !== undefined) window.clearTimeout(temporizadorBusqueda);
+    if (!termino) {
+      conversacionesVisibles = conversaciones;
+      renderizarConversaciones();
+      return;
+    }
+    temporizadorBusqueda = window.setTimeout(async () => {
+      const solicitud = Date.now();
+      ultimaBusqueda = solicitud;
+      buscador.dataset.requestId = String(solicitud);
+      try {
+        const resultados = await conversacionesService.buscar(termino);
+        if (ultimaBusqueda !== solicitud || buscador.value.trim() !== termino) return;
+        conversacionesVisibles = resultados;
+        renderizarConversaciones();
+      } catch (error) {
+        if (lista) lista.replaceChildren(crearElemento('p', 'state-message', error instanceof Error ? error.message : 'No se pudo completar la búsqueda.'));
+      }
+    }, 300);
+  }
+
+  async function cargarContactos(): Promise<Contacto[]> {
+    contactosDisponibles = await contactosService.listar();
+    return contactosDisponibles;
+  }
+
+  function renderizarContactos(selector: string, excluirIds: Set<string> = new Set()): void {
+    const contenedor = $(selector);
+    if (!contenedor) return;
+    contenedor.replaceChildren();
+    const contactos = contactosDisponibles.filter(contacto => !excluirIds.has(String(contacto.id)));
+    if (contactos.length === 0) {
+      contenedor.append(crearElemento('p', 'state-message', 'No hay contactos disponibles para añadir.'));
+      return;
+    }
+    for (const contacto of contactos) {
+      const label = crearElemento('label', 'contact-option');
+      const checkbox = crearElemento('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = String(contacto.id);
+      const texto = crearElemento('span', '', `${contacto.nombre_completo} · @${contacto.nombre_usuario}`);
+      label.append(checkbox, texto);
+      contenedor.append(label);
+    }
+  }
+
+  async function abrirDialogCrearGrupo(): Promise<void> {
+    if (!dialogCrearGrupo) return;
+    const error = $('#error-crear-grupo');
+    if (error) error.textContent = '';
+    const form = $('#form-crear-grupo') as HTMLFormElement | null;
+    form?.reset();
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await cargarContactos();
+      renderizarContactos('#contactos-para-grupo');
+      dialogCrearGrupo.showModal();
+      await multimodalFeedback.exito();
+    } catch (errorContacto) {
+      if (error) error.textContent = errorContacto instanceof Error ? errorContacto.message : 'No se pudieron cargar tus contactos.';
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  async function crearGrupo(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const nombre = ($('#nuevo-grupo-nombre') as HTMLInputElement | null)?.value.trim() || '';
+    const descripcion = ($('#nuevo-grupo-descripcion') as HTMLTextAreaElement | null)?.value.trim() || '';
+    const error = $('#error-crear-grupo');
+    const seleccionados = Array.from($('#contactos-para-grupo')?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked') || []).map(item => item.value);
+    if (nombre.length < 3) {
+      if (error) error.textContent = 'El nombre del grupo debe tener al menos 3 caracteres.';
+      await multimodalFeedback.error();
+      return;
+    }
+    const confirmada = await confirmarAccion(
+      `Se creará el grupo “${nombre}”${seleccionados.length ? ` con ${seleccionados.length} participante(s) invitado(s)` : ' sin participantes adicionales'}. ¿Deseas continuar?`,
+      { titulo: 'Crear grupo', confirmar: 'Crear grupo' },
+    );
+    if (!confirmada) { await multimodalFeedback.cancelar(); return; }
+    try {
+      await multimodalFeedback.progresoIniciar();
+      const respuesta = await conversacionesService.crearGrupal({ nombre, descripcion, participantesIds: seleccionados });
+      dialogCrearGrupo?.close();
+      if (buscador) buscador.value = '';
+      await cargarConversaciones();
+      const creado = conversaciones.find(item => item.id === respuesta.conversacion.id);
+      if (creado) await seleccionarConversacion(creado);
+      await multimodalFeedback.exito();
+    } catch (errorGrupo) {
+      if (error) error.textContent = errorGrupo instanceof Error ? errorGrupo.message : 'No se pudo crear el grupo.';
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  function renderizarMiembrosGrupo(): void {
+    const contenedor = $('#lista-miembros-grupo');
+    if (!contenedor || !conversacionActiva) return;
+    contenedor.replaceChildren();
+    const actor = obtenerParticipanteActual(conversacionActiva);
+    const puedeAdministrar = ['propietario','administrador'].includes(actor?.rol || '');
+    for (const participante of conversacionActiva.participantes) {
+      const fila = crearElemento('div', 'group-member');
+      fila.append(crearElemento('span', 'group-member-name', `${participante.nombre_completo} · @${participante.nombre_usuario}${String(participante.id) === usuarioId ? ' (tú)' : ''}`));
+      for (const [campo, etiqueta] of [['puede_enviar_mensajes','Escribir'],['puede_adjuntar_archivos','Adjuntar'],['puede_invitar','Invitar']] as const) {
+        const label = crearElemento('label', 'permission-option');
+        const checkbox = crearElemento('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = Boolean(participante[campo]);
+        checkbox.disabled = !puedeAdministrar || participante.rol === 'propietario' || String(participante.id) === usuarioId;
+        checkbox.addEventListener('change', () => void cambiarPermiso(participante.id, campo, checkbox.checked));
+        label.append(checkbox, document.createTextNode(etiqueta));
+        fila.append(label);
+      }
+      if (participante.rol !== 'propietario' && String(participante.id) !== usuarioId && puedeAdministrar) {
+        const quitar = crearElemento('button', 'remove-member', 'Retirar');
+        quitar.type = 'button';
+        quitar.dataset.feedbackManaged = 'true';
+        quitar.addEventListener('click', () => void retirarMiembro(participante.id));
+        fila.append(quitar);
+      }
+      contenedor.append(fila);
+    }
+  }
+
+  async function abrirAdministracionGrupo(): Promise<void> {
+    if (!conversacionActiva || conversacionActiva.tipo !== 'grupal' || !dialogAdministrarGrupo) return;
+    administrandoGrupoId = conversacionActiva.id;
+    const nombre = $('#editar-grupo-nombre') as HTMLInputElement | null;
+    const descripcion = $('#editar-grupo-descripcion') as HTMLTextAreaElement | null;
+    if (nombre) nombre.value = conversacionActiva.nombre || '';
+    if (descripcion) descripcion.value = conversacionActiva.descripcion || '';
+    const error = $('#error-administrar-grupo');
+    if (error) error.textContent = '';
+    const actor = obtenerParticipanteActual(conversacionActiva);
+    const puedeAdministrar = ['propietario','administrador'].includes(actor?.rol || '');
+    const esPropietario = actor?.rol === 'propietario';
+    const puedeInvitar = puedeAdministrar || actor?.puede_invitar === true;
+    $('#form-editar-grupo')?.classList.toggle('hidden', !puedeAdministrar);
+    $('#seccion-agregar-participantes')?.classList.toggle('hidden', !puedeInvitar);
+    $('#seccion-eliminar-grupo')?.classList.toggle('hidden', !esPropietario);
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await cargarContactos();
+      const ids = new Set(conversacionActiva.participantes.map(item => String(item.id)));
+      renderizarContactos('#contactos-para-agregar', ids);
+      renderizarMiembrosGrupo();
+      dialogAdministrarGrupo.showModal();
+      await multimodalFeedback.exito();
+    } catch (errorGrupo) {
+      if (error) error.textContent = errorGrupo instanceof Error ? errorGrupo.message : 'No se pudo cargar la administración del grupo.';
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  async function actualizarDetalleGrupo(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    if (!administrandoGrupoId) return;
+    const nombre = ($('#editar-grupo-nombre') as HTMLInputElement | null)?.value.trim() || '';
+    const descripcion = ($('#editar-grupo-descripcion') as HTMLTextAreaElement | null)?.value.trim() || '';
+    const error = $('#error-administrar-grupo');
+    if (nombre.length < 3) {
+      if (error) error.textContent = 'El nombre debe tener al menos 3 caracteres.';
+      await multimodalFeedback.error();
+      return;
+    }
+    if (!(await confirmarAccion(`Se guardarán los cambios del grupo “${nombre}”. ¿Deseas continuar?`, { titulo: 'Editar grupo', confirmar: 'Guardar cambios' }))) {
+      await multimodalFeedback.cancelar();
+      return;
+    }
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await conversacionesService.actualizarGrupo(administrandoGrupoId, { nombre, descripcion });
+      await refrescarDetalleGrupo();
+      await multimodalFeedback.exito();
+    } catch (errorGrupo) {
+      if (error) error.textContent = errorGrupo instanceof Error ? errorGrupo.message : 'No se pudo guardar la información.';
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  async function eliminarGrupoActual(): Promise<void> {
+    const id = administrandoGrupoId;
+    const grupo = conversaciones.find((item) => item.id === id);
+    const actor = conversacionActiva ? obtenerParticipanteActual(conversacionActiva) : undefined;
+    if (!id || !grupo || grupo.tipo !== 'grupal' || actor?.rol !== 'propietario') return;
+
+    const confirmado = await confirmarAccion(
+      `Se eliminará permanentemente el grupo “${grupo.nombre || 'Grupo sin nombre'}”, su historial, adjuntos y participantes. No se puede deshacer.`,
+      { titulo: 'Eliminar grupo', confirmar: 'Eliminar permanentemente', peligro: true },
+    );
+    if (!confirmado) { await multimodalFeedback.cancelar(); return; }
+
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await conversacionesService.eliminarGrupo(id);
+      socketService.salirConversacion(id);
+      administrandoGrupoId = null;
+      if (conversacionActiva?.id === id) {
+        conversacionActiva = null;
+        salaActual = null;
+        mensajesActuales = [];
+        liberarPrevisualizaciones();
+        chatActivo?.classList.add('hidden');
+        chatVacio?.classList.remove('hidden');
+        mensajesContenedor?.replaceChildren();
+      }
+      if (dialogAdministrarGrupo?.open) dialogAdministrarGrupo.close();
+      await cargarConversaciones();
+      mostrarMensajeUI('El grupo y su historial se eliminaron correctamente.', 'success');
+      await multimodalFeedback.exito();
+    } catch (error) {
+      const salida = $('#error-administrar-grupo');
+      if (salida) salida.textContent = error instanceof Error ? error.message : 'No se pudo eliminar el grupo.';
+      await multimodalFeedback.error();
+    } finally {
+      multimodalFeedback.detenerProgreso();
+    }
+  }
+
+  async function refrescarDetalleGrupo(): Promise<void> {
+    if (!administrandoGrupoId) return;
+    const detalle = await conversacionesService.obtenerPorId(administrandoGrupoId);
+    conversacionActiva = { ...conversacionActiva!, ...detalle };
+    await cargarConversaciones();
+    renderizarMiembrosGrupo();
+    if (chatNombre) chatNombre.textContent = obtenerNombre(conversacionActiva);
+    if (chatEstado) chatEstado.textContent = `${conversacionActiva.participantes.length} participantes · Grupo privado`;
+  }
+
+  async function agregarMiembros(): Promise<void> {
+    if (!administrandoGrupoId) return;
+    const seleccionados = Array.from($('#contactos-para-agregar')?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked') || []).map(item => item.value);
+    if (seleccionados.length === 0) {
+      const error = $('#error-administrar-grupo');
+      if (error) error.textContent = 'Selecciona al menos un contacto.';
+      await multimodalFeedback.error();
+      return;
+    }
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await conversacionesService.agregarParticipantes(administrandoGrupoId, seleccionados);
+      await refrescarDetalleGrupo();
+      const ids = new Set(conversacionActiva?.participantes.map(item => String(item.id)) || []);
+      renderizarContactos('#contactos-para-agregar', ids);
+      const error = $('#error-administrar-grupo');
+      if (error) error.textContent = 'Participantes agregados correctamente.';
+      await multimodalFeedback.exito();
+    } catch (errorGrupo) {
+      const error = $('#error-administrar-grupo');
+      if (error) error.textContent = errorGrupo instanceof Error ? errorGrupo.message : 'No se pudieron añadir los participantes.';
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  async function retirarMiembro(participanteId: string): Promise<void> {
+    if (!administrandoGrupoId) return;
+    if (!(await confirmarAccion('¿Retirar a este participante del grupo?', { titulo: 'Retirar participante', confirmar: 'Retirar', peligro: true }))) {
+      await multimodalFeedback.cancelar();
+      return;
+    }
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await conversacionesService.retirarParticipante(administrandoGrupoId, participanteId);
+      await refrescarDetalleGrupo();
+      await multimodalFeedback.exito();
+    } catch (errorGrupo) {
+      const error = $('#error-administrar-grupo');
+      if (error) error.textContent = errorGrupo instanceof Error ? errorGrupo.message : 'No se pudo retirar al participante.';
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  async function cambiarPermiso(
+    participanteId: string,
+    campo: 'puede_enviar_mensajes' | 'puede_adjuntar_archivos' | 'puede_invitar',
+    valor: boolean,
+  ): Promise<void> {
+    if (!administrandoGrupoId) return;
+    const traduccion = {
+      puede_enviar_mensajes: 'puedeEnviarMensajes',
+      puede_adjuntar_archivos: 'puedeAdjuntarArchivos',
+      puede_invitar: 'puedeInvitar',
+    } as const;
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await conversacionesService.actualizarPermisosParticipante(administrandoGrupoId, participanteId, { [traduccion[campo]]: valor });
+      await refrescarDetalleGrupo();
+      await multimodalFeedback.exito();
+    } catch (errorGrupo) {
+      const error = $('#error-administrar-grupo');
+      if (error) error.textContent = errorGrupo instanceof Error ? errorGrupo.message : 'No se pudo actualizar el permiso.';
+      await multimodalFeedback.error();
+      await refrescarDetalleGrupo();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  function cerrarDialogo(id: string): void {
+    const dialogo = document.getElementById(id) as HTMLDialogElement | null;
+    if (dialogo?.open) {
+      dialogo.close();
+      void multimodalFeedback.cancelar();
+    }
+  }
 
   async function inicializar(): Promise<void> {
     const usuario = authService.obtenerUsuarioGuardado();
-
     if (!usuario) return;
-
     usuarioId = usuario.id;
+    await cargarLimitesOperativos();
+    mensajesPendientes = cargarPendientesGuardados();
 
     try {
       conectarSocket();
     } catch (error) {
-      mostrarError(
-        error instanceof Error
-          ? error.message
-          : 'No se pudo iniciar la conexión.',
-      );
+      mostrarEstadoConexion(false);
+      mostrarError(error instanceof Error ? error.message : 'No se pudo iniciar la conexión en tiempo real.');
     }
 
-    buscador?.addEventListener(
-      'input',
-      renderizarConversaciones,
-    );
-
-    formulario?.addEventListener(
-      'submit',
-      enviarMensaje,
-    );
+    buscador?.addEventListener('input', () => {
+      if (limpiarBusqueda) limpiarBusqueda.closest('.search-wrapper')?.classList.toggle('has-value', Boolean(buscador.value));
+      void actualizarBusqueda();
+    });
+    limpiarBusqueda?.addEventListener('click', () => {
+      if (!buscador) return;
+      buscador.value = '';
+      limpiarBusqueda.closest('.search-wrapper')?.classList.remove('has-value');
+      conversacionesVisibles = conversaciones;
+      renderizarConversaciones();
+      void multimodalFeedback.cancelar();
+      void cargarConversaciones();
+    });
+    $('#btn-actualizar-conversaciones')?.addEventListener('click', async () => {
+      try {
+        await multimodalFeedback.progresoIniciar();
+        await cargarConversaciones();
+        await multimodalFeedback.exito();
+      } catch { await multimodalFeedback.error(); }
+      finally { multimodalFeedback.detenerProgreso(); }
+    });
+    $('#btn-recargar-mensajes')?.addEventListener('click', () => void recargarMensajes());
+    $('#btn-cargar-anteriores')?.addEventListener('click', () => void cargarMensajesAnteriores());
+    $('#btn-adjuntar')?.addEventListener('click', () => void seleccionarArchivo());
+    $('#btn-grabar-audio')?.addEventListener('click', () => void alternarGrabacionAudio());
+    $('#btn-ver-perfil-contacto')?.addEventListener('click', () => void abrirPerfilContacto());
+    $('#cerrar-perfil-contacto')?.addEventListener('click', () => { dialogPerfilContacto?.close(); void multimodalFeedback.cancelar(); });
+    $('#cerrar-perfil-contacto-secundario')?.addEventListener('click', () => { dialogPerfilContacto?.close(); void multimodalFeedback.cancelar(); });
+    dialogPerfilContacto?.addEventListener('cancel', () => void multimodalFeedback.cancelar());
+    inputAdjunto?.addEventListener('change', async () => {
+      const archivo = inputAdjunto.files?.[0];
+      if (!archivo) return;
+      const error = validarArchivo(archivo);
+      if (error) {
+        mostrarError(error);
+        inputAdjunto.value = '';
+        await multimodalFeedback.error();
+        return;
+      }
+      archivoActual = archivo;
+      if (nombreArchivo) nombreArchivo.textContent = `${archivo.type.startsWith('audio/') ? '🎙️ Audio' : archivo.type.startsWith('image/') ? '🖼️ Imagen' : '📎 Archivo'} · ${archivo.name} · ${tamanoLegible(String(archivo.size))}`;
+      archivoSeleccionado?.classList.remove('hidden');
+      mostrarError('');
+      await multimodalFeedback.exito();
+    });
+    $('#btn-quitar-archivo')?.addEventListener('click', async () => {
+      archivoActual = null;
+      if (inputAdjunto) inputAdjunto.value = '';
+      archivoSeleccionado?.classList.add('hidden');
+      await multimodalFeedback.cancelar();
+    });
+    $('#btn-reintentar-adjunto')?.addEventListener('click', () => void reintentarAdjunto());
+    inputMensaje?.addEventListener('input', () => { actualizarContador(); guardarBorrador(); });
+    inputMensaje?.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        formulario?.requestSubmit();
+      }
+    });
+    formulario?.addEventListener('submit', event => void enviarMensaje(event));
+    $('#btn-crear-grupo')?.addEventListener('click', () => void abrirDialogCrearGrupo());
+    $('#form-crear-grupo')?.addEventListener('submit', event => void crearGrupo(event));
+    btnAdministrarGrupo?.addEventListener('click', () => void abrirAdministracionGrupo());
+    $('#form-editar-grupo')?.addEventListener('submit', event => void actualizarDetalleGrupo(event));
+    $('#btn-eliminar-grupo')?.addEventListener('click', () => void eliminarGrupoActual());
+    $('#btn-agregar-participantes')?.addEventListener('click', () => void agregarMiembros());
+    document.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach(button => {
+      button.addEventListener('click', () => cerrarDialogo(button.dataset.closeDialog || ''));
+    });
+    dialogCrearGrupo?.addEventListener('click', event => {
+      if (event.target === dialogCrearGrupo) cerrarDialogo('dialog-crear-grupo');
+    });
+    dialogAdministrarGrupo?.addEventListener('click', event => {
+      if (event.target === dialogAdministrarGrupo) cerrarDialogo('dialog-administrar-grupo');
+    });
+    dialogCrearGrupo?.addEventListener('cancel', () => void multimodalFeedback.cancelar());
+    dialogAdministrarGrupo?.addEventListener('cancel', () => void multimodalFeedback.cancelar());
+    $('#form-reportar-mensaje')?.addEventListener('submit', evento => void enviarReporteMensaje(evento));
+    $('#cerrar-reportar-mensaje')?.addEventListener('click', () => { dialogReportarMensaje?.close(); void multimodalFeedback.cancelar(); });
+    $('#cancelar-reporte-mensaje')?.addEventListener('click', () => { dialogReportarMensaje?.close(); void multimodalFeedback.cancelar(); });
+    dialogReportarMensaje?.addEventListener('click', evento => { if (evento.target === dialogReportarMensaje) { dialogReportarMensaje.close(); void multimodalFeedback.cancelar(); } });
+    dialogReportarMensaje?.addEventListener('cancel', () => void multimodalFeedback.cancelar());
 
     await cargarConversaciones();
+    window.addEventListener('beforeunload', () => {
+      if (grabadorAudio?.state === 'recording') grabadorAudio.stop();
+      flujoAudio?.getTracks().forEach((track) => track.stop());
+      liberarPrevisualizaciones();
+      if (salaActual) socketService.salirConversacion(salaActual);
+      socketService.desconectar();
+      if (temporizadorActualizacionSocket !== undefined) window.clearTimeout(temporizadorActualizacionSocket);
+      if (temporizadorBusqueda !== undefined) window.clearTimeout(temporizadorBusqueda);
+      multimodalFeedback.detenerProgreso();
+    }, { once: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && conversacionActiva) {
+        void marcarRecibidosComoEntregados(mensajesActuales, true);
+      }
+    });
   }
 
   void inicializar();

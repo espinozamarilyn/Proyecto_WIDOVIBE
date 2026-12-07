@@ -63,11 +63,21 @@ class AuthService {
     return apiService.tieneSesion();
   }
 
+  actualizarUsuarioGuardado(usuario: Partial<Usuario>): void {
+    const actual = this.obtenerUsuarioGuardado();
+    if (actual) this.guardarUsuario({ ...actual, ...usuario });
+  }
+
   cerrarSesion(): void {
     apiService.eliminarToken();
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(this.usuarioKey);
+  }
 
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(this.usuarioKey);
+  async cerrarSesionRemota(): Promise<void> {
+    try {
+      if (apiService.tieneSesion()) await apiService.post('/auth/logout');
+    } finally {
+      this.cerrarSesion();
     }
   }
 

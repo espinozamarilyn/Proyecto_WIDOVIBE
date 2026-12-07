@@ -1,0 +1,32 @@
+---
+interface Props {
+  href?: string;
+  size?: "header" | "auth" | "landing" | "footer";
+  className?: string;
+}
+const { href = "/", size = "header", className = "" } = Astro.props;
+const classes = `brand-logo-wrap brand-logo-${size} ${className}`.trim();
+---
+
+<a href={href} class={classes} aria-label="Wydovibe, ir al inicio">
+  <span class="brand-mark" aria-hidden="true">
+    <img
+      class="brand-image brand-image-light"
+      src="/images/wydovibe-logo-light.png"
+      alt=""
+      loading="eager"
+      onload="const wrap = this.closest('.brand-logo-wrap'); wrap?.classList.add('has-brand-image'); wrap?.querySelector('[data-brand-fallback]')?.setAttribute('hidden', '');"
+      onerror="this.hidden = true; const wrap = this.closest('.brand-logo-wrap'); const images = wrap ? Array.from(wrap.querySelectorAll('img')) : []; if (wrap && images.length && images.every((image) => image.complete && image.naturalWidth === 0)) { wrap.classList.remove('has-brand-image'); wrap.querySelector('[data-brand-fallback]')?.removeAttribute('hidden'); }"
+    />
+    <img
+      class="brand-image brand-image-dark"
+      src="/images/wydovibe-logo-dark.png"
+      alt=""
+      loading="eager"
+      onload="const wrap = this.closest('.brand-logo-wrap'); wrap?.classList.add('has-brand-image'); wrap?.querySelector('[data-brand-fallback]')?.setAttribute('hidden', '');"
+      onerror="this.hidden = true; const wrap = this.closest('.brand-logo-wrap'); const images = wrap ? Array.from(wrap.querySelectorAll('img')) : []; if (wrap && images.length && images.every((image) => image.complete && image.naturalWidth === 0)) { wrap.classList.remove('has-brand-image'); wrap.querySelector('[data-brand-fallback]')?.removeAttribute('hidden'); }"
+    />
+    <span class="brand-logo-fallback" data-brand-fallback hidden>W</span>
+  </span>
+  <span class="brand-wordmark">Wydovibe</span>
+</a>

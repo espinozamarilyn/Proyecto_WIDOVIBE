@@ -65,9 +65,50 @@ export class ContactosService {
       );
     }
 
-    // Verificar si ya existe una solicitud en la dirección original
-    const solicitudExistente =
-      await this.prisma.solicitudes_contacto.findUnique({
+    const preferenciasDestino = await this.prisma.configuracion_usuario.findUnique({
+      where: { usuario_id: destinatario },
+      select: { quien_puede_contactar: true },
+    });
+    const politicaContacto = preferenciasDestino?.quien_puede_contactar ?? 'todos';
+    if (politicaContacto === 'nadie') {
+      throw new ForbiddenException('Este usuario no acepta nuevas solicitudes de contacto.');
+    }
+    if (politicaContacto === 'contactos') {
+      const [relacionesRemitente, relacionesDestino] = await Promise.all([
+        this.prisma.solicitudes_contacto.findMany({
+          where: { estado: 'aceptada', OR: [{ remitente_id: remitente }, { destinatario_id: remitente }] },
+          select: { remitente_id: true, destinatario_id: true },
+        }),
+        this.prisma.solicitudes_contacto.findMany({
+          where: { estado: 'aceptada', OR: [{ remitente_id: destinatario }, { destinatario_id: destinatario }] },
+          select: { remitente_id: true, destinatario_id: true },
+        }),
+      ]);
+      const extraerContactos = (relaciones: typeof relacionesRemitente, usuarioId: bigint) =>
+        new Set(relaciones.map((relacion) => relacion.remitente_id === usuarioId ? relacion.destinatario_id.toString() : relacion.remitente_id.toString()));
+      const contactosRemitente = extraerContactos(relacionesRemitente, remitente);
+      const contactosDestino = extraerContactos(relacionesDestino, destinatario);
+      const tienenContactoEnComun = [...contactosRemitente].some((id) => contactosDestino.has(id));
+      if (!tienenContactoEnComun) {
+        throw new ForbiddenException('Este usuario solo acepta solicitudes de personas con al menos un contacto en común.');
+      }
+    }
+
+    // Serializa las solicitudes entre el mismo par de usuarios. Se bloquean ambas
+    // filas de usuarios en orden ascendente para evitar que dos peticiones inversas
+    // simultáneas superen las comprobaciones de estado.
+    const resultado = await this.prisma.$transaction(async (tx) => {
+      const idsEnOrden = remitente < destinatario
+        ? [remitente, destinatario]
+        : [destinatario, remitente];
+      await tx.$queryRaw<Array<{ id: bigint }>>`
+        SELECT id FROM usuarios WHERE id = ${idsEnOrden[0]} FOR UPDATE
+      `;
+      await tx.$queryRaw<Array<{ id: bigint }>>`
+        SELECT id FROM usuarios WHERE id = ${idsEnOrden[1]} FOR UPDATE
+      `;
+
+      const solicitudExistente = await tx.solicitudes_contacto.findUnique({
         where: {
           remitente_id_destinatario_id: {
             remitente_id: remitente,
@@ -75,20 +116,7 @@ export class ContactosService {
           },
         },
       });
-
-    if (solicitudExistente?.estado === 'aceptada') {
-      throw new ConflictException('Ya son contactos');
-    }
-
-    if (solicitudExistente?.estado === 'pendiente') {
-      throw new ConflictException(
-        'Ya has enviado una solicitud a este usuario',
-      );
-    }
-
-    // Verificar si el otro usuario ya envió una solicitud
-    const solicitudInversa =
-      await this.prisma.solicitudes_contacto.findUnique({
+      const solicitudInversa = await tx.solicitudes_contacto.findUnique({
         where: {
           remitente_id_destinatario_id: {
             remitente_id: destinatario,
@@ -97,21 +125,27 @@ export class ContactosService {
         },
       });
 
-    if (solicitudInversa?.estado === 'aceptada') {
-      throw new ConflictException('Ya son contactos');
-    }
+      if (solicitudExistente?.estado === 'aceptada' || solicitudInversa?.estado === 'aceptada') {
+        throw new ConflictException('Ya son contactos');
+      }
+      if (solicitudExistente?.estado === 'pendiente') {
+        throw new ConflictException('Ya has enviado una solicitud a este usuario');
+      }
+      if (solicitudInversa?.estado === 'pendiente') {
+        throw new ConflictException(
+          'Este usuario ya te envió una solicitud. Puedes aceptarla desde tus solicitudes recibidas',
+        );
+      }
 
-    if (solicitudInversa?.estado === 'pendiente') {
-      throw new ConflictException(
-        'Este usuario ya te envió una solicitud. Puedes aceptarla desde tus solicitudes recibidas',
-      );
-    }
-
-    const resultado = await this.prisma.$transaction(async (tx) => {
-      const solicitud = solicitudExistente
+      // Si existe una solicitud rechazada en sentido inverso, se reutiliza y
+      // cambia su dirección. Así no se acumulan dos filas para la misma pareja.
+      const rechazada = solicitudExistente ?? solicitudInversa;
+      const solicitud = rechazada
         ? await tx.solicitudes_contacto.update({
-            where: { id: solicitudExistente.id },
+            where: { id: rechazada.id },
             data: {
+              remitente_id: remitente,
+              destinatario_id: destinatario,
               estado: 'pendiente',
               respondido_en: null,
               creado_en: new Date(),
@@ -125,15 +159,22 @@ export class ContactosService {
             },
           });
 
-      await tx.notificaciones.create({
-        data: {
-          usuario_id: destinatario,
-          tipo: 'solicitud_contacto',
-          titulo: 'Nueva solicitud de contacto',
-          contenido: 'Tienes una nueva solicitud de contacto',
-          referencia_id: solicitud.id,
-        },
+      const preferenciasNotificacion = await tx.configuracion_usuario.findUnique({
+        where: { usuario_id: destinatario },
+        select: { notificaciones_activadas: true },
       });
+      if (preferenciasNotificacion?.notificaciones_activadas !== false) {
+        await tx.notificaciones.create({
+          data: {
+            usuario_id: destinatario,
+            tipo: 'solicitud_contacto',
+            titulo: 'Nueva solicitud de contacto',
+            contenido: 'Tienes una nueva solicitud de contacto',
+            referencia_id: solicitud.id,
+            leida: false,
+          },
+        });
+      }
 
       return solicitud;
     });
@@ -293,34 +334,71 @@ export class ContactosService {
       );
     }
 
-    const actualizada = await this.prisma.$transaction(async (tx) => {
-      const resultado = await tx.solicitudes_contacto.update({
-        where: { id },
-        data: {
-          estado: 'aceptada',
-          respondido_en: new Date(),
-        },
+    const resultado = await this.prisma.$transaction(async (tx) => {
+      const actualizacion = await tx.solicitudes_contacto.updateMany({
+        where: { id, destinatario_id: usuario, estado: 'pendiente' },
+        data: { estado: 'aceptada', respondido_en: new Date() },
       });
+      if (actualizacion.count !== 1) {
+        throw new ConflictException('Esta solicitud ya fue respondida.');
+      }
 
-      await tx.notificaciones.create({
-        data: {
-          usuario_id: solicitud.remitente_id,
-          tipo: 'solicitud_contacto',
-          titulo: 'Solicitud de contacto aceptada',
-          contenido: 'Tu solicitud de contacto fue aceptada',
-          referencia_id: solicitud.id,
+      // Al aceptar un contacto se prepara también su chat individual.
+      // La consulta se limita a conversaciones activas con exactamente ambos participantes.
+      const existentes = await tx.conversaciones.findMany({
+        where: {
+          tipo: 'individual',
+          AND: [
+            { participantes_conversacion: { some: { usuario_id: usuario, retirado_en: null } } },
+            { participantes_conversacion: { some: { usuario_id: solicitud.remitente_id, retirado_en: null } } },
+          ],
         },
+        include: { participantes_conversacion: { where: { retirado_en: null }, select: { usuario_id: true } } },
       });
+      let conversacion = existentes.find((item) => item.participantes_conversacion.length === 2);
+      if (!conversacion) {
+        conversacion = await tx.conversaciones.create({
+          data: {
+            tipo: 'individual',
+            creado_por: usuario,
+            participantes_conversacion: {
+              create: [
+                { usuario_id: usuario, rol: 'propietario' },
+                { usuario_id: solicitud.remitente_id, rol: 'miembro' },
+              ],
+            },
+          },
+          include: { participantes_conversacion: { select: { usuario_id: true } } },
+        });
+      }
 
-      return resultado;
+      const preferenciasNotificacion = await tx.configuracion_usuario.findUnique({
+        where: { usuario_id: solicitud.remitente_id },
+        select: { notificaciones_activadas: true },
+      });
+      if (preferenciasNotificacion?.notificaciones_activadas !== false) {
+        await tx.notificaciones.create({
+          data: {
+            usuario_id: solicitud.remitente_id,
+            tipo: 'solicitud_contacto',
+            titulo: 'Solicitud de contacto aceptada',
+            contenido: 'Tu solicitud de contacto fue aceptada. Ya puedes conversar.',
+            referencia_id: solicitud.id,
+            leida: false,
+          },
+        });
+      }
+
+      return { conversacionId: conversacion.id, respondidoEn: new Date() };
     });
 
     return {
       mensaje: 'Solicitud aceptada correctamente',
       solicitud: {
-        id: actualizada.id.toString(),
-        estado: actualizada.estado,
-        respondido_en: actualizada.respondido_en,
+        id: solicitud.id.toString(),
+        estado: 'aceptada',
+        respondido_en: resultado.respondidoEn,
+        conversacion_id: resultado.conversacionId.toString(),
       },
     };
   }

@@ -1,6 +1,8 @@
-
 ---
 import "../styles/global.css";
+import GlobalAssist from "../components/common/GlobalAssist.astro";
+interface Props { title?: string; }
+const { title = "Wydovibe" } = Astro.props;
 ---
 
 <!doctype html>
@@ -9,18 +11,32 @@ import "../styles/global.css";
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-    <title>Proyecto IHC</title>
+    <meta name="theme-color" content="#9333ea" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="Wydovibe: conecta, conversa y comparte en tiempo real." />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("chatmod_tema");
+        const theme = saved === "oscuro" ? "dark" : "light";
+        const contrast = localStorage.getItem("wydovibe_contraste_alto") === "true";
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        document.documentElement.classList.toggle("high-contrast", contrast);
+        document.documentElement.dataset.theme = theme;
+      } catch {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
   </head>
   <body>
-    <slot />
+    <div class="wydovibe-page-frame">
+      <slot />
+    </div>
+    <GlobalAssist />
   </body>
 </html>
 
 <style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    min-height: 100%;
-  }
+  html, body { margin: 0; width: 100%; min-height: 100%; }
 </style>

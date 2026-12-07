@@ -4,15 +4,20 @@ import {
   IsString,
   IsUUID,
   MaxLength,
+  IsIn,
 } from 'class-validator';
 
 export class EnviarMensajeDto {
   @IsNotEmpty()
   @IsString()
-  @MaxLength(5000)
+  @MaxLength(10000)
   contenido!: string;
 
   @IsOptional()
   @IsUUID()
   claveIdempotencia?: string;
+
+  @IsOptional()
+  @IsIn(['texto', 'archivo'])
+  tipo?: 'texto' | 'archivo';
 }

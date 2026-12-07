@@ -11,12 +11,16 @@ import {
 } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { CanalesService } from '../canales/canales.service';
 import { CrearReporteDto } from './dto/crear-reporte.dto';
 import { ActualizarReporteDto } from './dto/actualizar-reporte.dto';
 
 @Injectable()
 export class ReportesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly canalesService: CanalesService,
+  ) {}
 
   private convertirId(id: string): bigint {
     if (!/^[1-9]\d*$/.test(id)) {
@@ -101,6 +105,7 @@ export class ReportesService {
         },
       });
 
+      await this.notificarAdministradores(reporte.id);
       return this.serializar(reporte);
     }
 
@@ -111,6 +116,8 @@ export class ReportesService {
       select: {
         id: true,
         remitente_id: true,
+        conversacion_id: true,
+        canal_id: true,
       },
     });
 
@@ -124,6 +131,29 @@ export class ReportesService {
       );
     }
 
+    if (mensaje.conversacion_id !== null) {
+      const participante = await this.prisma.participantes_conversacion.findUnique({
+        where: {
+          conversacion_id_usuario_id: {
+            conversacion_id: mensaje.conversacion_id,
+            usuario_id: reportanteId,
+          },
+        },
+        select: { retirado_en: true },
+      });
+      if (!participante || participante.retirado_en !== null) {
+        throw new ForbiddenException('No puedes reportar un mensaje de una conversación a la que no tienes acceso.');
+      }
+    } else if (mensaje.canal_id !== null) {
+      await this.canalesService.verificarPermiso(
+        reportanteId.toString(),
+        mensaje.canal_id.toString(),
+        'puede_ver',
+      );
+    } else {
+      throw new BadRequestException('El mensaje no está asociado a una conversación o canal válido.');
+    }
+
     const reporte = await this.prisma.reportes.create({
       data: {
         reportante_id: reportanteId,
@@ -133,6 +163,7 @@ export class ReportesService {
       },
     });
 
+    await this.notificarAdministradores(reporte.id);
     return this.serializar(reporte);
   }
 
@@ -177,13 +208,8 @@ export class ReportesService {
       throw new NotFoundException('El reporte no existe');
     }
 
-    if (
-      datos.estado !== reportes_estado.en_revision &&
-      datos.estado !== reportes_estado.resuelto
-    ) {
-      throw new BadRequestException(
-        'El estado debe ser en_revision o resuelto',
-      );
+    if (![reportes_estado.pendiente, reportes_estado.en_revision, reportes_estado.resuelto].includes(datos.estado)) {
+      throw new BadRequestException('El estado del reporte no es válido.');
     }
 
     if (
@@ -200,7 +226,7 @@ export class ReportesService {
       data: {
         estado: datos.estado,
         resolucion: datos.resolucion?.trim() || null,
-        revisado_por: administradorId,
+        revisado_por: datos.estado === reportes_estado.pendiente ? null : administradorId,
         resuelto_en:
           datos.estado === reportes_estado.resuelto
             ? new Date()
@@ -208,6 +234,60 @@ export class ReportesService {
       },
     });
 
+    await this.prisma.registros_administrativos.create({
+      data: {
+        administrador_id: administradorId,
+        accion: `reporte_${datos.estado}`,
+        entidad: 'reporte',
+        entidad_id: reporteId.toString(),
+        detalle: datos.estado === reportes_estado.resuelto ? 'Resolución administrativa registrada.' : `Estado actualizado a ${datos.estado}.`,
+      },
+    });
+
+    const preferenciasReportante = await this.prisma.configuracion_usuario.findUnique({
+      where: { usuario_id: reporte.reportante_id },
+      select: { notificaciones_activadas: true },
+    });
+    if (preferenciasReportante?.notificaciones_activadas !== false) {
+      await this.prisma.notificaciones.create({
+        data: {
+          usuario_id: reporte.reportante_id,
+          tipo: 'sistema',
+          titulo: 'Actualización de tu reporte',
+          contenido: datos.estado === reportes_estado.resuelto
+            ? 'Tu reporte fue revisado y se registró una resolución.'
+            : 'Tu reporte comenzó a ser revisado por el equipo.',
+          referencia_id: reporteId,
+        },
+      });
+    }
+
     return this.serializar(actualizado);
   }
+
+  private async notificarAdministradores(reporteId: bigint): Promise<void> {
+    const administradores = await this.prisma.usuarios.findMany({
+      where: { rol: usuarios_rol.administrador, estado: 'activo' },
+      select: {
+        id: true,
+        configuracion_usuario: { select: { notificaciones_activadas: true } },
+      },
+    });
+    const destinatarios = administradores.filter(
+      (admin) => admin.configuracion_usuario?.notificaciones_activadas !== false,
+    );
+    if (destinatarios.length === 0) return;
+
+    await this.prisma.notificaciones.createMany({
+      data: destinatarios.map((admin) => ({
+        usuario_id: admin.id,
+        tipo: 'sistema',
+        titulo: 'Nuevo reporte recibido',
+        contenido: 'Hay un reporte pendiente de revisión.',
+        referencia_id: reporteId,
+        leida: false,
+      })),
+    });
+  }
+
 }

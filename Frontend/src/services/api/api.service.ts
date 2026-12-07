@@ -121,6 +121,33 @@ class ApiService {
   delete<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: "DELETE" });
   }
+
+  async descargarBlob(endpoint: string): Promise<Blob> {
+    if (!API_URL) {
+      throw new Error("No se configuró PUBLIC_API_URL en el archivo .env");
+    }
+
+    const headers = new Headers();
+    const token = this.obtenerToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+
+    const response = await fetch(`${API_URL}${endpoint}`, { headers });
+    if (!response.ok) {
+      let message = "No se pudo descargar el archivo.";
+      try {
+        const data = await response.json();
+        if (data && typeof data === "object" && "message" in data) {
+          const value = (data as { message: unknown }).message;
+          message = Array.isArray(value) ? value.join(", ") : String(value);
+        }
+      } catch {
+        // Se conserva el mensaje genérico cuando la respuesta no es JSON.
+      }
+      throw new ApiError(message, response.status);
+    }
+
+    return response.blob();
+  }
 }
 
 export const apiService = new ApiService();

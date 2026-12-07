@@ -8,12 +8,14 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CanalesService } from '../canales/canales.service';
 import { EnviarMensajeDto } from './dto/enviar-mensaje.dto';
+import { ConfiguracionSistemaService } from '../admin/configuracion-sistema.service';
 
 @Injectable()
 export class MensajesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly canalesService: CanalesService,
+    private readonly configuracionSistema: ConfiguracionSistemaService,
   ) {}
 
   private convertirId(id: string): bigint {
@@ -60,6 +62,35 @@ export class MensajesService {
       conversacionId,
     );
 
+    const tipoConversacion = await this.prisma.conversaciones.findUnique({
+      where: { id: conversacionId },
+      select: { tipo: true },
+    });
+    if (tipoConversacion?.tipo === 'individual') {
+      const otrosParticipantes = await this.prisma.participantes_conversacion.findMany({
+        where: {
+          conversacion_id: conversacionId,
+          usuario_id: { not: usuarioId },
+          retirado_en: null,
+        },
+        select: { usuario_id: true },
+      });
+      const otrosIds = otrosParticipantes.map((item) => item.usuario_id);
+      if (otrosIds.length > 0) {
+        const bloqueo = await this.prisma.bloqueos.findFirst({
+          where: {
+            OR: [
+              { usuario_id: usuarioId, bloqueado_id: { in: otrosIds } },
+              { usuario_id: { in: otrosIds }, bloqueado_id: usuarioId },
+            ],
+          },
+        });
+        if (bloqueo) {
+          throw new ForbiddenException('No puedes enviar mensajes porque existe un bloqueo entre los participantes.');
+        }
+      }
+    }
+
     if (!participante.puede_enviar_mensajes) {
       throw new ForbiddenException(
         'No tienes permiso para enviar mensajes',
@@ -83,6 +114,7 @@ export class MensajesService {
         select: {
           id: true,
           conversacion_id: true,
+          canal_id: true,
           remitente_id: true,
           contenido: true,
           tipo: true,
@@ -101,13 +133,15 @@ export class MensajesService {
       }
     }
 
-    const mensaje = await this.prisma.$transaction(async (tx) => {
+    await this.configuracionSistema.comprobarLimiteMensajes(usuarioId, contenido.length);
+
+    const resultado = await this.prisma.$transaction(async (tx) => {
       const nuevoMensaje = await tx.mensajes.create({
         data: {
           conversacion_id: conversacionId,
           remitente_id: usuarioId,
           contenido,
-          tipo: 'texto',
+          tipo: datos.tipo ?? 'texto',
           clave_idempotencia: datos.claveIdempotencia ?? null,
         },
         select: {
@@ -137,18 +171,85 @@ export class MensajesService {
             destinatario_id: participante.usuario_id,
           })),
         });
+
+        const usuariosDestino = await tx.usuarios.findMany({
+          where: { id: { in: participantes.map((item) => item.usuario_id) } },
+          select: {
+            id: true,
+            configuracion_usuario: { select: { notificaciones_activadas: true } },
+          },
+        });
+        const usuariosNotificables = usuariosDestino.filter(
+          (destino) => destino.configuracion_usuario?.notificaciones_activadas !== false,
+        );
+        if (usuariosNotificables.length > 0) {
+          await tx.notificaciones.createMany({
+            data: usuariosNotificables.map((destino) => ({
+              usuario_id: destino.id,
+              tipo: 'mensaje',
+              titulo: 'Nuevo mensaje',
+              contenido: 'Tienes un mensaje nuevo en una de tus conversaciones.',
+              referencia_id: nuevoMensaje.id,
+              leida: false,
+            })),
+          });
+        }
       }
 
-      return nuevoMensaje;
+      await tx.conversaciones.update({
+        where: { id: conversacionId },
+        data: { actualizado_en: new Date() },
+      });
+
+      return { mensaje: nuevoMensaje, totalDestinatarios: participantes.length };
     });
 
-    return this.serializarMensaje(mensaje);
+    return {
+      ...this.serializarMensaje(resultado.mensaje),
+      totalDestinatarios: resultado.totalDestinatarios,
+      totalEntregados: 0,
+      totalLeidos: 0,
+    };
+  }
+
+  async obtenerParticipantesActivos(conversacionIdString: string): Promise<string[]> {
+    const conversacionId = this.convertirId(conversacionIdString);
+    const participantes = await this.prisma.participantes_conversacion.findMany({
+      where: { conversacion_id: conversacionId, retirado_en: null },
+      select: { usuario_id: true },
+    });
+    return participantes.map((participante) => participante.usuario_id.toString());
+  }
+
+  async validarMensajeEnConversacion(
+    usuarioIdString: string,
+    conversacionIdString: string,
+    mensajeIdString: string,
+  ): Promise<void> {
+    const usuarioId = this.convertirId(usuarioIdString);
+    const conversacionId = this.convertirId(conversacionIdString);
+    const mensajeId = this.convertirId(mensajeIdString);
+    await this.comprobarParticipacion(usuarioId, conversacionId);
+
+    const mensaje = await this.prisma.mensajes.findFirst({
+      where: {
+        id: mensajeId,
+        conversacion_id: conversacionId,
+        eliminado_en: null,
+      },
+      select: { id: true },
+    });
+
+    if (!mensaje) {
+      throw new NotFoundException('El mensaje no pertenece a esta conversación');
+    }
   }
 
   async listarMensajes(
     usuarioIdString: string,
     conversacionIdString: string,
     limiteString?: string,
+    antesDeString?: string,
   ) {
     const usuarioId = this.convertirId(usuarioIdString);
     const conversacionId = this.convertirId(conversacionIdString);
@@ -156,45 +257,94 @@ export class MensajesService {
     await this.comprobarParticipacion(usuarioId, conversacionId);
 
     const limite = this.validarLimite(limiteString);
+    const antesDe = antesDeString ? this.convertirId(antesDeString) : undefined;
 
     const mensajes = await this.prisma.mensajes.findMany({
       where: {
         conversacion_id: conversacionId,
         eliminado_en: null,
+        ...(antesDe ? { id: { lt: antesDe } } : {}),
       },
-      orderBy: { creado_en: 'desc' },
+      orderBy: [{ creado_en: 'desc' }, { id: 'desc' }],
       take: limite,
       select: {
         id: true,
         conversacion_id: true,
+        canal_id: true,
         remitente_id: true,
         contenido: true,
         tipo: true,
         creado_en: true,
         editado_en: true,
         mensaje_destinatarios: {
-          where: { destinatario_id: usuarioId },
           select: {
+            destinatario_id: true,
             entregado_en: true,
             leido_en: true,
+          },
+        },
+        archivos_adjuntos: {
+          where: { estado_validacion: 'aprobado' },
+          orderBy: { creado_en: 'asc' },
+          select: {
+            id: true,
+            nombre_original: true,
+            tipo_mime: true,
+            tamano_bytes: true,
+            estado_validacion: true,
           },
         },
       },
     });
 
-    return mensajes.reverse().map((mensaje) => ({
+    return mensajes.reverse().map((mensaje) => {
+      const totalDestinatarios = mensaje.mensaje_destinatarios.length;
+      const totalEntregados = mensaje.mensaje_destinatarios.filter(
+        (destinatario) => destinatario.entregado_en !== null,
+      ).length;
+      const totalLeidos = mensaje.mensaje_destinatarios.filter(
+        (destinatario) => destinatario.leido_en !== null,
+      ).length;
+      return {
       id: mensaje.id.toString(),
       conversacionId: mensaje.conversacion_id?.toString() ?? null,
+      canalId: mensaje.canal_id?.toString() ?? null,
       remitenteId: mensaje.remitente_id.toString(),
       contenido: mensaje.contenido,
       tipo: mensaje.tipo,
       creadoEn: mensaje.creado_en,
       editadoEn: mensaje.editado_en,
       entregadoEn:
-        mensaje.mensaje_destinatarios[0]?.entregado_en ?? null,
+        totalDestinatarios > 0 && totalEntregados === totalDestinatarios
+          ? mensaje.mensaje_destinatarios.reduce<Date | null>(
+              (fecha, destinatario) =>
+                !fecha || (destinatario.entregado_en && destinatario.entregado_en < fecha)
+                  ? destinatario.entregado_en
+                  : fecha,
+              null,
+            )
+          : null,
       leidoEn:
-        mensaje.mensaje_destinatarios[0]?.leido_en ?? null,
-    }));
+        totalDestinatarios > 0 && totalLeidos === totalDestinatarios
+          ? mensaje.mensaje_destinatarios.reduce<Date | null>(
+              (fecha, destinatario) =>
+                !fecha || (destinatario.leido_en && destinatario.leido_en < fecha)
+                  ? destinatario.leido_en
+                  : fecha,
+              null,
+            )
+          : null,
+      totalDestinatarios,
+      totalEntregados,
+      totalLeidos,
+      archivos: mensaje.archivos_adjuntos.map((archivo) => ({
+        id: archivo.id.toString(),
+        nombreOriginal: archivo.nombre_original,
+        tipoMime: archivo.tipo_mime,
+        tamanoBytes: archivo.tamano_bytes.toString(),
+      })),
+    };
+    });
   }
 
   // Enviar un mensaje a un canal comunitario.
@@ -251,6 +401,8 @@ export class MensajesService {
       }
     }
 
+    await this.configuracionSistema.comprobarLimiteMensajes(usuarioId, contenido.length);
+
     const mensaje = await this.prisma.mensajes.create({
       data: {
         canal_id: canalId,
@@ -262,6 +414,7 @@ export class MensajesService {
       select: {
         id: true,
         conversacion_id: true,
+        canal_id: true,
         remitente_id: true,
         contenido: true,
         tipo: true,
@@ -277,9 +430,11 @@ export class MensajesService {
     usuarioIdString: string,
     canalIdString: string,
     limiteString?: string,
+    antesDeString?: string,
   ) {
     const usuarioId = this.convertirId(usuarioIdString);
     const canalId = this.convertirId(canalIdString);
+    const antesDe = antesDeString ? this.convertirId(antesDeString) : null;
 
     await this.canalesService.verificarPermiso(
       usuarioIdString,
@@ -293,8 +448,9 @@ export class MensajesService {
       where: {
         canal_id: canalId,
         eliminado_en: null,
+        ...(antesDe ? { id: { lt: antesDe } } : {}),
       },
-      orderBy: { creado_en: 'desc' },
+      orderBy: [{ creado_en: 'desc' }, { id: 'desc' }],
       take: limite,
       select: {
         id: true,
@@ -304,6 +460,15 @@ export class MensajesService {
         tipo: true,
         creado_en: true,
         editado_en: true,
+        archivos_adjuntos: {
+          where: { estado_validacion: 'aprobado' },
+          select: {
+            id: true,
+            nombre_original: true,
+            tipo_mime: true,
+            tamano_bytes: true,
+          },
+        },
       },
     });
 
@@ -315,7 +480,39 @@ export class MensajesService {
       tipo: mensaje.tipo,
       creadoEn: mensaje.creado_en,
       editadoEn: mensaje.editado_en,
+      archivos: mensaje.archivos_adjuntos.map((archivo) => ({
+        id: archivo.id.toString(),
+        nombreOriginal: archivo.nombre_original,
+        tipoMime: archivo.tipo_mime,
+        tamanoBytes: archivo.tamano_bytes.toString(),
+      })),
     }));
+  }
+
+  async validarMensajeEnCanal(
+    usuarioIdString: string,
+    canalIdString: string,
+    mensajeIdString: string,
+  ) {
+    const canalId = this.convertirId(canalIdString);
+    const mensajeId = this.convertirId(mensajeIdString);
+
+    await this.canalesService.verificarPermiso(
+      usuarioIdString,
+      canalIdString,
+      'puede_ver',
+    );
+
+    const mensaje = await this.prisma.mensajes.findFirst({
+      where: { id: mensajeId, canal_id: canalId, eliminado_en: null },
+      select: { id: true },
+    });
+
+    if (!mensaje) {
+      throw new NotFoundException('El mensaje no pertenece a este canal');
+    }
+
+    return true;
   }
 
   private validarLimite(limiteString?: string): number {
@@ -421,6 +618,7 @@ export class MensajesService {
   private serializarMensaje(mensaje: {
     id: bigint;
     conversacion_id: bigint | null;
+    canal_id?: bigint | null;
     remitente_id: bigint;
     contenido: string | null;
     tipo: string;
@@ -429,10 +627,17 @@ export class MensajesService {
     return {
       id: mensaje.id.toString(),
       conversacionId: mensaje.conversacion_id?.toString() ?? null,
+      canalId: mensaje.canal_id?.toString() ?? null,
       remitenteId: mensaje.remitente_id.toString(),
       contenido: mensaje.contenido,
       tipo: mensaje.tipo,
       creadoEn: mensaje.creado_en,
+      entregadoEn: null,
+      leidoEn: null,
+      totalDestinatarios: 0,
+      totalEntregados: 0,
+      totalLeidos: 0,
+      archivos: [],
     };
   }
 }

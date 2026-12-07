@@ -1,0 +1,14 @@
+WYDOVIBE — LOGOTIPOS
+
+Coloca manualmente aquí los dos PNG del logotipo completo (símbolo + wordmark):
+
+1) wydovibe-logo-light.png  → versión para modo claro.
+2) wydovibe-logo-dark.png   → versión para modo oscuro.
+
+Rutas finales:
+- Frontend/public/images/wydovibe-logo-light.png
+- Frontend/public/images/wydovibe-logo-dark.png
+
+El componente recorta automáticamente la zona superior del PNG dentro de un marco circular para mostrar el símbolo del gato; el texto “Wydovibe” se renderiza por separado para que no se corte. Conserva el símbolo centrado y con el círculo degradado completo en la zona superior.
+
+Para el archivo oscuro, convierte a negro las partes blancas del símbolo de acuerdo con la variante de marca que preparaste. Mantén el degradado magenta/violeta. Usa el mismo tamaño y encuadre en ambos archivos y, si es posible, fondo exterior transparente.

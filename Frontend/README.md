@@ -1,46 +1,69 @@
-# Astro Starter Kit: Basics
+# Wydovibe — Frontend
 
-```sh
-npm create astro@latest -- --template basics
+Interfaz web de Wydovibe construida con Astro, TypeScript y Tailwind CSS. El frontend consume la API NestJS del directorio `../backend`.
+
+## Requisitos
+
+- Node.js `>=22.23.4` (coincide con `engines` del proyecto).
+- npm incluido con Node.js.
+- Backend Wydovibe iniciado y una base MySQL/MariaDB configurada.
+
+## Configuración
+
+Copia `.env.example` a `.env` y configura la URL del backend:
+
+```env
+PUBLIC_API_URL=http://localhost:3013/api
+PUBLIC_STUN_URL=stun:stun.l.google.com:19302
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+`PUBLIC_API_URL` se incluye en el navegador; nunca pongas secretos, contraseñas ni claves de Google en variables `PUBLIC_*`. Las credenciales del proveedor de traducción pertenecen exclusivamente al `.env` del backend.
 
-## 🚀 Project Structure
+## Instalación y ejecución
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```bash
+npm ci
+npm run dev
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Astro inicia normalmente en `http://localhost:4321`. Para generar y revisar la compilación de producción:
 
-## 🧞 Commands
+```bash
+npm run build
+npm run preview
+```
 
-All commands are run from the root of the project, from a terminal:
+## Pruebas automáticas
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+El frontend incluye pruebas contractuales y unitarias ligeras basadas en el ejecutor nativo `node:test`; no requieren dependencias adicionales:
 
-## 👀 Want to learn more?
+```bash
+npm test
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Las pruebas cubren las reglas del nombre de usuario/perfil y los selectores que impiden enviar contenido privado a la traducción global. Las pruebas de navegador y evaluación con usuarios deben complementarlas antes de publicar.
+
+## Estructura
+
+- `src/pages/`: páginas públicas y privadas de la aplicación.
+- `src/layouts/`: layouts compartidos de autenticación y aplicación.
+- `src/components/`: componentes reutilizables, incluida la barra global de accesibilidad.
+- `src/services/`: comunicación con la API y servicios de interfaz.
+- `src/stores/`: estado compartido.
+- `src/styles/`: estilos globales y temas.
+- `src/utils/`: validaciones y utilidades compartidas.
+- `public/`: recursos estáticos y SDK que se sirven directamente.
+- `tests/`: pruebas automáticas ejecutadas con `npm test`.
+
+## Rutas principales
+
+- `/`: inicio público.
+- `/login/` y `/registro/`: autenticación.
+- `/app/mensajes/`, `/app/contactos/`, `/app/comunidades/`: comunicación.
+- `/app/meet/`: reuniones.
+- `/app/perfil/`, `/app/configuracion/`, `/app/notificaciones/`: preferencias y actividad.
+- `/app/administracion/`: administración.
+
+## Integración con backend
+
+La URL base local es `http://localhost:3013/api` y se configura en `PUBLIC_API_URL`. Los orígenes permitidos se configuran en `backend/.env` mediante `FRONTEND_URL`. Para detalles de API e integración externa consulta los documentos del directorio `../docs/`.

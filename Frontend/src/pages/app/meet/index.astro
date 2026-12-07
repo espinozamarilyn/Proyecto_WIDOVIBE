@@ -1,0 +1,504 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Meet" active="meet">
+  <section class="meet-home mx-auto max-w-[1440px]" aria-labelledby="meet-title">
+    <div class="meet-heading-row">
+      <div>
+        <p class="meet-eyebrow">CONECTA EN TIEMPO REAL</p>
+        <h1 id="meet-title">Meet</h1>
+        <p class="meet-subtitle">Crea una sala, invita a tus contactos y conversa cara a cara.</p>
+      </div>
+      <button id="meet-new" class="meet-secondary-button" type="button">＋ Nueva reunión</button>
+    </div>
+
+    <label class="meet-search-wrap" for="meet-search">
+      <span aria-hidden="true">⌕</span>
+      <span class="sr-only">Buscar contactos para Meet</span>
+      <input id="meet-search" aria-label="Buscar contactos para Meet" type="search" placeholder="Buscar contactos..." autocomplete="off" />
+    </label>
+
+    <section class="meet-hero" aria-label="Presentación de Meet">
+      <div>
+        <p class="meet-eyebrow">LAZO MEET</p>
+        <h2>Las mejores conversaciones empiezan juntas.</h2>
+        <p>Crea una sala de reunión, invita a tus contactos y entra cuando todo esté listo.</p>
+        <p class="meet-hero-note">Audio y video en tiempo real, con controles que puedes administrar durante la llamada.</p>
+      </div>
+      <span class="meet-camera-emoji" aria-hidden="true">📽️</span>
+    </section>
+
+    <div class="meet-main-grid">
+      <section class="meet-card meet-invite-card" aria-labelledby="invite-title">
+        <div>
+          <h2 id="invite-title">Invita a personas</h2>
+          <p class="meet-card-description">Selecciona los contactos que quieras invitar a tu reunión. También puedes compartir un enlace.</p>
+        </div>
+
+        <label class="meet-field-label" for="meet-room-name">Nombre de la reunión</label>
+        <input id="meet-room-name" data-wydovibe-suggest class="meet-text-input" type="text" maxlength="100" value="Reunión de Lazo" placeholder="Ej. Reunión de equipo" />
+
+        <div class="meet-contact-heading">
+          <span>Contactos</span>
+          <span id="meet-selected-count" class="meet-selected-count">0 seleccionados</span>
+        </div>
+        <div id="meet-contacts-list" data-user-content class="meet-contacts-list" aria-live="polite" aria-busy="true">
+          <div class="meet-loading"><span class="meet-spinner" aria-hidden="true"></span> Cargando tus contactos...</div>
+        </div>
+
+        <p id="meet-feedback" class="meet-feedback" role="status" aria-live="polite"></p>
+        <button id="meet-start" class="meet-primary-button" type="button">
+          Iniciar reunión <span aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <aside class="meet-side-column">
+        <section class="meet-card meet-join-card" aria-labelledby="meet-join-title">
+          <div class="meet-join-heading"><span class="meet-join-icon" aria-hidden="true">↗</span><div><h2 id="meet-join-title">Unirme con un enlace</h2><p class="meet-card-description">Pega el enlace de una reunión o su código para entrar directamente.</p></div></div>
+          <form id="meet-join-form" class="meet-join-form">
+            <label class="meet-field-label" for="meet-join-link">Enlace o código de reunión</label>
+            <input id="meet-join-link" class="meet-text-input" type="text" inputmode="url" autocomplete="url" maxlength="500" placeholder="https://.../app/meet/sala/?codigo=..." required />
+            <button id="meet-join-submit" class="meet-primary-button" type="submit">Validar y entrar <span aria-hidden="true">→</span></button>
+            <p id="meet-join-feedback" class="meet-join-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="meet-card meet-link-card" aria-labelledby="link-title">
+          <h2 id="link-title">Enlace de invitación</h2>
+          <p class="meet-card-description">Comparte este enlace con cualquier persona que quieras invitar.</p>
+          <div class="meet-link-preview">
+            <span id="meet-link-text">Crea una reunión para generar su enlace privado.</span>
+            <button id="meet-copy" type="button" aria-label="Crear o copiar enlace de invitación">＋ Crear enlace</button>
+          </div>
+          <p class="meet-link-hint">Solo quien tenga el enlace podrá encontrar la sala; se requiere iniciar sesión en Wydovibe para entrar.</p>
+        </section>
+
+        <section class="meet-card meet-tips-card" aria-labelledby="tips-title">
+          <h2 id="tips-title">Consejos para tu reunión</h2>
+          <ol class="meet-tips-list">
+            <li><span>01</span><div><strong>Prepara el tema</strong><p>Ponle un nombre que todos reconozcan.</p></div></li>
+            <li><span>02</span><div><strong>Invita a tu gente</strong><p>Selecciona contactos o copia el enlace.</p></div></li>
+            <li><span>03</span><div><strong>Empieza cuando estés listo</strong><p>Revisa tu micrófono y cámara al entrar.</p></div></li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <section id="meet-recent-section" class="meet-recent-section" hidden aria-labelledby="meet-recent-title">
+      <header class="meet-recent-header">
+        <div class="meet-recent-heading-copy">
+          <p class="meet-recent-eyebrow">TU ACTIVIDAD</p>
+          <h2 id="meet-recent-title">Reuniones recientes</h2>
+          <p>Accede rápidamente a las salas que has creado o a las que te han invitado.</p>
+        </div>
+        <span class="meet-recent-count" aria-label="Se muestran hasta seis reuniones">Últimas reuniones</span>
+      </header>
+      <div id="meet-recent-list" data-user-content class="meet-recent-list"></div>
+    </section>
+  </section>
+</AppLayout>
+
+<style>
+  .meet-home{color:#19253d}.meet-heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1rem}.meet-eyebrow{margin:0 0 .35rem;color:#7c3aed;font-size: 0.88rem;font-weight:800;letter-spacing:.02em}.meet-heading-row h1{margin:0;font-size:clamp(2.2rem,4vw,2.8rem);font-weight:800;line-height:1.05;letter-spacing:-.04em}.meet-subtitle{margin:.35rem 0 0;color:#71819f;font-size:.88rem}.meet-secondary-button{min-height:42px;border:1px solid #dce4f1;border-radius:11px;background:#fff;padding:.6rem .9rem;color:#1b2942;font-size:.82rem;font-weight:750;white-space:nowrap;transition:.18s}.meet-secondary-button:hover{border-color:#bacbff;background:#f6f8ff}.meet-search-wrap{display:flex;align-items:center;gap:.65rem;width:min(100%,320px);height:42px;margin-bottom:14px;border:1px solid #e0e7f2;border-radius:12px;background:#fff;padding:0 .8rem;color:#71819f}.meet-search-wrap>span{font-size:1.35rem;line-height:1}.meet-search-wrap input{width:100%;border:0;outline:0;background:transparent;color:#1d2b45;font-size:.83rem}.meet-search-wrap:focus-within{border-color:#c084fc;box-shadow:0 0 0 3px #7c3aed18}.meet-hero{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:126px;margin-bottom:14px;border:1px solid #e4e7fb;border-radius:15px;background:linear-gradient(110deg,#e9f1ff 0%,#f5efff 100%);padding:1rem 1.25rem}.meet-hero h2{margin:0 0 .4rem;font-size:1.28rem;font-weight:800;letter-spacing:-.025em}.meet-hero p:not(.meet-eyebrow){margin:.15rem 0;color:#687c9d;font-size: 0.88rem}.meet-hero-note{font-size: 0.88rem!important}.meet-camera-emoji{padding:0 1.6rem;font-size:2.5rem}.meet-main-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.95fr);gap:16px}.meet-card{border:1px solid #e1e8f2;border-radius:15px;background:#fff;padding:1rem 1.05rem;box-shadow:0 2px 8px #1e31530a}.meet-card h2{margin:0 0 .35rem;font-size:1.02rem;font-weight:800;letter-spacing:-.015em}.meet-card-description{margin:0 0 .75rem;color:#7585a3;font-size: 0.88rem;line-height:1.5}.meet-field-label{display:block;margin:.45rem 0 .35rem;font-size: 0.88rem;font-weight:750}.meet-text-input{width:100%;height:40px;border:1px solid #e1e8f2;border-radius:10px;padding:0 .7rem;color:#1e2b44;font-size:.8rem;outline:0}.meet-text-input:focus{border-color:#c084fc;box-shadow:0 0 0 3px #7c3aed18}.meet-contact-heading{display:flex;justify-content:space-between;align-items:center;margin:.65rem 0 .35rem;font-size: 0.88rem;font-weight:800}.meet-selected-count{color:#8795ae;font-size: 0.85rem;font-weight:650}.meet-contacts-list{min-height:170px;max-height:245px;overflow:auto}.meet-contact-row{display:flex;align-items:center;gap:.7rem;min-height:43px;padding:.32rem .1rem;border-radius:9px}.meet-contact-row:hover{background:#f7f9ff}.meet-contact-avatar{display:grid;flex:0 0 31px;width:31px;height:31px;place-items:center;border-radius:50%;background:#e5edff;color:#7c3aed;font-size: 0.88rem;font-weight:800}.meet-contact-meta{min-width:0;flex:1}.meet-contact-meta strong{display:block;overflow:hidden;color:#1d2b45;font-size: 0.88rem;font-weight:750;text-overflow:ellipsis;white-space:nowrap}.meet-contact-meta small{display:block;margin-top:1px;color:#8190aa;font-size: 0.85rem}.meet-contact-row input{width:16px;height:16px;accent-color:#7c3aed}.meet-loading,.meet-empty{display:flex;min-height:100px;align-items:center;justify-content:center;gap:.6rem;color:#7a8aa6;font-size: 0.88rem;text-align:center}.meet-spinner{width:16px;height:16px;border:2px solid #dbe5ff;border-top-color:#7c3aed;border-radius:50%;animation:meet-spin .8s linear infinite}@keyframes meet-spin{to{transform:rotate(360deg)}}.meet-feedback{min-height:18px;margin:.4rem 0;color:#b42318;font-size: 0.88rem}.meet-primary-button{display:flex;min-height:41px;width:100%;align-items:center;justify-content:center;gap:.65rem;border:0;border-radius:10px;background:#9333ea;color:white;font-size:.78rem;font-weight:800;box-shadow:0 3px 8px #9333ea25;transition:.18s}.meet-primary-button:hover{background:#7c3aed}.meet-primary-button:disabled{cursor:wait;opacity:.65}.meet-side-column{display:grid;align-content:start;gap:16px}.meet-link-preview{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;border:1px solid #e4eaf5;border-radius:10px;background:#f6f8fd;padding:.35rem .45rem .35rem .7rem}.meet-link-preview span{overflow:hidden;color:#617595;font-size: 0.88rem;text-overflow:ellipsis;white-space:nowrap}.meet-link-preview button{flex:0 0 auto;min-height:32px;border:0;border-radius:8px;background:#eaf0ff;padding:0 .65rem;color:#7c3aed;font-size: 0.88rem;font-weight:800}.meet-link-preview button:disabled{cursor:not-allowed;opacity:.55}.meet-link-hint{margin:.55rem 0 0;color:#8795ad;font-size: 0.85rem;line-height:1.45}.meet-tips-list{display:grid;gap:.65rem;margin:.7rem 0 0;padding:0;list-style:none}.meet-tips-list li{display:flex;align-items:flex-start;gap:.6rem}.meet-tips-list li>span{display:grid;flex:0 0 23px;height:23px;place-items:center;border-radius:7px;background:#edf2ff;color:#7c3aed;font-size: 0.85rem;font-weight:850}.meet-tips-list strong{display:block;color:#263550;font-size: 0.88rem}.meet-tips-list p{margin:.08rem 0 0;color:#7b8ba7;font-size: 0.88rem}.meet-recent-section{margin-top:1rem}.meet-recent-section h2{font-size:1rem;font-weight:800}.meet-recent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6rem}.meet-recent-item{display:flex;align-items:center;justify-content:space-between;gap:.8rem;border:1px solid #e1e8f2;border-radius:10px;background:white;padding:.75rem}.meet-recent-item strong{display:block;font-size: 0.88rem}.meet-recent-item small{color:#8190aa;font-size: 0.85rem}.meet-recent-item a{color:#7c3aed;font-size: 0.88rem;font-weight:800}@media(max-width:850px){.meet-main-grid{grid-template-columns:1fr}.meet-side-column{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.meet-heading-row{align-items:flex-start}.meet-heading-row h1{font-size:2.25rem}.meet-secondary-button{font-size: 0.88rem}.meet-hero{min-height:0;padding:1rem}.meet-hero h2{font-size:1.05rem}.meet-camera-emoji{padding:0;font-size:2rem}.meet-side-column{grid-template-columns:1fr}.meet-card{padding:.9rem}.meet-contacts-list{max-height:260px}}
+  @media(prefers-reduced-motion:reduce){.meet-spinner{animation:none}.meet-secondary-button,.meet-primary-button{transition:none}}
+
+  .meet-join-heading{display:flex;align-items:flex-start;gap:.7rem}.meet-join-icon{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:12px;background:#edf2ff;color:#7c3aed;font-size:1.2rem;font-weight:900}.meet-join-form{display:grid;gap:.3rem}.meet-join-form .meet-primary-button{margin-top:.45rem}.meet-join-feedback{min-height:17px;margin:.25rem 0 0;color:#47628b;font-size: 0.88rem;line-height:1.4}.meet-join-feedback.is-error{color:#b42318}.meet-contacts-list{gap:.4rem;padding:.15rem}.meet-contact-row{display:grid;grid-template-columns:42px minmax(0,1fr) 20px;align-items:center;gap:.7rem;min-height:65px;border:1px solid #e8edf5;border-radius:12px;background:#fff;padding:.55rem .7rem;transition:border-color .15s,background .15s,box-shadow .15s;cursor:pointer}.meet-contact-row:hover{border-color:#cbd7ff;background:#fafbff}.meet-contact-row.is-selected{border-color:#a8bcff;background:#f1f5ff;box-shadow:0 0 0 2px #7c3aed12}.meet-contact-avatar{display:grid;width:40px;height:40px;overflow:hidden;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f3e8ff,#e5e7ff);color:#7c3aed;font-size:.78rem;font-weight:900}.meet-contact-avatar img{width:100%;height:100%;object-fit:cover}.meet-contact-meta{min-width:0}.meet-contact-meta strong{font-size: 0.88rem}.meet-contact-meta small{font-size: 0.85rem}.meet-contact-presence{display:block;margin-top:2px;color:#8795ad;font-size: 0.85rem;font-style:normal}.meet-contact-presence.is-online{color:#059669}.meet-contact-row input{width:17px;height:17px}.meet-recent-section{margin-top:1.2rem;border:1px solid #e2e9f3;border-radius:16px;background:#f8faff;padding:1rem}.meet-recent-section h2{margin:0 0 .75rem}.meet-recent-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.7rem}.meet-recent-item{justify-content:flex-start;min-width:0;min-height:94px;border-radius:13px;padding:.8rem;box-shadow:0 2px 8px #20365a08}.meet-recent-icon{display:grid;width:42px;height:42px;flex:0 0 42px;place-items:center;border-radius:13px;background:#edf2ff;color:#7c3aed;font-size:1.1rem}.meet-recent-main{display:grid;min-width:0;flex:1;gap:3px}.meet-recent-main strong{overflow:hidden;font-size: 0.88rem;text-overflow:ellipsis;white-space:nowrap}.meet-recent-main small{color:#8190aa;font-size: 0.85rem;line-height:1.4}.meet-recent-state{width:max-content;border-radius:999px;background:#f1f5f9;padding:3px 7px;color:#64748b;font-size: 0.85rem;font-weight:800}.meet-recent-state.is-active{background:#ecfdf5;color:#047857}.meet-recent-action{flex:0 0 auto;border-radius:8px;background:#edf2ff;padding:.5rem .6rem;color:#7c3aed;font-size: 0.85rem;font-weight:850;text-decoration:none}.meet-recent-action:hover{background:#dfe8ff}.meet-recent-action.is-disabled{background:#f1f5f9;color:#94a3b8;cursor:not-allowed}@media(max-width:600px){.meet-contact-row{grid-template-columns:38px minmax(0,1fr) 20px}.meet-contact-avatar{width:36px;height:36px}.meet-recent-item{flex-wrap:wrap}.meet-recent-action{margin-left:auto}}
+</style>
+
+<script>
+  import { mostrarMensajeUI } from '../../../services/ui-feedback.service';
+  import { authService } from '../../../services/api/auth.service';
+  import { meetService } from '../../../services/api/meet.service';
+  import { meetSocketService } from '../../../services/api/meet-socket.service';
+  import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import type { MeetContact, MeetRoom } from '../../../types/meet.types';
+
+  const STORAGE_KEY = 'chatmod_meet_room_draft';
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
+  const list = $('#meet-contacts-list');
+  const search = $('#meet-search') as HTMLInputElement | null;
+  const nameInput = $('#meet-room-name') as HTMLInputElement | null;
+  const startButton = $('#meet-start') as HTMLButtonElement | null;
+  const copyButton = $('#meet-copy') as HTMLButtonElement | null;
+  const feedback = $('#meet-feedback');
+  const selectedCount = $('#meet-selected-count');
+  let contactos: MeetContact[] = [];
+  const seleccionIds = new Set<string>();
+  let salaActual: MeetRoom | null = null;
+  let creando = false;
+
+  function iniciales(nombre: string): string {
+    return nombre.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]?.toUpperCase() ?? '').join('') || 'U';
+  }
+
+  function mostrarFeedback(mensaje: string, error = false): void {
+    mostrarMensajeUI(mensaje, error ? 'error' : 'info', error ? 5200 : 2600);
+    if (!feedback) return;
+    feedback.textContent = mensaje;
+    feedback.classList.toggle('text-red-600', error);
+    feedback.classList.toggle('text-emerald-700', !error);
+  }
+
+  function seleccionados(): string[] {
+    return [...seleccionIds];
+  }
+
+  function actualizarSeleccion(): void {
+    if (selectedCount) selectedCount.textContent = `${seleccionados().length} seleccionados`;
+  }
+
+  function renderContactos(termino = ''): void {
+    if (!list) return;
+    list.replaceChildren();
+    const q = termino.trim().toLocaleLowerCase();
+    const filtrados = contactos.filter((contacto) =>
+      `${contacto.nombre_completo} ${contacto.nombre_usuario}`.toLocaleLowerCase().includes(q),
+    );
+    if (!filtrados.length) {
+      const empty = document.createElement('p');
+      empty.className = 'meet-empty';
+      empty.textContent = contactos.length ? 'No hay contactos que coincidan con tu búsqueda.' : 'Aún no tienes contactos aceptados. Ve a Contactos para conectar con otras personas.';
+      list.append(empty);
+      return;
+    }
+    for (const contacto of filtrados) {
+      const label = document.createElement('label');
+      label.className = 'meet-contact-row';
+      const avatar = document.createElement('span');
+      avatar.className = 'meet-contact-avatar';
+      if (contacto.foto_perfil) {
+        const image = document.createElement('img');
+        image.src = contacto.foto_perfil;
+        image.alt = '';
+        image.loading = 'lazy';
+        avatar.append(image);
+      } else avatar.textContent = iniciales(contacto.nombre_completo);
+      const meta = document.createElement('span');
+      meta.className = 'meet-contact-meta';
+      const strong = document.createElement('strong');
+      strong.textContent = contacto.nombre_completo;
+      const small = document.createElement('small');
+      small.textContent = `@${contacto.nombre_usuario}`;
+      const presence = document.createElement('em');
+      const lastSeen = contacto.ultimo_acceso ? new Date(contacto.ultimo_acceso).getTime() : 0;
+      const online = lastSeen > 0 && Date.now() - lastSeen <= 5 * 60 * 1000;
+      presence.className = `meet-contact-presence${online ? ' is-online' : ''}`;
+      presence.textContent = online ? 'En línea' : contacto.ultimo_acceso ? 'Disponible' : 'Presencia oculta';
+      meta.append(strong, small, presence);
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = contacto.id;
+      checkbox.dataset.meetContact = 'true';
+      checkbox.checked = seleccionIds.has(contacto.id);
+      checkbox.setAttribute('aria-label', `Invitar a ${contacto.nombre_completo}`);
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) seleccionIds.add(contacto.id);
+        else seleccionIds.delete(contacto.id);
+        label.classList.toggle('is-selected', checkbox.checked);
+        actualizarSeleccion();
+      });
+      label.classList.toggle('is-selected', checkbox.checked);
+      label.append(avatar, meta, checkbox);
+      list.append(label);
+    }
+    actualizarSeleccion();
+  }
+
+  function extraerCodigoMeet(valor: string): string {
+    const raw = valor.trim();
+    if (/^[A-Za-z0-9_-]{20,80}$/.test(raw)) return raw;
+    let url: URL;
+    try { url = new URL(raw); }
+    catch { throw new Error('Pega un enlace válido de Meet o un código de reunión.'); }
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('El enlace debe utilizar HTTPS o HTTP.');
+    const path = url.pathname.replace(/\/+$/, '');
+    if (!path.endsWith('/app/meet/sala') && !path.endsWith('/app/meet/sala/index.html')) {
+      throw new Error('El enlace no corresponde a una sala de Wydovibe Meet.');
+    }
+    const code = url.searchParams.get('codigo') ?? '';
+    if (!/^[A-Za-z0-9_-]{20,80}$/.test(code)) throw new Error('El enlace no contiene un código de reunión válido.');
+    return code;
+  }
+
+  async function unirseConEnlace(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const input = $('#meet-join-link') as HTMLInputElement | null;
+    const button = $('#meet-join-submit') as HTMLButtonElement | null;
+    const status = $('#meet-join-feedback');
+    if (!input || !button || !status) return;
+    button.disabled = true;
+    status.textContent = 'Comprobando el enlace y tus permisos…';
+    status.classList.remove('is-error');
+    void multimodalFeedback.progresoIniciar();
+    try {
+      const codigo = extraerCodigoMeet(input.value);
+      const room = await meetService.obtener(codigo);
+      if (room.estado !== 'activa') throw new Error('Esta reunión ya finalizó. Solicita un nuevo enlace al anfitrión.');
+      void multimodalFeedback.detenerProgreso();
+      await multimodalFeedback.exito();
+      status.textContent = 'Enlace válido. Entrando a la reunión…';
+      window.location.assign(room.enlace);
+    } catch (error) {
+      void multimodalFeedback.detenerProgreso();
+      await multimodalFeedback.error();
+      status.textContent = error instanceof Error ? error.message : 'No se pudo validar la reunión.';
+      status.classList.add('is-error');
+      button.disabled = false;
+    }
+  }
+
+  function guardarSala(sala: MeetRoom): void {
+    salaActual = sala;
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(sala)); } catch { /* La sala sigue disponible en memoria. */ }
+    const texto = $('#meet-link-text');
+    if (texto) texto.textContent = `${window.location.origin}${sala.enlace}`;
+    if (copyButton) { copyButton.disabled = false; copyButton.textContent = '▢ Copiar'; }
+  }
+
+  async function asegurarSala(): Promise<MeetRoom> {
+    if (salaActual) return salaActual;
+    const nombre = nameInput?.value.trim() || 'Reunión de Lazo';
+    if (nombre.length < 2) throw new Error('Escribe un nombre de al menos 2 caracteres.');
+    const sala = await meetService.crear({ nombre, invitadosIds: [] });
+    guardarSala(sala);
+    return sala;
+  }
+
+  async function copiarEnlace(): Promise<void> {
+    try {
+      const sala = await asegurarSala();
+      const url = `${window.location.origin}${sala.enlace}`;
+      await navigator.clipboard.writeText(url);
+      mostrarFeedback('Enlace de invitación copiado.');
+      void multimodalFeedback.exito();
+    } catch (error) {
+      mostrarFeedback(error instanceof Error ? error.message : 'No se pudo copiar el enlace.', true);
+      void multimodalFeedback.error();
+    }
+  }
+
+  async function iniciarReunion(): Promise<void> {
+    if (creando || !startButton) return;
+    creando = true;
+    startButton.disabled = true;
+    startButton.textContent = 'Preparando reunión…';
+    void multimodalFeedback.progresoIniciar();
+    try {
+      const sala = await asegurarSala();
+      const ids = seleccionados();
+      if (ids.length) await meetService.invitar(sala.codigo, ids);
+      mostrarFeedback('Abriendo la sala de reunión…');
+      void multimodalFeedback.detenerProgreso();
+      void multimodalFeedback.exito();
+      window.location.assign(sala.enlace);
+    } catch (error) {
+      void multimodalFeedback.detenerProgreso();
+      void multimodalFeedback.error();
+      mostrarFeedback(error instanceof Error ? error.message : 'No se pudo iniciar la reunión.', true);
+      creando = false;
+      startButton.disabled = false;
+      startButton.textContent = 'Iniciar reunión →';
+    }
+  }
+
+  async function cargarContactos(): Promise<void> {
+    if (!list) return;
+    try {
+      list.setAttribute('aria-busy', 'true');
+      contactos = await meetService.contactos();
+      renderContactos(search?.value ?? '');
+    } catch (error) {
+      list.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'meet-empty';
+      message.textContent = error instanceof Error ? error.message : 'No se pudieron cargar tus contactos.';
+      list.append(message);
+    } finally {
+      list.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  async function cargarReunionesRecientes(): Promise<void> {
+    try {
+      const reuniones = await meetService.listar();
+      const recientes = [...reuniones].sort((a, b) => {
+        const ta = a.creado_en ? new Date(a.creado_en).getTime() : 0;
+        const tb = b.creado_en ? new Date(b.creado_en).getTime() : 0;
+        return tb - ta;
+      }).slice(0, 6);
+      const section = $('#meet-recent-section');
+      const container = $('#meet-recent-list');
+      if (!section || !container) return;
+      container.replaceChildren();
+      if (!recientes.length) { section.setAttribute('hidden', ''); return; }
+      section.removeAttribute('hidden');
+      for (const room of recientes) {
+        const article = document.createElement('article');
+        article.className = 'meet-recent-item';
+        const icon = document.createElement('span');
+        icon.className = 'meet-recent-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '📹';
+        const main = document.createElement('div');
+        main.className = 'meet-recent-main';
+        const title = document.createElement('strong');
+        title.textContent = room.nombre;
+        const small = document.createElement('small');
+        const date = room.creado_en ? new Date(room.creado_en).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) : 'Fecha no disponible';
+        const participantCount = room.participantes.filter((p) => p.estado === 'participando' || p.estado === 'invitado').length;
+        small.textContent = `${date} · ${participantCount} participante(s) · ${room.es_anfitrion ? 'Anfitrión' : 'Invitado'}`;
+        const state = document.createElement('span');
+        state.className = `meet-recent-state${room.estado === 'activa' ? ' is-active' : ''}`;
+        state.textContent = room.estado === 'activa' ? 'Activa' : 'Finalizada';
+        main.append(title, small, state);
+        const link = document.createElement('a');
+        link.className = `meet-recent-action${room.estado !== 'activa' ? ' is-disabled' : ''}`;
+        link.href = room.estado === 'activa' ? room.enlace : '#';
+        link.textContent = room.estado === 'activa' ? 'Entrar →' : 'No disponible';
+        if (room.estado !== 'activa') {
+          link.setAttribute('aria-disabled', 'true');
+          link.addEventListener('click', (event) => event.preventDefault());
+        }
+        article.append(icon, main, link);
+        container.append(article);
+      }
+    } catch { /* La lista principal sigue siendo funcional si no se recupera el historial. */ }
+  }
+
+  function inicializar(): void {
+    const usuario = authService.obtenerUsuarioGuardado();
+    if (nameInput && usuario?.nombre_completo) {
+      nameInput.value = `Reunión de ${usuario.nombre_completo.split(/\s+/)[0]}`;
+    }
+    try {
+      const guardada = sessionStorage.getItem(STORAGE_KEY);
+      if (guardada) {
+        const parsed = JSON.parse(guardada) as MeetRoom;
+        if (parsed?.codigo && parsed.estado === 'activa') guardarSala(parsed);
+        else sessionStorage.removeItem(STORAGE_KEY);
+      }
+    } catch { sessionStorage.removeItem(STORAGE_KEY); }
+
+    search?.addEventListener('input', () => renderContactos(search.value));
+    $('#meet-join-form')?.addEventListener('submit', (event) => void unirseConEnlace(event as SubmitEvent));
+    copyButton?.addEventListener('click', () => void copiarEnlace());
+    startButton?.addEventListener('click', () => void iniciarReunion());
+    $('#meet-new')?.addEventListener('click', () => {
+      salaActual = null;
+      seleccionIds.clear();
+      document.querySelectorAll<HTMLInputElement>('[data-meet-contact]').forEach((input) => { input.checked = false; });
+      actualizarSeleccion();
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* Ignorado. */ }
+      if (nameInput) nameInput.value = '';
+      const link = $('#meet-link-text');
+      if (link) link.textContent = 'Crea una reunión para generar su enlace privado.';
+      if (copyButton) { copyButton.disabled = false; copyButton.textContent = '＋ Crear enlace'; }
+      mostrarFeedback('Escribe un nombre y selecciona los contactos que quieras invitar.');
+      nameInput?.focus();
+      void multimodalFeedback.cancelar();
+    });
+    void cargarContactos();
+    void cargarReunionesRecientes();
+    void meetSocketService.conectar().then(() => {
+      meetSocketService.on<{ codigo: string; nombre: string }>('meet:invited', (invitacion) => {
+        mostrarFeedback(`Te invitaron a “${invitacion.nombre}”. Puedes abrirla desde tus reuniones recientes.`);
+        void cargarReunionesRecientes();
+        void multimodalFeedback.exito();
+      });
+    }).catch(() => { /* La creación de salas sigue disponible aunque no haya socket. */ });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicializar, { once: true });
+  else inicializar();
+</script>
+
+
+<style is:global>
+  /* Meet: tarjetas de contacto legibles, con selección y estados visibles. */
+  #meet-contacts-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: .55rem;
+    min-width: 0;
+    max-height: 330px;
+    overflow: auto;
+    padding: .2rem;
+    overscroll-behavior: contain;
+  }
+  #meet-contacts-list .meet-contact-row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) 22px;
+    align-items: center;
+    gap: .8rem;
+    min-width: 0;
+    min-height: 72px;
+    margin: 0;
+    padding: .65rem .8rem;
+    border: 1px solid #e7e2ef;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgb(46 16 101 / 4%);
+  }
+  #meet-contacts-list .meet-contact-row:hover { border-color: #d8b4fe; background: #fcfaff; }
+  #meet-contacts-list .meet-contact-row.is-selected { border-color: #a855f7; background: #f7efff; box-shadow: 0 0 0 2px rgb(168 85 247 / 12%); }
+  #meet-contacts-list .meet-contact-avatar { width: 44px; height: 44px; border-radius: 14px; }
+  #meet-contacts-list .meet-contact-meta { display: grid; min-width: 0; gap: 3px; }
+  #meet-contacts-list .meet-contact-meta strong { font-size: .95rem; line-height: 1.3; }
+  #meet-contacts-list .meet-contact-meta small,
+  #meet-contacts-list .meet-contact-presence { overflow: hidden; font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+  #meet-contacts-list .meet-contact-row input { width: 19px; height: 19px; justify-self: end; cursor: pointer; }
+  #meet-contacts-list .meet-contact-row:focus-within { outline: 3px solid rgb(168 85 247 / 25%); outline-offset: 2px; }
+
+  #meet-recent-section {
+    margin-top: 1.5rem;
+    padding: 1.1rem;
+    border: 1px solid #e6e0ef;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fff 0%, #fbf8ff 100%);
+  }
+  #meet-recent-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+    align-items: stretch;
+    gap: .85rem;
+    min-width: 0;
+  }
+  #meet-recent-list .meet-recent-item {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 0;
+    min-height: 112px;
+    gap: .8rem;
+    padding: .9rem;
+    border: 1px solid #e7e2ef;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgb(46 16 101 / 5%);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  #meet-recent-list .meet-recent-item:hover { transform: translateY(-2px); border-color: #d8b4fe; box-shadow: 0 8px 20px rgb(88 28 135 / 9%); }
+  #meet-recent-list .meet-recent-icon { width: 46px; height: 46px; border-radius: 15px; }
+  #meet-recent-list .meet-recent-main { display: grid; min-width: 0; gap: 5px; }
+  #meet-recent-list .meet-recent-main strong { overflow: hidden; font-size: .97rem; text-overflow: ellipsis; white-space: nowrap; }
+  #meet-recent-list .meet-recent-main small { display: -webkit-box; overflow: hidden; color: #777; font-size: .8rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #meet-recent-list .meet-recent-state { justify-self: start; }
+  #meet-recent-list .meet-recent-action { align-self: center; white-space: nowrap; }
+  :root.dark #meet-contacts-list .meet-contact-row { background: #151515; border-color: #363636; box-shadow: none; }
+  :root.dark #meet-contacts-list .meet-contact-row:hover,
+  :root.dark #meet-contacts-list .meet-contact-row.is-selected { background: #242024; border-color: #7545a2; }
+  :root.dark #meet-recent-section { background: #0d0d0d; border-color: #303030; }
+  :root.dark #meet-recent-list .meet-recent-item { background: #151515; border-color: #363636; box-shadow: none; }
+  :root.dark #meet-recent-list .meet-recent-item:hover { border-color: #7545a2; }
+  :root.dark #meet-recent-list .meet-recent-main small { color: #b8b8b8; }
+  @media (max-width: 600px) {
+    #meet-recent-list { grid-template-columns: 1fr; }
+    #meet-recent-list .meet-recent-item { grid-template-columns: 42px minmax(0, 1fr); }
+    #meet-recent-list .meet-recent-action { grid-column: 2; justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #meet-recent-list .meet-recent-item { transition: none; }
+    #meet-recent-list .meet-recent-item:hover { transform: none; }
+  }
+</style>

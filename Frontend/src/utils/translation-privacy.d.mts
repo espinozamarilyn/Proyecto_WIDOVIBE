@@ -1,0 +1,2 @@
+export const SELECTOR_CONTENIDO_PRIVADO: string;
+export const SELECTOR_ESTRUCTURAL_NO_TRADUCIBLE: string;

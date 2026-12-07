@@ -1,0 +1,171 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Notificaciones" active="notificaciones">
+  <section class="mx-auto max-w-5xl space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">NOVEDADES DE TU CUENTA</p>
+        <h1 class="mt-1 text-3xl font-black tracking-tight text-slate-900 dark:text-white">Notificaciones</h1>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Aquí encontrarás mensajes y actualizaciones relevantes de Wydovibe. Se muestran las últimas 100 notificaciones.</p>
+      </div>
+      <button id="marcar-todas-leidas" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:border-violet-300 hover:text-violet-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Marcar todas como leídas</button>
+    </header>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"><p class="text-sm text-slate-500">En esta lista</p><p id="noti-total" class="mt-1 text-2xl font-black text-slate-900 dark:text-white">—</p></article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"><p class="text-sm text-slate-500">Sin leer</p><p id="noti-pendientes" class="mt-1 text-2xl font-black text-violet-600">—</p></article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"><p class="text-sm text-slate-500">Leídas</p><p id="noti-leidas" class="mt-1 text-2xl font-black text-slate-900 dark:text-white">—</p></article>
+    </div>
+
+    <div id="noti-alerta" class="hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 dark:border-slate-800">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar notificaciones">
+          <button type="button" data-filter="todas" aria-pressed="true" class="noti-filter active rounded-lg bg-violet-50 px-3 py-2 text-xs font-bold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">Todas</button>
+          <button type="button" data-filter="no-leidas" aria-pressed="false" class="noti-filter rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">Sin leer</button>
+          <button type="button" data-filter="leidas" aria-pressed="false" class="noti-filter rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">Leídas</button>
+        </div>
+        <button id="actualizar-notificaciones" type="button" class="rounded-lg px-3 py-2 text-xs font-bold text-violet-600 hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-500/10">↻ Actualizar</button>
+      </div>
+      <div id="lista-notificaciones" class="divide-y divide-slate-100 dark:divide-slate-800">
+        <p class="p-8 text-center text-sm text-slate-400">Cargando notificaciones…</p>
+      </div>
+    </section>
+  </section>
+</AppLayout>
+
+<script>
+  import { confirmarAccion, mostrarMensajeUI } from '../../../services/ui-feedback.service';
+  import { notificacionesService } from '../../../services/api/notificaciones.service';
+  import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import type { Notificacion } from '../../../types/usuario.types';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  let notificaciones: Notificacion[] = [];
+  let filtro = 'todas';
+  const seguro = (valor: unknown) => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] || c));
+  const fecha = (valor: string | null) => valor ? new Date(valor).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) : 'Fecha no disponible';
+  const iconos: Record<string,string> = { mensaje: '💬', solicitud_contacto: '👥', solicitud_comunidad: '🏘️', nuevo_miembro: '➕', mencion: '@', sistema: '🔔' };
+
+  function aviso(mensaje: string, error = false) {
+    mostrarMensajeUI(mensaje, error ? 'error' : 'success');
+    const elemento = $('noti-alerta');
+    elemento.textContent = mensaje;
+    elemento.className = `rounded-xl border px-4 py-3 text-sm ${error ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300' : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'}`;
+  }
+
+  function renderizar() {
+    const total = notificaciones.length;
+    const pendientes = notificaciones.filter(n => !n.leida).length;
+    $('noti-total').textContent = String(total);
+    $('noti-pendientes').textContent = String(pendientes);
+    $('noti-leidas').textContent = String(total - pendientes);
+    ($('marcar-todas-leidas') as HTMLButtonElement).disabled = pendientes === 0;
+    const lista = filtro === 'no-leidas' ? notificaciones.filter(n => !n.leida) : filtro === 'leidas' ? notificaciones.filter(n => n.leida) : notificaciones;
+    const contenedor = $('lista-notificaciones');
+    if (!lista.length) {
+      contenedor.innerHTML = `<div class="p-10 text-center"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl dark:bg-slate-800">🔔</div><h2 class="mt-4 font-bold text-slate-800 dark:text-white">${filtro === 'no-leidas' ? 'Todo está al día' : filtro === 'leidas' ? 'No hay notificaciones leídas' : 'Todavía no tienes notificaciones'}</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Cuando ocurra algo importante en tu cuenta, aparecerá aquí.</p></div>`;
+      return;
+    }
+    contenedor.innerHTML = lista.map(n => `<article class="flex items-start gap-3 p-4 transition ${n.leida ? '' : 'bg-violet-50/50 dark:bg-violet-500/5'}"><div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${n.leida ? 'bg-slate-100 dark:bg-slate-800' : 'bg-violet-100 dark:bg-violet-500/15'} text-xl" aria-hidden="true">${iconos[n.tipo] || '🔔'}</div><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h2 data-user-content class="font-bold text-slate-900 dark:text-white">${seguro(n.titulo)}</h2>${n.leida ? '<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-500 dark:bg-slate-800">Leída</span>' : '<span class="h-2 w-2 rounded-full bg-violet-600" aria-label="Sin leer"></span>'}</div>${n.contenido ? `<p data-user-content class="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">${seguro(n.contenido)}</p>` : '<p class="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">Tienes una actualización en Wydovibe.</p>'}<p data-user-content class="mt-2 text-xs text-slate-400">${seguro(fecha(n.creadoEn))}</p><div class="mt-3 flex flex-wrap gap-2">${!n.leida ? `<button type="button" data-action="leer" data-id="${seguro(n.id)}" class="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700">Marcar como leída</button>` : ''}<button data-action="abrir" data-id="${seguro(n.id)}" data-type="${seguro(n.tipo)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:text-slate-300">Abrir sección</button><button type="button" data-action="eliminar" data-id="${seguro(n.id)}" class="rounded-lg px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">Eliminar</button></div></div></article>`).join('');
+  }
+
+  async function cargar() {
+    const contenedor = $('lista-notificaciones');
+    contenedor.innerHTML = '<p class="p-8 text-center text-sm text-slate-400">Cargando notificaciones…</p>';
+    try {
+      await multimodalFeedback.progresoIniciar();
+      notificaciones = await notificacionesService.listar();
+      renderizar();
+      await actualizarContadorCabecera();
+      await multimodalFeedback.exito();
+    } catch (error) {
+      contenedor.innerHTML = `<p class="p-8 text-center text-sm text-red-600">${seguro(error instanceof Error ? error.message : 'No se pudieron cargar las notificaciones.')}</p>`;
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  async function actualizarContadorCabecera() {
+    try {
+      const total = await notificacionesService.contarNoLeidas();
+      const badge = document.getElementById('contador-notificaciones');
+      if (badge) {
+        badge.textContent = total > 99 ? '99+' : String(total);
+        badge.classList.toggle('hidden', total === 0);
+        const enlace = document.getElementById('enlace-notificaciones');
+        enlace?.setAttribute('aria-label', total ? `Notificaciones, ${total} sin leer` : 'Notificaciones');
+      }
+    } catch { /* El listado sigue disponible si falla la actualización del contador. */ }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.noti-filter').forEach(boton => boton.addEventListener('click', () => {
+    filtro = boton.dataset.filter || 'todas';
+    document.querySelectorAll<HTMLButtonElement>('.noti-filter').forEach(item => {
+      const activo = item.dataset.filter === filtro;
+      item.setAttribute('aria-pressed', String(activo));
+      item.className = `noti-filter rounded-lg px-3 py-2 text-xs font-bold ${activo ? 'active bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' : 'text-slate-500 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'}`;
+    });
+    renderizar();
+  }));
+  $('actualizar-notificaciones').addEventListener('click', () => void cargar());
+  $('marcar-todas-leidas').addEventListener('click', async () => {
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await notificacionesService.marcarTodasLeidas();
+      notificaciones = notificaciones.map(n => ({ ...n, leida: true }));
+      renderizar();
+      await actualizarContadorCabecera();
+      aviso('Todas tus notificaciones quedaron marcadas como leídas.');
+      await multimodalFeedback.exito();
+    } catch (error) { aviso(error instanceof Error ? error.message : 'No se pudieron actualizar.', true); await multimodalFeedback.error(); }
+    finally { multimodalFeedback.detenerProgreso(); }
+  });
+
+  document.addEventListener('click', async evento => {
+    const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>('[data-action]');
+    if (!boton?.dataset.action || !boton.dataset.id) return;
+    const id = boton.dataset.id;
+    if (boton.disabled) return;
+    boton.disabled = true;
+    boton.setAttribute('aria-busy', 'true');
+    try {
+      if (boton.dataset.action === 'leer') {
+        await notificacionesService.marcarLeida(id);
+        notificaciones = notificaciones.map(n => n.id === id ? { ...n, leida: true } : n);
+        renderizar();
+        await actualizarContadorCabecera();
+        await multimodalFeedback.exito();
+      } else if (boton.dataset.action === 'eliminar') {
+        const confirmar = await confirmarAccion('La notificación se eliminará de tu historial. Esta acción no se puede deshacer.', { titulo: 'Eliminar notificación', confirmar: 'Eliminar', peligro: true });
+        if (!confirmar) { await multimodalFeedback.cancelar(); return; }
+        await notificacionesService.eliminar(id);
+        notificaciones = notificaciones.filter(n => n.id !== id);
+        renderizar();
+        await actualizarContadorCabecera();
+        await multimodalFeedback.exito();
+      } else if (boton.dataset.action === 'abrir') {
+        const notificacion = notificaciones.find(n => n.id === id);
+        if (notificacion && !notificacion.leida) await notificacionesService.marcarLeida(id);
+        await actualizarContadorCabecera();
+        const destino: Record<string,string> = {
+          mensaje: '/app/mensajes/', solicitud_contacto: '/app/contactos/', solicitud_comunidad: '/app/comunidades/',
+          nuevo_miembro: '/app/comunidades/', mencion: '/app/comunidades/', sistema: '/app/configuracion/',
+        };
+        window.location.href = destino[boton.dataset.type || ''] || '/app/mensajes/';
+      }
+    } catch (error) {
+      aviso(error instanceof Error ? error.message : 'No se pudo completar la acción.', true);
+      await multimodalFeedback.error();
+    } finally {
+      if (boton.isConnected) {
+        boton.disabled = false;
+        boton.removeAttribute('aria-busy');
+      }
+    }
+  });
+
+  void cargar();
+</script>

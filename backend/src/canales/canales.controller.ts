@@ -109,6 +109,19 @@ export class CanalesController {
     );
   }
 
+  @Get('permisos/:canalId/rol/:rol')
+  obtenerPermisosPorRol(
+    @Req() req: RequestConUsuario,
+    @Param('canalId') canalId: string,
+    @Param('rol') rol: string,
+  ) {
+    return this.canalesService.obtenerPermisosPorRol(
+      req.user.id,
+      canalId,
+      rol,
+    );
+  }
+
   @Get('permisos/:canalId')
   obtenerPermisos(
     @Req() req: RequestConUsuario,

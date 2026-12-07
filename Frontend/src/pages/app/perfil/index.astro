@@ -1,0 +1,303 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Mi perfil" active="perfil">
+  <section class="mx-auto max-w-5xl space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">TU ESPACIO PERSONAL</p>
+        <h1 class="mt-1 text-3xl font-black tracking-tight text-slate-900 dark:text-white">Mi perfil</h1>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Administra cómo te identifican y qué información compartes.</p>
+      </div>
+      <a href="/app/configuracion/" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Configuración <span aria-hidden="true">→</span></a>
+    </header>
+
+    <div id="perfil-alerta" class="hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+
+    <div class="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <aside class="space-y-5">
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="flex flex-col items-center text-center">
+            <div class="relative">
+              <img id="perfil-foto" alt="Foto de perfil" class="hidden h-32 w-32 rounded-full border-4 border-violet-50 object-cover shadow-sm dark:border-slate-700" />
+              <div id="perfil-iniciales" class="flex h-32 w-32 items-center justify-center rounded-full border-4 border-violet-50 bg-violet-100 text-3xl font-black text-violet-700 shadow-sm dark:border-slate-700 dark:bg-violet-500/20 dark:text-violet-300">U</div>
+              <span class="absolute bottom-1 right-1 h-5 w-5 rounded-full border-4 border-white bg-emerald-500 dark:border-slate-900" aria-label="Cuenta activa"></span>
+            </div>
+            <h2 id="perfil-nombre-lateral" data-user-content class="mt-4 text-lg font-black text-slate-900 dark:text-white">Cargando perfil…</h2>
+            <p id="perfil-usuario-lateral" data-user-content class="text-sm text-slate-500 dark:text-slate-400">@usuario</p>
+            <p id="perfil-bio-lateral" data-user-content class="mt-3 max-w-full break-words text-sm text-slate-500 dark:text-slate-400">Añade una biografía para que tus contactos te conozcan.</p>
+          </div>
+          <div class="mt-6 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Estado de cuenta</p>
+            <p id="perfil-estado" class="mt-2 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">Activo</p>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h3 class="font-bold text-slate-900 dark:text-white">Foto de perfil</h3>
+          <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">JPG, PNG o WEBP. Tamaño máximo: 5 MB.</p>
+          <label for="perfil-archivo" class="mt-4 flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-violet-300 bg-violet-50 px-3 py-3 text-sm font-bold text-violet-700 transition hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/10 dark:text-violet-300">Seleccionar imagen</label>
+          <input id="perfil-archivo" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+          <button id="perfil-quitar-foto" type="button" class="mt-2 hidden w-full rounded-xl px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">Quitar foto actual</button>
+        </section>
+      </aside>
+
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+        <div class="mb-6 border-b border-slate-100 pb-5 dark:border-slate-800">
+          <h2 class="text-xl font-black text-slate-900 dark:text-white">Información personal</h2>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Actualiza tus datos. Tu correo se muestra como dato de cuenta y no se modifica desde aquí.</p>
+        </div>
+
+        <form id="form-perfil" class="space-y-5" novalidate>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="block sm:col-span-2">
+              <span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Nombre completo</span>
+              <input id="perfil-nombre" data-wydovibe-suggest name="nombre_completo" required minlength="2" maxlength="120" autocomplete="name" aria-describedby="perfil-nombre-error" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Tu nombre completo" />
+              <span id="perfil-nombre-error" class="mt-1 block text-xs font-semibold text-red-600 dark:text-red-400" role="alert" aria-live="polite"></span>
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Nombre de usuario</span>
+              <div class="flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-violet-500 dark:border-slate-700 dark:bg-slate-950">
+                <span class="text-sm text-slate-400">@</span>
+                <input id="perfil-usuario" data-wydovibe-suggest name="nombre_usuario" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.]+" autocomplete="username" aria-describedby="perfil-usuario-ayuda perfil-usuario-error" class="min-w-0 flex-1 border-0 bg-transparent px-2 py-3 text-sm text-slate-900 outline-none focus:ring-0 dark:text-white" placeholder="tu_usuario" />
+              </div>
+              <span id="perfil-usuario-ayuda" class="mt-1 block text-xs text-slate-400">Debe ser único, tener entre 3 y 40 caracteres y usar letras, números, puntos o guiones bajos.</span>
+              <span id="perfil-usuario-error" class="mt-1 block text-xs font-semibold text-red-600 dark:text-red-400" role="alert" aria-live="polite"></span>
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Correo electrónico</span>
+              <input id="perfil-correo" type="email" readonly aria-readonly="true" class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400" />
+            </label>
+            <label class="block sm:col-span-2">
+              <span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Biografía</span>
+              <textarea id="perfil-biografia" name="biografia" rows="4" maxlength="255" class="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Cuéntales algo sobre ti…"></textarea>
+              <span id="perfil-conteo-bio" class="mt-1 block text-right text-xs text-slate-400">0/255</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
+            <p id="perfil-creado" class="text-xs text-slate-400"></p>
+            <div class="flex gap-2">
+              <button id="perfil-restablecer" type="button" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Descartar</button>
+              <button id="perfil-guardar" type="submit" class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-wait disabled:opacity-60">Guardar cambios</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </section>
+</AppLayout>
+
+<script>
+  import { confirmarAccion, mostrarMensajeUI } from '../../../services/ui-feedback.service';
+  import { usuariosService } from '../../../services/api/usuarios.service';
+  import { authService } from '../../../services/api/auth.service';
+  import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import { validarNombreCompleto, validarNombreUsuario } from '../../../utils/validacion-perfil.mjs';
+  import type { PerfilUsuario } from '../../../types/usuario.types';
+
+  let perfil: PerfilUsuario | null = null;
+  let fotoTemporal: string | null = null;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const iniciales = (nombre: string) => nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('') || 'U';
+
+  function avisar(mensaje: string, error = false) {
+    mostrarMensajeUI(mensaje, error ? 'error' : 'success');
+    const alerta = $('perfil-alerta');
+    alerta.textContent = mensaje;
+    alerta.className = `rounded-xl border px-4 py-3 text-sm ${error ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300' : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'}`;
+  }
+
+  function actualizarCabecera(usuario: PerfilUsuario) {
+    const avatar = document.getElementById('usuario-avatar');
+    const bienvenida = document.getElementById('bienvenida-usuario');
+    if (avatar) {
+      if (usuario.foto_perfil) {
+        const imagen = document.createElement('img');
+        imagen.src = usuario.foto_perfil;
+        imagen.alt = '';
+        imagen.className = 'h-7 w-7 rounded-full object-cover';
+        avatar.replaceChildren(imagen);
+      } else {
+        avatar.textContent = iniciales(usuario.nombre_completo);
+      }
+    }
+    if (bienvenida) bienvenida.textContent = `Hola, ${usuario.nombre_completo}`;
+  }
+
+  function renderizar(usuario: PerfilUsuario) {
+    perfil = usuario;
+    ($('perfil-nombre') as HTMLInputElement).value = usuario.nombre_completo || '';
+    ($('perfil-usuario') as HTMLInputElement).value = usuario.nombre_usuario || '';
+    ($('perfil-correo') as HTMLInputElement).value = usuario.correo || '';
+    ($('perfil-biografia') as HTMLTextAreaElement).value = usuario.biografia || '';
+    $('perfil-conteo-bio').textContent = `${(usuario.biografia || '').length}/255`;
+    $('perfil-nombre-lateral').textContent = usuario.nombre_completo;
+    $('perfil-usuario-lateral').textContent = `@${usuario.nombre_usuario}`;
+    $('perfil-bio-lateral').textContent = usuario.biografia || 'Añade una biografía para que tus contactos te conozcan.';
+    $('perfil-estado').textContent = usuario.estado === 'activo' ? 'Cuenta activa' : `Cuenta ${usuario.estado}`;
+    $('perfil-creado').textContent = usuario.creado_en ? `Miembro desde ${new Date(usuario.creado_en).toLocaleDateString('es-PE', { year: 'numeric', month: 'long', day: 'numeric' })}` : '';
+    const foto = $('perfil-foto') as HTMLImageElement;
+    const inicial = $('perfil-iniciales');
+    if (usuario.foto_perfil) {
+      foto.src = usuario.foto_perfil;
+      foto.classList.remove('hidden');
+      inicial.classList.add('hidden');
+      $('perfil-quitar-foto').classList.remove('hidden');
+    } else {
+      foto.removeAttribute('src');
+      foto.classList.add('hidden');
+      inicial.textContent = iniciales(usuario.nombre_completo);
+      inicial.classList.remove('hidden');
+      $('perfil-quitar-foto').classList.add('hidden');
+    }
+    actualizarCabecera(usuario);
+    authService.actualizarUsuarioGuardado(usuario);
+  }
+
+  async function cargar() {
+    try {
+      await multimodalFeedback.progresoIniciar();
+      renderizar(await usuariosService.obtenerPerfil());
+      await multimodalFeedback.exito();
+    } catch (error) {
+      avisar(error instanceof Error ? error.message : 'No se pudo cargar tu perfil.', true);
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  $('form-perfil').addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const campoNombre = $('perfil-nombre') as HTMLInputElement;
+    const campoUsuario = $('perfil-usuario') as HTMLInputElement;
+    const errorNombre = $('perfil-nombre-error');
+    const errorUsuario = $('perfil-usuario-error');
+    const nombre = campoNombre.value.trim();
+    const usuario = campoUsuario.value.trim();
+    const bio = ($('perfil-biografia') as HTMLTextAreaElement).value.trim();
+    const mensajeNombre = validarNombreCompleto(nombre);
+    const mensajeUsuario = validarNombreUsuario(usuario);
+
+    campoNombre.removeAttribute('aria-invalid');
+    campoUsuario.removeAttribute('aria-invalid');
+    errorNombre.textContent = '';
+    campoUsuario.setCustomValidity('');
+    errorUsuario.textContent = '';
+
+    if (mensajeNombre) {
+      campoNombre.setAttribute('aria-invalid', 'true');
+      errorNombre.textContent = mensajeNombre;
+      avisar(mensajeNombre, true);
+      campoNombre.focus();
+      await multimodalFeedback.error();
+      return;
+    }
+    if (mensajeUsuario) {
+      campoUsuario.setAttribute('aria-invalid', 'true');
+      campoUsuario.setCustomValidity(mensajeUsuario);
+      errorUsuario.textContent = mensajeUsuario;
+      avisar(mensajeUsuario, true);
+      campoUsuario.focus();
+      await multimodalFeedback.error();
+      return;
+    }
+    const boton = $('perfil-guardar') as HTMLButtonElement;
+    boton.disabled = true;
+    boton.textContent = 'Guardando…';
+    try {
+      await multimodalFeedback.progresoIniciar();
+      renderizar(await usuariosService.actualizarPerfil({ nombre_completo: nombre, nombre_usuario: usuario, biografia: bio }));
+      avisar('Tu perfil se actualizó correctamente.');
+      await multimodalFeedback.exito();
+    } catch (error) {
+      avisar(error instanceof Error ? error.message : 'No se pudieron guardar los cambios.', true);
+      await multimodalFeedback.error();
+    } finally {
+      multimodalFeedback.detenerProgreso();
+      boton.disabled = false;
+      boton.textContent = 'Guardar cambios';
+    }
+  });
+
+  $('perfil-archivo').addEventListener('change', async (evento) => {
+    const archivo = (evento.currentTarget as HTMLInputElement).files?.[0];
+    if (!archivo) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) || archivo.size > 5 * 1024 * 1024) {
+      avisar('Selecciona una imagen JPG, PNG o WEBP de hasta 5 MB.', true);
+      await multimodalFeedback.error();
+      return;
+    }
+    fotoTemporal = URL.createObjectURL(archivo);
+    const foto = $('perfil-foto') as HTMLImageElement;
+    foto.src = fotoTemporal;
+    foto.classList.remove('hidden');
+    $('perfil-iniciales').classList.add('hidden');
+    try {
+      await multimodalFeedback.progresoIniciar();
+      renderizar(await usuariosService.subirFoto(archivo));
+      avisar('Foto de perfil actualizada.');
+      await multimodalFeedback.exito();
+    } catch (error) {
+      avisar(error instanceof Error ? error.message : 'No se pudo subir la foto.', true);
+      if (perfil) renderizar(perfil);
+      await multimodalFeedback.error();
+    } finally {
+      multimodalFeedback.detenerProgreso();
+      if (fotoTemporal) URL.revokeObjectURL(fotoTemporal);
+      fotoTemporal = null;
+      ($('perfil-archivo') as HTMLInputElement).value = '';
+    }
+  });
+
+  $('perfil-quitar-foto').addEventListener('click', async () => {
+    if (!(await confirmarAccion('¿Quieres quitar tu foto de perfil?', { titulo: 'Quitar foto de perfil', confirmar: 'Quitar', peligro: true }))) { await multimodalFeedback.cancelar(); return; }
+    try {
+      await multimodalFeedback.progresoIniciar();
+      renderizar(await usuariosService.eliminarFoto());
+      avisar('Se quitó tu foto de perfil.');
+      await multimodalFeedback.exito();
+    } catch (error) {
+      avisar(error instanceof Error ? error.message : 'No se pudo quitar la foto.', true);
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  });
+
+  $('perfil-restablecer').addEventListener('click', async () => {
+    if (perfil) renderizar(perfil);
+    await multimodalFeedback.cancelar();
+  });
+  $('perfil-nombre').addEventListener('input', () => {
+    const campo = $('perfil-nombre') as HTMLInputElement;
+    const error = $('perfil-nombre-error');
+    const mensaje = validarNombreCompleto(campo.value);
+    if (mensaje) {
+      campo.setAttribute('aria-invalid', 'true');
+      error.textContent = mensaje;
+    } else {
+      campo.removeAttribute('aria-invalid');
+      error.textContent = '';
+    }
+  });
+
+  $('perfil-usuario').addEventListener('input', () => {
+    const campo = $('perfil-usuario') as HTMLInputElement;
+    const error = $('perfil-usuario-error');
+    const usuario = campo.value.trim();
+    const mensaje = validarNombreUsuario(usuario);
+    if (mensaje) {
+      campo.setAttribute('aria-invalid', 'true');
+      campo.setCustomValidity(mensaje);
+      error.textContent = mensaje;
+    } else {
+      campo.removeAttribute('aria-invalid');
+      campo.setCustomValidity('');
+      error.textContent = '';
+    }
+  });
+  $('perfil-biografia').addEventListener('input', () => {
+    const valor = ($('perfil-biografia') as HTMLTextAreaElement).value;
+    $('perfil-conteo-bio').textContent = `${valor.length}/255`;
+  });
+  void cargar();
+</script>

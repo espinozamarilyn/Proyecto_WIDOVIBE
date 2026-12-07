@@ -14,6 +14,9 @@ import {
 import { Request } from 'express';
 import { ComunidadesService } from './comunidades.service';
 import { CrearComunidadDto } from './dto/crear-comunidad.dto';
+import { ActualizarComunidadDto } from './dto/actualizar-comunidad.dto';
+import { AgregarMiembroDto } from './dto/agregar-miembro.dto';
+import { ActualizarRolMiembroDto } from './dto/actualizar-rol-miembro.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 interface RequestConUsuario extends Request {
@@ -49,11 +52,70 @@ export class ComunidadesController {
     return this.comunidadesService.listarPublicas();
   }
 
+  @Get('mias')
+  @UseGuards(JwtAuthGuard)
+  listarMias(@Req() req: RequestConUsuario) {
+    return this.comunidadesService.listarMias(req.user.id);
+  }
+
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
   obtenerPorId(
+    @Req() req: RequestConUsuario,
     @Param('id') id: string,
   ) {
-    return this.comunidadesService.obtenerPorId(id);
+    return this.comunidadesService.obtenerPorId(id, req.user.id);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  actualizar(
+    @Req() req: RequestConUsuario,
+    @Param('id') id: string,
+    @Body() datos: ActualizarComunidadDto,
+  ) {
+    return this.comunidadesService.actualizar(req.user.id, id, datos);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard)
+  eliminar(
+    @Req() req: RequestConUsuario,
+    @Param('id') id: string,
+  ) {
+    return this.comunidadesService.eliminar(req.user.id, id);
+  }
+
+  @Post(':id/miembros')
+  @UseGuards(JwtAuthGuard)
+  agregarMiembro(
+    @Req() req: RequestConUsuario,
+    @Param('id') id: string,
+    @Body() datos: AgregarMiembroDto,
+  ) {
+    return this.comunidadesService.agregarMiembro(req.user.id, id, datos);
+  }
+
+  @Patch(':id/miembros/:usuarioId/rol')
+  @UseGuards(JwtAuthGuard)
+  actualizarRolMiembro(
+    @Req() req: RequestConUsuario,
+    @Param('id') id: string,
+    @Param('usuarioId') usuarioId: string,
+    @Body() datos: ActualizarRolMiembroDto,
+  ) {
+    return this.comunidadesService.actualizarRolMiembro(
+      req.user.id, id, usuarioId, datos,
+    );
+  }
+
+  @Delete(':id/salir')
+  @UseGuards(JwtAuthGuard)
+  salir(
+    @Req() req: RequestConUsuario,
+    @Param('id') id: string,
+  ) {
+    return this.comunidadesService.salir(req.user.id, id);
   }
 
   @Post(':id/unirse')

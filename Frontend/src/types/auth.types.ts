@@ -4,6 +4,9 @@ export interface Usuario {
   nombre_usuario: string;
   correo: string;
   rol: string;
+  foto_perfil?: string | null;
+  biografia?: string | null;
+  estado?: string;
 }
 
 export interface RegistroRequest {

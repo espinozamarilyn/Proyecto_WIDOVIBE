@@ -1,0 +1,802 @@
+---
+import AppLayout from '../../../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Sala Meet" active="meet">
+  <section id="meet-room" class="room-page mx-auto max-w-[1500px]" data-room-code="" aria-labelledby="room-title">
+    <div class="room-heading">
+      <div>
+        <p class="room-eyebrow">REUNIÓN EN CURSO · AUDIO Y VIDEO EN TIEMPO REAL</p>
+        <h1 id="room-title">Preparando tu sala…</h1>
+        <p id="room-subtitle">Estamos comprobando el enlace y tus permisos.</p>
+      </div>
+      <a id="room-back" href="/app/meet/" class="room-back">← Volver a Meet</a>
+    </div>
+
+    <p id="room-feedback" class="room-feedback" role="status" aria-live="polite"></p>
+
+    <div class="room-layout">
+      <section class="room-stage" aria-label="Participantes de la reunión">
+        <div id="room-video-grid" class="room-video-grid">
+          <article class="video-tile local-tile" id="local-tile">
+            <video id="local-video" autoplay muted playsinline aria-label="Vista previa de tu cámara"></video>
+            <div class="video-placeholder" id="local-placeholder"><span id="local-avatar">TÚ</span><strong>Tu cámara</strong><small>Vista previa local</small></div>
+            <span class="video-name" id="local-name">Tú</span>
+            <span class="video-status" id="local-status">Conectando…</span>
+          </article>
+          <div id="remote-tiles" data-user-content class="remote-tiles">
+            <article class="video-tile waiting-tile" id="waiting-tile">
+              <div class="video-placeholder"><span class="waiting-avatar">⋯</span><strong>Esperando participantes</strong><small>Comparte el enlace para invitar a otras personas</small></div>
+              <span class="video-name">Meet</span>
+            </article>
+          </div>
+        </div>
+
+        <section id="media-permission-notice" class="media-permission-notice" role="alert" aria-live="assertive" hidden>
+          <img src="/images/permission-denied.svg" alt="Ilustración de acceso a cámara y micrófono bloqueado" />
+          <h2>No se concedieron los permisos</h2>
+          <p>El navegador o el sistema operativo bloqueó el acceso a tu cámara o micrófono. Puedes permitirlos desde los ajustes del navegador y volver a intentarlo.</p>
+          <button id="close-media-permission-notice" type="button">Entendido</button>
+        </section>
+
+        <div class="room-controls" aria-label="Controles de llamada">
+          <button id="toggle-mic" class="control-button" type="button" aria-pressed="false" aria-label="Silenciar micrófono" title="Silenciar micrófono"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg><span class="control-label">Micrófono</span></button>
+          <button id="toggle-camera" class="control-button" type="button" aria-pressed="false" aria-label="Apagar cámara" title="Apagar cámara"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3z"/></svg><span class="control-label">Cámara</span></button>
+          <button id="toggle-screen" class="control-button control-muted" type="button" aria-pressed="false" aria-label="Compartir pantalla" title="Compartir pantalla"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M9 9h6M9 12h4"/></svg><span class="control-label">Compartir</span></button>
+          <button id="open-invite" class="control-button control-muted" type="button" aria-label="Invitar participantes" title="Invitar participantes"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.2"/><path d="M3 19c.4-3 2.6-4.7 6-4.7s5.6 1.7 6 4.7M19 8v7M15.5 11.5h7"/></svg><span class="control-label">Invitar</span></button>
+          <button id="leave-room" class="control-button control-danger" type="button" aria-label="Salir de la reunión" title="Salir de la reunión"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5 4.8 5c-.8.6-.9 1.7-.5 2.6 2.5 5.6 6.9 10 12.5 12.5.9.4 2 .3 2.6-.5l1.5-2.2-4.7-3-1.7 1.7a15 15 0 0 1-6.3-6.3l1.7-1.7z"/></svg><span class="control-label">Salir</span></button>
+        </div>
+        <p class="room-control-hint">Los controles de cámara y micrófono afectan únicamente a tu dispositivo.</p>
+      </section>
+
+      <aside class="room-sidebar">
+        <section class="room-side-card" aria-labelledby="participants-title">
+          <div class="room-side-heading"><h2 id="participants-title">Participantes</h2><span id="participants-count">1</span></div>
+          <div id="participants-list" data-user-content class="participants-list" aria-live="polite">
+            <p class="participants-empty">Cargando participantes…</p>
+          </div>
+          <button id="manage-invites" class="room-soft-button" type="button">Administrar invitaciones</button>
+          <button id="end-for-all" class="room-danger-button" type="button" hidden>Finalizar reunión para todos</button>
+        </section>
+
+        <section class="room-side-card" aria-labelledby="room-link-title">
+          <h2 id="room-link-title">Enlace de reunión</h2>
+          <p>Comparte el enlace para invitar a otros participantes. Se requiere una cuenta de Wydovibe para entrar.</p>
+          <div class="room-copy-row"><span id="room-link-text" data-private-content>Generando enlace…</span><button id="copy-room-link" type="button">▢ Copiar enlace</button></div>
+        </section>
+
+        <section class="room-side-card room-privacy-card">
+          <strong>Tu privacidad importa</strong>
+          <p>El navegador solicitará permiso antes de activar la cámara o el micrófono. Puedes desactivarlos en cualquier momento.</p>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <dialog id="invite-modal" class="invite-modal" aria-labelledby="invite-modal-title">
+    <div class="invite-dialog">
+      <div class="invite-dialog-heading"><div><p class="room-eyebrow">LAZO MEET</p><h2 id="invite-modal-title">Invitar participantes</h2></div><button id="close-invite" type="button" aria-label="Cerrar ventana">×</button></div>
+      <p>Selecciona contactos aceptados para enviarles una invitación a esta sala.</p>
+      <label class="invite-search-label" for="invite-search">Buscar contacto</label>
+      <input id="invite-search" class="invite-search" type="search" placeholder="Nombre o usuario…" />
+      <div id="invite-contact-list" data-user-content class="invite-contact-list" aria-live="polite"></div>
+      <p id="invite-feedback" class="invite-feedback" role="status" aria-live="polite"></p>
+      <div class="invite-actions"><button id="cancel-invite" class="invite-cancel" type="button">Cancelar</button><button id="send-invites" class="invite-confirm" type="button">Enviar invitaciones</button></div>
+    </div>
+  </dialog>
+</AppLayout>
+
+<style>
+  .room-page{color:#1b2942}.room-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.2rem 0 1.1rem;padding:0 .25rem}.room-eyebrow{margin:0 0 .35rem;color:#7c3aed;font-size: 0.85rem;font-weight:850;letter-spacing:.02em}.room-heading h1{margin:0;font-size:clamp(1.8rem,3vw,2.2rem);font-weight:850;letter-spacing:-.04em;line-height:1.05}.room-heading p:not(.room-eyebrow){margin:.25rem 0 0;color:#71819e;font-size:.78rem}.room-back{display:inline-flex;min-height:38px;align-items:center;justify-content:center;border:1px solid #e0e7f1;border-radius:10px;background:#fff;padding:0 .9rem;color:#24324c;font-size: 0.88rem;font-weight:750;text-decoration:none;white-space:nowrap}.room-back:hover{background:#f8faff}.room-feedback{min-height:18px;margin:-.55rem 0 .55rem;color:#526582;font-size: 0.88rem}.room-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:16px;align-items:start}.room-stage{position:relative;display:flex;min-height:min(67vh,590px);flex-direction:column;justify-content:space-between;overflow:hidden;border-radius:16px;background:#171026;padding:1.25rem;color:#fff}.room-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}.video-tile{position:relative;display:flex;min-height:clamp(210px,28vw,315px);align-items:center;justify-content:center;overflow:hidden;border:1px solid #40516c;border-radius:13px;background:linear-gradient(145deg,#293d59,#23344e)}.video-tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1d2d46}.local-tile video{transform:scaleX(-1)}.video-placeholder{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.38rem;padding:1rem;text-align:center;color:white}.video-placeholder[hidden]{display:none}.video-placeholder>span{display:grid;width:68px;height:68px;place-items:center;border-radius:50%;background:#d6e5ff;color:#6d28d9;font-size:1.45rem;font-weight:850}.video-placeholder strong{font-size:.88rem}.video-placeholder small{max-width:220px;color:#bdcbe0;font-size: 0.88rem;line-height:1.45}.video-placeholder .waiting-avatar{background:#324762;color:#d9e6fa;font-size:1.6rem}.video-name{position:absolute;bottom:10px;left:10px;z-index:2;border-radius:7px;background:#101b2dcc;padding:.28rem .45rem;color:white;font-size: 0.85rem}.video-status{position:absolute;top:10px;right:10px;z-index:2;border-radius:7px;background:#101b2dcc;padding:.25rem .4rem;color:#e2eaf8;font-size: 0.85rem}.room-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin:2.5rem 0 .4rem}.control-button{display:grid;width:43px;height:43px;place-items:center;border:1px solid #51617a;border-radius:12px;background:#f8fafc;color:#1e2c45;font-size:1.05rem;transition:background .15s,border-color .15s,transform .15s}.control-button:hover{transform:translateY(-1px);background:#e8efff}.control-button.control-muted{background:#33435b;color:white}.control-button.control-muted:hover{background:#41536e}.control-button.control-danger{border-color:#f14c62;background:#ed4056;color:white;font-size:1.2rem}.control-button.is-active{border-color:#f1a4ad;background:#fff0f1;color:#bd2434}.control-button:focus-visible,.room-back:focus-visible,.room-soft-button:focus-visible{outline:3px solid #94b4ff;outline-offset:2px}.room-control-hint{margin:.2rem 0 0;color:#9fb0c8;font-size: 0.85rem;text-align:center}.room-sidebar{display:grid;gap:13px}.room-side-card{border:1px solid #e2e9f3;border-radius:15px;background:#fff;padding:1rem;box-shadow:0 3px 12px #21304b0a}.room-side-card h2{margin:0 0 .45rem;font-size:.88rem;font-weight:850}.room-side-card>p{margin:0 0 .75rem;color:#7888a5;font-size: 0.88rem;line-height:1.55}.room-side-heading{display:flex;align-items:center;justify-content:space-between}.room-side-heading>span{display:grid;min-width:25px;height:25px;place-items:center;border-radius:8px;background:#edf2ff;color:#7c3aed;font-size: 0.88rem;font-weight:850}.participants-list{display:grid;gap:.35rem;max-height:235px;overflow:auto;margin:.4rem 0 .65rem}.participants-empty{color:#7e8da7;font-size: 0.88rem;line-height:1.5}.participant-row{display:flex;align-items:center;gap:.55rem;padding:.35rem .1rem}.participant-avatar{display:grid;width:30px;height:30px;flex:0 0 30px;place-items:center;border-radius:50%;background:#e4edff;color:#7c3aed;font-size: 0.85rem;font-weight:850}.participant-meta{min-width:0;flex:1}.participant-meta strong{display:block;overflow:hidden;font-size: 0.88rem;text-overflow:ellipsis;white-space:nowrap}.participant-meta small{display:block;color:#8b99af;font-size: 0.85rem}.participant-state{color:#6d82a4;font-size: 0.85rem}.room-soft-button,.room-danger-button{width:100%;min-height:36px;border:0;border-radius:9px;background:#edf2ff;color:#7c3aed;font-size: 0.88rem;font-weight:800}.room-soft-button:hover{background:#e1eaff}.room-danger-button{margin-top:.5rem;background:#fff0f1;color:#c52b3c}.room-danger-button:hover{background:#ffe1e5}.room-copy-row{display:grid;gap:.4rem}.room-copy-row span{overflow:hidden;border:1px solid #e5ebf4;border-radius:8px;background:#f7f9fd;padding:.6rem;color:#725b8f;font-size: 0.85rem;text-overflow:ellipsis;white-space:nowrap}.room-copy-row button{min-height:34px;border:1px solid #e0e7f1;border-radius:8px;background:white;color:#25334c;font-size: 0.85rem;font-weight:800}.room-copy-row button:hover{border-color:#a9bcff;background:#f7f9ff}.room-privacy-card{background:#f9fbff}.room-privacy-card strong{font-size: 0.88rem}.room-privacy-card p{margin:.3rem 0 0}dialog.invite-modal{position:fixed;inset:0;z-index:100;width:min(100vw,480px);max-width:100vw;max-height:100vh;margin:auto;border:0;background:transparent;padding:1rem;overflow:visible;color:#1b2942}dialog.invite-modal::backdrop{background:#101b2b88;backdrop-filter:blur(2px)}.invite-dialog{width:min(100%,440px);max-height:min(90vh,680px);overflow:auto;border-radius:16px;background:white;padding:1.1rem;color:#1b2942;box-shadow:0 20px 60px #0d172a40}.invite-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between}.invite-dialog-heading h2{margin:0;font-size:1.2rem;font-weight:850}.invite-dialog-heading button{display:grid;width:32px;height:32px;place-items:center;border:0;border-radius:8px;background:#f2f5fa;color:#42516a;font-size:1.3rem}.invite-dialog>p{color:#71819d;font-size: 0.88rem;line-height:1.5}.invite-search-label{display:block;margin:.7rem 0 .3rem;font-size: 0.88rem;font-weight:750}.invite-search{width:100%;height:38px;border:1px solid #e2e9f3;border-radius:8px;padding:0 .65rem;font-size: 0.88rem}.invite-contact-list{display:grid;max-height:255px;overflow:auto;margin:.5rem 0}.invite-contact-row{display:flex;align-items:center;gap:.6rem;padding:.45rem .1rem}.invite-contact-row span{flex:1;font-size: 0.88rem;font-weight:700}.invite-contact-row small{display:block;color:#8997ac;font-size: 0.85rem;font-weight:500}.invite-contact-row input{accent-color:#7c3aed}.invite-feedback{min-height:18px;color:#b42318;font-size: 0.88rem}.invite-actions{display:flex;justify-content:flex-end;gap:.5rem}.invite-cancel,.invite-confirm{min-height:36px;border-radius:8px;padding:0 .8rem;font-size: 0.88rem;font-weight:800}.invite-cancel{border:1px solid #e0e7f1;background:white;color:#40516e}.invite-confirm{border:0;background:#9333ea;color:white}.invite-confirm:disabled{opacity:.55;cursor:wait}@media(max-width:950px){.room-layout{grid-template-columns:minmax(0,1fr) 255px}.room-stage{padding:1rem}}@media(max-width:760px){.room-layout{grid-template-columns:1fr}.room-stage{min-height:520px}.room-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.room-privacy-card{grid-column:1/-1}.video-tile{min-height:220px}}@media(max-width:520px){.room-heading{align-items:flex-start;flex-direction:column}.room-stage{min-height:460px;padding:.65rem}.room-video-grid{grid-template-columns:1fr}.video-tile{min-height:220px}.room-sidebar{grid-template-columns:1fr}.room-controls{gap:7px;margin-top:1.5rem}.control-button{width:40px;height:40px}.room-control-hint{font-size: 0.85rem}}
+  .media-permission-notice{position:absolute;z-index:12;inset:1rem 1rem 5.8rem;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.7rem;overflow:auto;border:1px solid rgb(216 180 254 / 48%);border-radius:18px;background:rgb(17 10 29 / 94%);padding:1.35rem;text-align:center;color:#fff;box-shadow:0 18px 50px rgb(0 0 0 / 28%);backdrop-filter:blur(12px)}.media-permission-notice[hidden]{display:none}.media-permission-notice img{width:min(170px,40vw);height:118px;object-fit:contain}.media-permission-notice h2{margin:0;color:#f5d0fe;font-size:1.18rem;font-weight:900}.media-permission-notice p{max-width:540px;margin:0;color:#e9d5ff;font-size:.9rem;line-height:1.55}.media-permission-notice button{min-height:42px;margin-top:.35rem;border:0;border-radius:11px;background:linear-gradient(125deg,#e879f9,#9333ea 52%,#6d28d9);padding:.6rem 1.25rem;color:#fff;font-size:.88rem;font-weight:850;cursor:pointer}
+  @media(prefers-reduced-motion:reduce){.control-button{transition:none}.control-button:hover{transform:none}}
+
+  .room-stage{min-height:min(72vh,680px);border:1px solid #3b2458;background:radial-gradient(ellipse at 50% 0%,#40235d 0%,#171026 65%);padding:clamp(1rem,2vw,1.5rem)}.room-video-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.video-tile{min-height:clamp(230px,32vw,390px);border-color:#526787;background:linear-gradient(145deg,#50306f,#321d49);box-shadow:0 10px 28px #07122535}.video-placeholder>span{width:76px;height:76px;box-shadow:0 5px 18px #0b173440}.room-controls{flex-wrap:wrap;gap:10px;margin:2rem 0 .5rem}.control-button{display:flex;width:auto;min-width:88px;height:58px;align-items:center;justify-content:center;flex-direction:column;gap:4px;border-radius:13px;padding:7px 12px;font-size:1rem;box-shadow:0 3px 10px #07122535}.control-button .control-icon{font-size:1.05rem;line-height:1}.control-button .control-label{font-size: 0.85rem;font-weight:800;letter-spacing:.01em}.control-button.control-danger{min-width:78px}.control-button.is-active{background:#fff0f1;color:#bd2434}.control-button.control-muted{background:#334965;border-color:#61738e}.control-button.control-muted:hover{background:#425b7a}.room-control-hint{margin:.35rem 0 0}.room-back{box-shadow:0 2px 8px #1c31500a}.room-heading{padding:.35rem .25rem 0}.room-side-card{box-shadow:0 5px 18px #21304b0b}.room-side-card:first-child{border-color:#dce5f2}.room-side-heading>span{min-width:28px;height:28px}@media(max-width:760px){.room-stage{min-height:560px}.video-tile{min-height:230px}.room-controls{margin-top:1.6rem}}@media(max-width:520px){.room-stage{min-height:520px;padding:.8rem}.room-controls{gap:7px}.control-button{min-width:67px;height:54px;padding:6px 8px}.control-button.control-danger{min-width:65px}.control-button .control-label{font-size: 0.85rem}}
+
+  .room-page.is-guest .room-stage{background:radial-gradient(ellipse at 50% 0%,#442260 0%,#171026 68%)}.room-page.is-guest .room-heading .room-eyebrow{display:inline-flex;align-items:center;gap:.35rem;border:1px solid #c7d7ff;border-radius:999px;background:#eff5ff;padding:.32rem .55rem;color:#6d28d9}.room-page.is-guest .room-heading .room-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#16a36b}.room-page.is-guest .room-side-card:first-child{border-color:#d7e4f5}.room-page.is-guest #participants-title::after{content:" de la sala";font-weight:600;color:#8493aa}
+  .control-button .control-icon{display:block;width:22px;height:22px;flex:0 0 22px;stroke:currentColor}
+  .control-button .control-label{font-size:.76rem;font-weight:800;line-height:1.15}
+  .control-button{min-width:88px;min-height:62px}
+  @media(max-width:520px){.control-button{min-width:68px;min-height:56px}.control-button .control-icon{width:20px;height:20px;flex-basis:20px}}
+</style>
+
+<script>
+  import { confirmarAccion, mostrarMensajeUI } from '../../../../services/ui-feedback.service';
+  import { authService } from '../../../../services/api/auth.service';
+  import { meetService } from '../../../../services/api/meet.service';
+  import { meetSocketService } from '../../../../services/api/meet-socket.service';
+  import { MeetWebRtcService } from '../../../../services/meet-webrtc.service';
+  import { multimodalFeedback } from '../../../../services/multimodal-feedback.service';
+  import type { MeetContact, MeetParticipant, MeetRoom } from '../../../../types/meet.types';
+
+  const root = document.querySelector<HTMLElement>('#meet-room');
+  const codigo = root?.dataset.roomCode || new URLSearchParams(window.location.search).get('codigo') || '';
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
+  const rtc = new MeetWebRtcService();
+  const user = authService.obtenerUsuarioGuardado();
+  let room: MeetRoom | null = null;
+  let localStream: MediaStream | null = null;
+  let screenStream: MediaStream | null = null;
+  let cameraTrack: MediaStreamTrack | null = null;
+  let microphoneTrack: MediaStreamTrack | null = null;
+  let cameraEnabled = false;
+  let microphoneEnabled = false;
+  let contacts: MeetContact[] = [];
+  let disparadorInvitaciones: HTMLElement | null = null;
+  let joining = false;
+  let participando = false;
+
+  function initials(name: string): string {
+    return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'U';
+  }
+
+  function feedback(message: string, error = false): void {
+    mostrarMensajeUI(message, error ? 'error' : 'info', error ? 5200 : 2600);
+    const element = $('#room-feedback');
+    if (!element) return;
+    element.textContent = message;
+    element.style.color = error ? '#b42318' : '#526582';
+  }
+
+
+  function esDenegacionDePermiso(error: unknown): boolean {
+    return error instanceof DOMException && ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(error.name);
+  }
+
+  function mensajeErrorDispositivo(error: unknown, dispositivo: 'micrófono' | 'cámara' | 'cámara o micrófono'): string {
+    const nombre = error instanceof DOMException ? error.name : '';
+    if (['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(nombre)) {
+      return `No se concedió permiso para utilizar el ${dispositivo}. Revisa los permisos del sitio en tu navegador.`;
+    }
+    if (nombre === 'NotFoundError' || nombre === 'DevicesNotFoundError') {
+      return `No se encontró un ${dispositivo} conectado o disponible.`;
+    }
+    if (nombre === 'NotReadableError' || nombre === 'TrackStartError') {
+      return `El ${dispositivo} está siendo utilizado por otra aplicación o no se pudo iniciar.`;
+    }
+    if (nombre === 'OverconstrainedError') {
+      return `El ${dispositivo} no admite la configuración solicitada.`;
+    }
+    if (nombre === 'AbortError') {
+      return `Se interrumpió la activación del ${dispositivo}. Inténtalo nuevamente.`;
+    }
+    if (!window.isSecureContext) {
+      return 'La cámara y el micrófono requieren HTTPS o localhost para funcionar.';
+    }
+    return error instanceof Error ? error.message : `No se pudo activar el ${dispositivo}.`;
+  }
+
+  function observarPista(kind: 'audio' | 'video', track: MediaStreamTrack): void {
+    track.addEventListener('ended', () => {
+      if (kind === 'audio' && microphoneTrack === track) {
+        microphoneTrack = null;
+        microphoneEnabled = false;
+        actualizarBoton('toggle-mic', false, 'Silenciar micrófono', 'Activar micrófono');
+        feedback('El micrófono se desconectó. Puedes volver a activarlo desde los controles.', true);
+      } else if (kind === 'video' && cameraTrack === track) {
+        cameraTrack = null;
+        cameraEnabled = false;
+        actualizarBoton('toggle-camera', false, 'Apagar cámara', 'Activar cámara');
+        renderLocalMedia();
+        feedback('La cámara se desconectó. Puedes volver a activarla desde los controles.', true);
+      }
+    }, { once: true });
+  }
+
+  function mostrarAvisoPermiso(visible: boolean): void {
+    const notice = $('#media-permission-notice');
+    if (notice) notice.toggleAttribute('hidden', !visible);
+  }
+
+  function renderParticipants(participants: MeetParticipant[]): void {
+    const list = $('#participants-list');
+    const count = $('#participants-count');
+    if (!list || !count) return;
+    const active = participants.filter((item) => item.estado === 'participando');
+    count.textContent = String(active.length || 1);
+    list.replaceChildren();
+    if (!participants.length) {
+      const empty = document.createElement('p');
+      empty.className = 'participants-empty';
+      empty.textContent = 'Aún no hay invitaciones adicionales.';
+      list.append(empty);
+    }
+    for (const participant of participants) {
+      const row = document.createElement('div');
+      row.className = 'participant-row';
+      const avatar = document.createElement('span');
+      avatar.className = 'participant-avatar';
+      avatar.textContent = initials(participant.nombre_completo);
+      const meta = document.createElement('span');
+      meta.className = 'participant-meta';
+      const name = document.createElement('strong');
+      name.textContent = `${participant.nombre_completo}${participant.id === user?.id ? ' (tú)' : ''}`;
+      const handle = document.createElement('small');
+      handle.textContent = participant.rol === 'anfitrion' ? 'Anfitrión' : `@${participant.nombre_usuario}`;
+      meta.append(name, handle);
+      const state = document.createElement('span');
+      state.className = 'participant-state';
+      state.textContent = participant.estado === 'participando' ? 'En la sala' : participant.estado === 'invitado' ? 'Invitado' : 'Salió';
+      row.append(avatar, meta, state);
+      list.append(row);
+    }
+  }
+
+  function renderLocalMedia(): void {
+    const video = $('#local-video') as HTMLVideoElement | null;
+    const placeholder = $('#local-placeholder');
+    const status = $('#local-status');
+    if (video) {
+      video.style.transform = screenStream ? 'none' : 'scaleX(-1)';
+      if (screenStream) video.srcObject = screenStream;
+      else if (localStream && cameraEnabled) video.srcObject = localStream;
+      else video.srcObject = null;
+    }
+    if (placeholder) placeholder.hidden = Boolean(screenStream || (localStream && cameraEnabled));
+    if (status) status.textContent = screenStream ? 'Compartiendo pantalla' : cameraEnabled ? 'Cámara activa' : 'Cámara apagada';
+  }
+
+  function tileFor(participant: MeetParticipant): HTMLElement {
+    const id = `remote-${participant.id}`;
+    let tile = document.getElementById(id);
+    if (tile) return tile;
+    tile = document.createElement('article');
+    tile.id = id;
+    tile.className = 'video-tile';
+    const video = document.createElement('video');
+    video.autoplay = true;
+    video.playsInline = true;
+    video.setAttribute('aria-label', `Video de ${participant.nombre_completo}`);
+    const placeholder = document.createElement('div');
+    placeholder.className = 'video-placeholder';
+    const avatar = document.createElement('span');
+    avatar.textContent = initials(participant.nombre_completo);
+    const name = document.createElement('strong');
+    name.textContent = participant.nombre_completo;
+    const note = document.createElement('small');
+    note.textContent = 'Esperando audio o video…';
+    placeholder.append(avatar, name, note);
+    const label = document.createElement('span');
+    label.className = 'video-name';
+    label.textContent = participant.nombre_completo;
+    const status = document.createElement('span');
+    status.className = 'video-status';
+    status.textContent = 'Conectando…';
+    tile.append(video, placeholder, label, status);
+    $('#remote-tiles')?.append(tile);
+    $('#waiting-tile')?.remove();
+    return tile;
+  }
+
+  function setRemoteStream(usuarioId: string, stream: MediaStream): void {
+    const participant = room?.participantes.find((item) => item.id === usuarioId);
+    if (!participant) return;
+    const tile = tileFor(participant);
+    const video = tile.querySelector('video') as HTMLVideoElement | null;
+    const placeholder = tile.querySelector<HTMLElement>('.video-placeholder');
+    if (video) {
+      video.srcObject = stream;
+      video.play().catch(() => {
+        video.controls = true;
+        feedback(
+          'El navegador bloqueó la reproducción automática. Usa el control de reproducción del vídeo.',
+          true,
+        );
+      });
+    }
+    const actualizarVideoRemoto = () => {
+      const tieneVideoActivo = stream
+        .getVideoTracks()
+        .some((track) => track.readyState === 'live' && !track.muted);
+      if (placeholder) placeholder.hidden = tieneVideoActivo;
+    };
+    stream.getVideoTracks().forEach((track) => {
+      track.addEventListener('unmute', actualizarVideoRemoto);
+      track.addEventListener('mute', actualizarVideoRemoto);
+      track.addEventListener('ended', actualizarVideoRemoto);
+    });
+    actualizarVideoRemoto();
+  }
+
+  function actualizarParticipante(participant: MeetParticipant): void {
+    if (!room) return;
+    const index = room.participantes.findIndex((item) => item.id === participant.id);
+    if (index >= 0) room.participantes[index] = participant;
+    else room.participantes.push(participant);
+    renderParticipants(room.participantes);
+    if (participant.estado === 'participando' && participant.id !== user?.id) tileFor(participant);
+  }
+
+  async function obtenerMediaInicial(): Promise<void> {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      feedback('Este navegador no permite acceder a la cámara o al micrófono. Puedes entrar y escuchar a los demás cuando se conecten.', true);
+      return;
+    }
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      microphoneTrack = localStream.getAudioTracks()[0] ?? null;
+      cameraTrack = localStream.getVideoTracks()[0] ?? null;
+      if (microphoneTrack) observarPista('audio', microphoneTrack);
+      if (cameraTrack) observarPista('video', cameraTrack);
+      microphoneEnabled = Boolean(microphoneTrack?.enabled);
+      cameraEnabled = Boolean(cameraTrack?.enabled);
+      mostrarAvisoPermiso(false);
+      renderLocalMedia();
+      const video = $('#local-video') as HTMLVideoElement | null;
+      if (video && localStream) video.srcObject = localStream;
+    } catch (error) {
+      localStream = null;
+      microphoneEnabled = false;
+      cameraEnabled = false;
+      const denied = esDenegacionDePermiso(error);
+      if (denied) mostrarAvisoPermiso(true);
+      feedback(`${mensajeErrorDispositivo(error, 'cámara o micrófono')} Puedes continuar en la reunión sin dispositivos.`, true);
+      renderLocalMedia();
+    }
+  }
+
+  async function activarDispositivo(kind: 'audio' | 'video'): Promise<void> {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Tu navegador no permite acceder a dispositivos multimedia.');
+    const stream = await navigator.mediaDevices.getUserMedia(kind === 'audio' ? { audio: true, video: false } : { audio: false, video: true });
+    const track = kind === 'audio' ? stream.getAudioTracks()[0] : stream.getVideoTracks()[0];
+    if (!track) throw new Error('No se encontró el dispositivo solicitado.');
+    if (!localStream) localStream = new MediaStream();
+    localStream.getTracks().filter((item) => item.kind === kind).forEach((item) => { item.stop(); localStream?.removeTrack(item); });
+    localStream.addTrack(track);
+    await rtc.actualizarStream(localStream);
+    if (kind === 'audio') { microphoneTrack = track; microphoneEnabled = true; observarPista('audio', track); }
+    else { cameraTrack = track; cameraEnabled = true; observarPista('video', track); }
+    renderLocalMedia();
+  }
+
+  function actualizarBoton(id: string, activo: boolean, activoLabel: string, apagadoLabel: string): void {
+    const button = $(`#${id}`) as HTMLButtonElement | null;
+    if (!button) return;
+    button.setAttribute('aria-pressed', String(activo));
+    button.setAttribute('aria-label', activo ? activoLabel : apagadoLabel);
+    button.title = activo ? activoLabel : apagadoLabel;
+    button.classList.toggle('is-active', !activo);
+  }
+
+  async function alternarMicrofono(): Promise<void> {
+    try {
+      if (!microphoneTrack) await activarDispositivo('audio');
+      else { microphoneEnabled = !microphoneEnabled; microphoneTrack.enabled = microphoneEnabled; }
+      actualizarBoton('toggle-mic', microphoneEnabled, 'Silenciar micrófono', 'Activar micrófono');
+      void multimodalFeedback.exito();
+    } catch (error) { if (esDenegacionDePermiso(error)) mostrarAvisoPermiso(true); microphoneEnabled = Boolean(microphoneTrack?.enabled); actualizarBoton('toggle-mic', microphoneEnabled, 'Silenciar micrófono', 'Activar micrófono'); feedback(mensajeErrorDispositivo(error, 'micrófono'), true); void multimodalFeedback.error(); }
+  }
+
+  async function alternarCamara(): Promise<void> {
+    try {
+      if (!cameraTrack) await activarDispositivo('video');
+      else {
+        cameraEnabled = !cameraEnabled;
+        cameraTrack.enabled = cameraEnabled;
+        if (!screenStream) await rtc.reemplazarVideo(cameraEnabled ? cameraTrack : null);
+      }
+      actualizarBoton('toggle-camera', cameraEnabled, 'Apagar cámara', 'Activar cámara');
+      renderLocalMedia();
+      void multimodalFeedback.exito();
+    } catch (error) { if (esDenegacionDePermiso(error)) mostrarAvisoPermiso(true); cameraEnabled = Boolean(cameraTrack?.enabled); actualizarBoton('toggle-camera', cameraEnabled, 'Apagar cámara', 'Activar cámara'); renderLocalMedia(); feedback(mensajeErrorDispositivo(error, 'cámara'), true); void multimodalFeedback.error(); }
+  }
+
+  async function detenerCompartirPantalla(sonido = true): Promise<void> {
+    const anterior = screenStream;
+    if (!anterior) return;
+    // Limpiar la referencia antes de detener las pistas evita una segunda
+    // ejecución al dispararse el evento onended del navegador.
+    screenStream = null;
+    anterior.getTracks().forEach((track) => track.stop());
+    await rtc.reemplazarVideo(cameraEnabled ? cameraTrack : null);
+    renderLocalMedia();
+    actualizarBoton('toggle-screen', false, 'Dejar de compartir pantalla', 'Compartir pantalla');
+    if (sonido) void multimodalFeedback.cancelar();
+  }
+
+  async function alternarPantalla(): Promise<void> {
+    try {
+      if (screenStream) {
+        await detenerCompartirPantalla();
+        return;
+      }
+      if (!navigator.mediaDevices?.getDisplayMedia) throw new Error('Compartir pantalla no está disponible en este navegador o contexto.');
+      const nuevaPantalla = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      const track = nuevaPantalla.getVideoTracks()[0];
+      if (!track) {
+        nuevaPantalla.getTracks().forEach((item) => item.stop());
+        throw new Error('No se pudo obtener la pantalla compartida.');
+      }
+      screenStream = nuevaPantalla;
+      track.onended = () => {
+        if (screenStream === nuevaPantalla) void detenerCompartirPantalla();
+      };
+      await rtc.reemplazarVideo(track);
+      renderLocalMedia();
+      actualizarBoton('toggle-screen', true, 'Dejar de compartir pantalla', 'Compartir pantalla');
+      void multimodalFeedback.exito();
+    } catch (error) {
+      feedback(error instanceof Error ? error.message : 'No se pudo compartir la pantalla.', true);
+      void multimodalFeedback.error();
+    }
+  }
+
+  async function copiarEnlace(): Promise<void> {
+    if (!room) return;
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${room.enlace}`);
+      feedback('Enlace de reunión copiado.');
+      void multimodalFeedback.exito();
+    } catch { feedback('No se pudo copiar automáticamente. Selecciona y copia el enlace manualmente.', true); void multimodalFeedback.error(); }
+  }
+
+  function abrirModal(origen: HTMLElement): void {
+    const modal = $('#invite-modal') as HTMLDialogElement | null;
+    if (!modal) return;
+    disparadorInvitaciones = origen;
+    if (!modal.open) modal.showModal();
+    window.requestAnimationFrame(() => $('#close-invite')?.focus());
+    void cargarContactos();
+  }
+
+  function cerrarModal(): void {
+    const modal = $('#invite-modal') as HTMLDialogElement | null;
+    if (modal?.open) modal.close();
+  }
+
+  function restaurarFocoInvitaciones(): void {
+    const destino = disparadorInvitaciones?.isConnected
+      ? disparadorInvitaciones
+      : $('#open-invite');
+    disparadorInvitaciones = null;
+    destino?.focus();
+  }
+
+  async function cargarContactos(): Promise<void> {
+    const list = $('#invite-contact-list');
+    if (!list) return;
+    list.replaceChildren();
+    try {
+      contacts = await meetService.contactos();
+      const existentes = new Set(
+        room?.participantes
+          .filter((item) => item.estado !== 'salio')
+          .map((item) => item.id) ?? [],
+      );
+      const disponibles = contacts.filter((item) => !existentes.has(item.id));
+      if (!disponibles.length) {
+        const empty = document.createElement('p');
+        empty.className = 'participants-empty';
+        empty.textContent = 'No tienes contactos nuevos para invitar.';
+        list.append(empty);
+      }
+      for (const contact of disponibles) {
+        const label = document.createElement('label');
+        label.className = 'invite-contact-row';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = contact.id;
+        checkbox.dataset.inviteContact = 'true';
+        checkbox.setAttribute('aria-label', `Invitar a ${contact.nombre_completo}`);
+        const name = document.createElement('span');
+        name.textContent = contact.nombre_completo;
+        const userName = document.createElement('small');
+        userName.textContent = `@${contact.nombre_usuario}`;
+        name.append(userName);
+        label.append(checkbox, name);
+        list.append(label);
+      }
+    } catch (error) {
+      const p = document.createElement('p');
+      p.className = 'participants-empty';
+      p.textContent = error instanceof Error ? error.message : 'No se pudieron cargar los contactos.';
+      list.append(p);
+    }
+  }
+
+  function quitarParticipante(usuarioId: string): void {
+    if (!room) return;
+    room.participantes = room.participantes.map((item) => item.id === usuarioId ? { ...item, estado: 'salio' } : item);
+    document.getElementById(`remote-${usuarioId}`)?.remove();
+    renderParticipants(room.participantes);
+    const remoteContainer = $('#remote-tiles');
+    const activeRemote = room.participantes.some((item) => item.estado === 'participando' && item.id !== user?.id);
+    if (!activeRemote && remoteContainer && !document.getElementById('waiting-tile')) {
+      const waiting = document.createElement('article');
+      waiting.id = 'waiting-tile'; waiting.className = 'video-tile waiting-tile';
+      const placeholder = document.createElement('div'); placeholder.className = 'video-placeholder';
+      const avatar = document.createElement('span'); avatar.className = 'waiting-avatar'; avatar.textContent = '⋯';
+      const strong = document.createElement('strong'); strong.textContent = 'Esperando participantes';
+      const note = document.createElement('small'); note.textContent = 'Comparte el enlace para invitar a otras personas';
+      placeholder.append(avatar, strong, note); waiting.append(placeholder); remoteContainer.append(waiting);
+    }
+  }
+
+  async function enviarInvitaciones(): Promise<void> {
+    if (!room) return;
+    const button = $('#send-invites') as HTMLButtonElement | null;
+    const ids = [...document.querySelectorAll<HTMLInputElement>('[data-invite-contact]:checked')].map((item) => item.value);
+    if (!ids.length) { const p = $('#invite-feedback'); if (p) p.textContent = 'Selecciona al menos un contacto.'; return; }
+    if (button) button.disabled = true;
+    void multimodalFeedback.progresoIniciar();
+    try {
+      room = await meetService.invitar(room.codigo, ids);
+      renderParticipants(room.participantes);
+      const p = $('#invite-feedback');
+      if (p) p.textContent = 'Invitaciones enviadas correctamente.';
+      void multimodalFeedback.detenerProgreso();
+      void multimodalFeedback.exito();
+      window.setTimeout(cerrarModal, 650);
+    } catch (error) {
+      void multimodalFeedback.detenerProgreso();
+      const p = $('#invite-feedback');
+      if (p) p.textContent = error instanceof Error ? error.message : 'No se pudieron enviar las invitaciones.';
+      void multimodalFeedback.error();
+    } finally { void multimodalFeedback.detenerProgreso(); if (button) button.disabled = false; }
+  }
+
+  async function salirDeReunion(): Promise<void> {
+    if (!room || joining) return;
+    if (!(await confirmarAccion('¿Quieres salir de esta reunión? La sala seguirá disponible para los demás participantes.', { titulo: 'Salir de la reunión', confirmar: 'Salir', peligro: true }))) {
+      void multimodalFeedback.cancelar();
+      return;
+    }
+    joining = true;
+    try {
+      await registrarSalida(room.codigo);
+      limpiarMedios();
+      void multimodalFeedback.exito();
+      window.location.assign('/app/meet/');
+    } catch (error) {
+      joining = false;
+      feedback(
+        error instanceof Error ? error.message : 'No se pudo confirmar tu salida. Comprueba la conexión y vuelve a intentarlo.',
+        true,
+      );
+      void multimodalFeedback.error();
+    }
+  }
+
+  async function registrarSalida(codigo: string): Promise<void> {
+    if (!participando) return;
+    try {
+      await meetSocketService.salir(codigo);
+    } catch (socketError) {
+      try {
+        await meetService.salir(codigo);
+      } catch (apiError) {
+        throw apiError instanceof Error
+          ? apiError
+          : socketError instanceof Error
+            ? socketError
+            : new Error('No se pudo confirmar tu salida de la reunión.');
+      }
+    }
+    participando = false;
+  }
+
+  async function volverAInvitaciones(): Promise<void> {
+    if (joining) return;
+    joining = true;
+    try {
+      if (room) await registrarSalida(room.codigo);
+      limpiarMedios();
+      void multimodalFeedback.exito();
+      window.location.assign('/app/meet/');
+    } catch (error) {
+      joining = false;
+      feedback(
+        error instanceof Error ? error.message : 'No se pudo confirmar tu salida. Comprueba la conexión y vuelve a intentarlo.',
+        true,
+      );
+      void multimodalFeedback.error();
+    }
+  }
+
+  async function finalizarParaTodos(): Promise<void> {
+    if (!room?.es_anfitrion) return;
+    if (!(await confirmarAccion('La reunión terminará para todas las personas conectadas. ¿Deseas continuar?', { titulo: 'Finalizar reunión para todos', confirmar: 'Finalizar', peligro: true }))) {
+      void multimodalFeedback.cancelar();
+      return;
+    }
+    try {
+      await meetService.finalizar(room.codigo);
+      limpiarMedios();
+      window.location.assign('/app/meet/');
+      void multimodalFeedback.exito();
+    } catch (error) { feedback(error instanceof Error ? error.message : 'No se pudo finalizar la reunión.', true); void multimodalFeedback.error(); }
+  }
+
+  function limpiarMedios(): void {
+    rtc.cerrar();
+    microphoneTrack = null;
+    cameraTrack = null;
+    microphoneEnabled = false;
+    cameraEnabled = false;
+    localStream?.getTracks().forEach((track) => track.stop());
+    screenStream?.getTracks().forEach((track) => track.stop());
+    localStream = null;
+    screenStream = null;
+    meetSocketService.desconectar();
+  }
+
+  function prepararEventos(): void {
+    $('#close-media-permission-notice')?.addEventListener('click', () => mostrarAvisoPermiso(false));
+    $('#toggle-mic')?.addEventListener('click', () => void alternarMicrofono());
+    $('#toggle-camera')?.addEventListener('click', () => void alternarCamara());
+    $('#toggle-screen')?.addEventListener('click', () => void alternarPantalla());
+    $('#open-invite')?.addEventListener('click', (event) => abrirModal(event.currentTarget as HTMLElement));
+    $('#manage-invites')?.addEventListener('click', (event) => abrirModal(event.currentTarget as HTMLElement));
+    const dialogoInvitaciones = $('#invite-modal') as HTMLDialogElement | null;
+    dialogoInvitaciones?.addEventListener('close', restaurarFocoInvitaciones);
+    dialogoInvitaciones?.addEventListener('click', (event) => {
+      if (event.target === dialogoInvitaciones) dialogoInvitaciones.close();
+    });
+    $('#close-invite')?.addEventListener('click', () => { cerrarModal(); void multimodalFeedback.cancelar(); });
+    $('#cancel-invite')?.addEventListener('click', () => { cerrarModal(); void multimodalFeedback.cancelar(); });
+    $('#send-invites')?.addEventListener('click', () => void enviarInvitaciones());
+    $('#copy-room-link')?.addEventListener('click', () => void copiarEnlace());
+    $('#leave-room')?.addEventListener('click', () => void salirDeReunion());
+    $('#end-for-all')?.addEventListener('click', () => void finalizarParaTodos());
+    $('#room-back')?.addEventListener('click', (event) => { event.preventDefault(); void volverAInvitaciones(); });
+    $('#invite-search')?.addEventListener('input', (event) => {
+      const term = (event.target as HTMLInputElement).value.trim().toLocaleLowerCase();
+      document.querySelectorAll<HTMLElement>('.invite-contact-row').forEach((row) => {
+        row.hidden = !row.textContent?.toLocaleLowerCase().includes(term);
+      });
+    });
+    // El elemento <dialog> ya gestiona Escape y el foco modal de forma nativa.
+    // El evento close restaura el foco al control exacto que abrió la ventana.
+    window.addEventListener('pagehide', limpiarMedios, { once: true });
+  }
+
+  async function iniciar(): Promise<void> {
+    prepararEventos();
+    if (!user?.id || !codigo) {
+      feedback('No se pudo identificar tu sesión o el enlace de reunión.', true);
+      return;
+    }
+    try {
+      void multimodalFeedback.progresoIniciar();
+      feedback('Validando la sala y solicitando permisos multimedia…');
+      room = await meetService.obtener(codigo);
+      const title = $('#room-title');
+      const subtitle = $('#room-subtitle');
+      if (title) title.textContent = room.nombre;
+      const eyebrow = document.querySelector<HTMLElement>('.room-heading .room-eyebrow');
+      root?.classList.toggle('is-host', room.es_anfitrion);
+      root?.classList.toggle('is-guest', !room.es_anfitrion);
+      if (room.es_anfitrion) {
+        if (eyebrow) eyebrow.textContent = 'REUNIÓN EN CURSO · ERES EL ANFITRIÓN';
+        if (subtitle) subtitle.textContent = 'Administra la sala, invita a tus contactos y controla tu cámara y micrófono.';
+        const localName = $('#local-name');
+        if (localName) localName.textContent = 'Tú · Anfitrión';
+      } else {
+        if (eyebrow) eyebrow.textContent = 'REUNIÓN EN CURSO · INVITADO';
+        if (subtitle) subtitle.textContent = 'Te has unido como invitado. Puedes controlar tu cámara y micrófono y compartir tu pantalla.';
+        const localName = $('#local-name');
+        if (localName) localName.textContent = 'Tú · Invitado';
+        $('#manage-invites')?.setAttribute('hidden', '');
+        $('#open-invite')?.setAttribute('hidden', '');
+        const waitingTitle = $('#waiting-tile .video-placeholder strong');
+        const waitingText = $('#waiting-tile .video-placeholder small');
+        if (waitingTitle) waitingTitle.textContent = 'Esperando a los demás participantes';
+        if (waitingText) waitingText.textContent = 'La sala se actualizará automáticamente cuando se conecten.';
+      }
+      const link = $('#room-link-text');
+      if (link) link.textContent = `${window.location.origin}${room.enlace}`;
+      if (room.es_anfitrion) $('#end-for-all')?.removeAttribute('hidden');
+      renderParticipants(room.participantes);
+      await obtenerMediaInicial();
+
+      await meetSocketService.conectar();
+      meetSocketService.on<{ usuario?: MeetParticipant }>('meet:peer-joined', (data) => {
+        if (data.usuario) actualizarParticipante({ ...data.usuario, estado: 'participando' });
+      });
+      meetSocketService.on<{ usuarioId?: string }>('meet:peer-left', (data) => {
+        if (data.usuarioId) quitarParticipante(data.usuarioId);
+      });
+      meetSocketService.on<{ usuarioId?: string }>('meet:peer-disconnected', (data) => {
+        if (!data.usuarioId) return;
+        const status = document.querySelector<HTMLElement>(`#remote-${CSS.escape(data.usuarioId)} .video-status`);
+        if (status) status.textContent = 'Reconectando…';
+      });
+      rtc.preparar(codigo, user.id, localStream, setRemoteStream, (usuarioId, state) => {
+        const status = document.querySelector<HTMLElement>(`#remote-${CSS.escape(usuarioId)} .video-status`);
+        if (status) status.textContent = state === 'connected' ? 'Conectado' : state === 'connecting' ? 'Conectando…' : state === 'failed' ? 'Conexión interrumpida' : 'Desconectado';
+      });
+      meetSocketService.on<{ codigo?: string }>('meet:ended', () => {
+        feedback('El anfitrión finalizó la reunión para todos.');
+        limpiarMedios();
+        window.setTimeout(() => window.location.assign('/app/meet/'), 1200);
+      });
+      const joined = await meetSocketService.unirse(codigo);
+      participando = true;
+      room = joined.reunion;
+      renderParticipants(room.participantes);
+      await rtc.prepararParticipantes(joined.participantes);
+      // Las reconexiones Socket.IO recuperan la membresía y reconstruyen la malla P2P.
+      let recuperandoConexion = false;
+      meetSocketService.on('connect', () => {
+        if (recuperandoConexion || !room) return;
+        recuperandoConexion = true;
+        feedback('Conexión restablecida. Recuperando participantes…');
+        void meetSocketService.unirse(codigo).then(async (rejoined) => {
+          participando = true;
+          room = rejoined.reunion;
+          renderParticipants(room.participantes);
+          rtc.reiniciarPeers();
+          await rtc.prepararParticipantes(rejoined.participantes);
+          if (localStream) await rtc.actualizarStream(localStream);
+          feedback('Conexión restablecida. La reunión está lista.');
+          void multimodalFeedback.exito();
+        }).catch((error) => {
+          feedback(error instanceof Error ? error.message : 'No se pudo recuperar la reunión.', true);
+          void multimodalFeedback.error();
+        }).finally(() => { recuperandoConexion = false; });
+      });
+      meetSocketService.on('disconnect', () => feedback('Se perdió la conexión. Intentando reconectar…', true));
+      if (localStream) await rtc.actualizarStream(localStream);
+      actualizarBoton('toggle-mic', microphoneEnabled, 'Silenciar micrófono', 'Activar micrófono');
+      actualizarBoton('toggle-camera', cameraEnabled, 'Apagar cámara', 'Activar cámara');
+      feedback('Conectado a la sala. Tus controles están listos.');
+      void multimodalFeedback.detenerProgreso();
+      void multimodalFeedback.exito();
+      if (room.participantes.some((item) => item.estado === 'participando' && item.id !== user.id)) {
+        room.participantes.filter((item) => item.estado === 'participando' && item.id !== user.id).forEach(tileFor);
+      }
+    } catch (error) {
+      void multimodalFeedback.detenerProgreso();
+      feedback(error instanceof Error ? error.message : 'No se pudo abrir la reunión.', true);
+      void multimodalFeedback.error();
+      const back = $('.room-back') as HTMLAnchorElement | null;
+      if (back) back.textContent = '← Volver a Meet';
+      limpiarMedios();
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => void iniciar(), { once: true });
+  else void iniciar();
+</script>
+
+
+<style is:global>
+  #participants-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .55rem;
+    min-width: 0;
+    max-height: 300px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: .2rem;
+    overscroll-behavior: contain;
+  }
+  #participants-list .participant-row {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .7rem;
+    min-width: 0;
+    min-height: 62px;
+    padding: .55rem .65rem;
+    border: 1px solid #e8e3ef;
+    border-radius: 13px;
+    background: #fff;
+  }
+  #participants-list .participant-avatar { width: 40px; height: 40px; border-radius: 13px; overflow: hidden; }
+  #participants-list .participant-meta { display: grid; min-width: 0; gap: 3px; }
+  #participants-list .participant-meta strong { overflow: hidden; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+  #participants-list .participant-meta small { overflow: hidden; color: #85808e; font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+  #participants-list .participant-state { justify-self: end; max-width: 92px; border-radius: 999px; background: #f2eff6; padding: .28rem .5rem; color: #65556f; font-size: .72rem; font-weight: 750; text-align: center; white-space: nowrap; }
+  #participants-list .participants-empty { grid-column: 1 / -1; margin: 0; border: 1px dashed #ded6e8; border-radius: 12px; padding: 1rem; text-align: center; }
+  :root.dark #participants-list .participant-row { background: #151515; border-color: #383838; }
+  :root.dark #participants-list .participant-meta small { color: #b7b7b7; }
+  :root.dark #participants-list .participant-state { background: #29212f; color: #ead5ff; }
+  :root.dark #participants-list .participants-empty { border-color: #424242; color: #bcbcbc; }
+  @media (max-width: 520px) {
+    #participants-list .participant-row { grid-template-columns: 36px minmax(0, 1fr); }
+    #participants-list .participant-avatar { width: 36px; height: 36px; }
+    #participants-list .participant-state { grid-column: 2; justify-self: start; }
+  }
+</style>

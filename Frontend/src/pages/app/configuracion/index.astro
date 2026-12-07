@@ -1,0 +1,296 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Configuración" active="configuracion">
+  <section class="mx-auto max-w-6xl space-y-6">
+    <header>
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">CONTROLA TU EXPERIENCIA</p>
+      <h1 class="mt-1 text-3xl font-black tracking-tight text-slate-900 dark:text-white">Configuración</h1>
+      <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Administra tu privacidad, avisos y seguridad en Wydovibe.</p>
+    </header>
+
+    <div id="config-alerta" class="hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+
+    <div class="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <nav class="h-fit rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Secciones de configuración" role="tablist" aria-orientation="vertical">
+        <button id="config-tab-privacidad" type="button" role="tab" aria-controls="panel-privacidad" aria-selected="true" tabindex="0" data-tab="privacidad" class="config-tab active w-full rounded-xl px-4 py-3 text-left text-sm font-bold">🔒 Privacidad y avisos</button>
+        <button id="config-tab-bloqueados" type="button" role="tab" aria-controls="panel-bloqueados" aria-selected="false" tabindex="-1" data-tab="bloqueados" class="config-tab w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-500">🚫 Usuarios bloqueados</button>
+        <button id="config-tab-reportes" type="button" role="tab" aria-controls="panel-reportes" aria-selected="false" tabindex="-1" data-tab="reportes" class="config-tab w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-500">⚑ Mis reportes</button>
+      </nav>
+
+      <div class="min-w-0">
+        <section id="panel-privacidad" class="config-panel space-y-5" role="tabpanel" aria-labelledby="config-tab-privacidad" tabindex="0">
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div class="mb-5">
+              <h2 class="text-lg font-black text-slate-900 dark:text-white">Privacidad de tu cuenta</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Decide quién puede encontrar tu perfil y comunicarse contigo.</p>
+            </div>
+            <form id="form-configuracion" class="space-y-5">
+              <label class="block">
+                <span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Quién puede ver tu perfil</span>
+                <select id="privacidad-perfil" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                  <option value="publico">Público — cualquier usuario puede encontrarte</option>
+                  <option value="contactos">Solo mis contactos</option>
+                  <option value="privado">Privado — no apareces en búsquedas</option>
+                </select>
+                <span class="mt-1 block text-xs text-slate-400">La visibilidad no concede acceso a conversaciones ni a contenido privado.</span>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Quién puede enviarte solicitudes</span>
+                <select id="quien-contactar" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                  <option value="todos">Todos los usuarios visibles</option>
+                  <option value="contactos">Solo contactos de mis contactos</option>
+                  <option value="nadie">Nadie</option>
+                </select>
+                <span class="mt-1 block text-xs text-slate-400">Los bloqueos siempre tienen prioridad sobre esta preferencia.</span>
+              </label>
+              <div class="space-y-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <label class="flex items-start gap-3">
+                  <input id="mostrar-estado" type="checkbox" class="mt-1 h-4 w-4 accent-violet-600" />
+                  <span><span class="block text-sm font-bold text-slate-800 dark:text-slate-100">Mostrar mi estado de conexión</span><span class="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">Permite que otros usuarios vean si estás disponible.</span></span>
+                </label>
+                <label class="flex items-start gap-3">
+                  <input id="notificaciones-activadas" type="checkbox" class="mt-1 h-4 w-4 accent-violet-600" />
+                  <span><span class="block text-sm font-bold text-slate-800 dark:text-slate-100">Activar notificaciones internas</span><span class="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">Controla la creación de avisos dentro de Wydovibe.</span></span>
+                </label>
+              </div>
+              <div class="flex justify-end">
+                <button id="guardar-configuracion" type="submit" class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-60">Guardar privacidad</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div class="mb-5">
+              <h2 class="text-lg font-black text-slate-900 dark:text-white">Retroalimentación multimodal</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Personaliza las señales de éxito, error, progreso y cancelación.</p>
+            </div>
+            <div class="space-y-4">
+              <label class="flex items-center justify-between gap-4 rounded-xl border border-slate-100 p-4 dark:border-slate-800">
+                <span><span class="block text-sm font-bold text-slate-800 dark:text-slate-100">Sonidos del sistema</span><span class="text-xs text-slate-500 dark:text-slate-400">Señales auditivas para acciones relevantes.</span></span>
+                <input id="sonido-activo" type="checkbox" class="h-5 w-5 accent-violet-600" />
+              </label>
+              <label class="flex items-center justify-between gap-4 rounded-xl border border-slate-100 p-4 dark:border-slate-800">
+                <span><span class="block text-sm font-bold text-slate-800 dark:text-slate-100">Vibración</span><span class="text-xs text-slate-500 dark:text-slate-400">Disponible en dispositivos y navegadores compatibles.</span></span>
+                <input id="vibracion-activa" type="checkbox" class="h-5 w-5 accent-violet-600" />
+              </label>
+              <button id="probar-sonido" type="button" class="rounded-xl border border-violet-200 px-4 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-50 dark:border-violet-500/30 dark:text-violet-300 dark:hover:bg-violet-500/10">Probar sonido de éxito</button>
+            </div>
+            <p class="mt-3 text-xs text-slate-400">Estas dos preferencias se guardan en este navegador. El resto de las preferencias de privacidad se guarda en tu cuenta.</p>
+          </article>
+        </section>
+
+        <section id="panel-bloqueados" class="config-panel hidden space-y-5" role="tabpanel" aria-labelledby="config-tab-bloqueados" tabindex="0" hidden>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><h2 class="text-lg font-black text-slate-900 dark:text-white">Usuarios bloqueados</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Las personas bloqueadas no pueden enviarte mensajes privados ni solicitudes de contacto.</p></div>
+              <button id="recargar-bloqueados" type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300">Actualizar</button>
+            </div>
+            <div id="lista-bloqueados" data-user-content class="mt-5 space-y-3"><p class="text-sm text-slate-400">Cargando lista…</p></div>
+          </article>
+        </section>
+
+        <section id="panel-reportes" class="config-panel hidden space-y-5" role="tabpanel" aria-labelledby="config-tab-reportes" tabindex="0" hidden>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <h2 class="text-lg font-black text-slate-900 dark:text-white">Enviar un reporte</h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Selecciona un contacto, indica el motivo y explica brevemente lo ocurrido.</p>
+            <form id="form-reporte" class="mt-5 space-y-4">
+              <label class="block"><span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Usuario</span><select id="reporte-usuario" data-user-content required class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="">Selecciona un contacto</option></select></label>
+              <label class="block"><span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Motivo</span><select id="reporte-motivo" required class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="spam">Spam</option><option value="acoso">Acoso</option><option value="contenido_inapropiado">Contenido inapropiado</option><option value="suplantacion">Suplantación de identidad</option><option value="otro">Otro</option></select></label>
+              <label class="block"><span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Descripción (opcional)</span><textarea id="reporte-descripcion" rows="3" maxlength="5000" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Describe la situación con el contexto necesario…"></textarea></label>
+              <div class="flex justify-end"><button id="enviar-reporte" type="submit" class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-700">Enviar reporte</button></div>
+            </form>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-black text-slate-900 dark:text-white">Mis reportes</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Consulta el estado de los reportes que has enviado.</p></div><button id="recargar-reportes" type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300">Actualizar</button></div>
+            <div id="lista-reportes" data-user-content class="mt-5 space-y-3"><p class="text-sm text-slate-400">Cargando reportes…</p></div>
+          </article>
+        </section>
+      </div>
+    </div>
+  </section>
+</AppLayout>
+
+<script>
+  import { confirmarAccion, mostrarMensajeUI } from '../../../services/ui-feedback.service';
+  import { configuracionService } from '../../../services/api/configuracion.service';
+  import { contactosService } from '../../../services/api/contactos.service';
+  import { seguridadService } from '../../../services/api/seguridad.service';
+  import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import type { ConfiguracionUsuario, Reporte, UsuarioBloqueado } from '../../../types/usuario.types';
+  import type { Contacto } from '../../../types/contactos.types';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  let configuracion: ConfiguracionUsuario | null = null;
+  let contactos: Contacto[] = [];
+  const textoSeguro = (valor: unknown) => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] || c));
+
+  function aviso(mensaje: string, error = false) {
+    mostrarMensajeUI(mensaje, error ? 'error' : 'success');
+    const elemento = $('config-alerta');
+    elemento.textContent = mensaje;
+    elemento.className = `rounded-xl border px-4 py-3 text-sm ${error ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300' : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'}`;
+  }
+
+  function cambiarTab(tab: string) {
+    document.querySelectorAll<HTMLButtonElement>('.config-tab').forEach(boton => {
+      const activo = boton.dataset.tab === tab;
+      boton.setAttribute('aria-selected', String(activo));
+      boton.tabIndex = activo ? 0 : -1;
+      boton.className = `config-tab w-full rounded-xl px-4 py-3 text-left text-sm font-bold ${activo ? 'active bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' : 'text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800'}`;
+    });
+    ['privacidad','bloqueados','reportes'].forEach(nombre => {
+      const panel = $('panel-' + nombre);
+      const oculto = nombre !== tab;
+      panel.classList.toggle('hidden', oculto);
+      panel.toggleAttribute('hidden', oculto);
+    });
+    if (tab === 'bloqueados') void cargarBloqueados();
+    if (tab === 'reportes') { void cargarReportes(); void cargarContactos(); }
+  }
+
+  async function cargarConfiguracion() {
+    try {
+      await multimodalFeedback.progresoIniciar();
+      configuracion = await configuracionService.obtener();
+      ($('privacidad-perfil') as HTMLSelectElement).value = configuracion.privacidad_perfil;
+      ($('quien-contactar') as HTMLSelectElement).value = configuracion.quien_puede_contactar;
+      ($('mostrar-estado') as HTMLInputElement).checked = configuracion.mostrar_estado_conexion;
+      ($('notificaciones-activadas') as HTMLInputElement).checked = configuracion.notificaciones_activadas;
+      const preferencias = multimodalFeedback.obtenerConfiguracion();
+      ($('sonido-activo') as HTMLInputElement).checked = preferencias.sonido;
+      ($('vibracion-activa') as HTMLInputElement).checked = preferencias.vibracion;
+      await multimodalFeedback.exito();
+    } catch (error) {
+      aviso(error instanceof Error ? error.message : 'No se pudo cargar la configuración.', true);
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); }
+  }
+
+  $('form-configuracion').addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const boton = $('guardar-configuracion') as HTMLButtonElement;
+    boton.disabled = true;
+    try {
+      await multimodalFeedback.progresoIniciar();
+      configuracion = await configuracionService.actualizar({
+        privacidad_perfil: ($('privacidad-perfil') as HTMLSelectElement).value as ConfiguracionUsuario['privacidad_perfil'],
+        quien_puede_contactar: ($('quien-contactar') as HTMLSelectElement).value as ConfiguracionUsuario['quien_puede_contactar'],
+        mostrar_estado_conexion: ($('mostrar-estado') as HTMLInputElement).checked,
+        notificaciones_activadas: ($('notificaciones-activadas') as HTMLInputElement).checked,
+      });
+      aviso('Tus preferencias de privacidad se guardaron correctamente.');
+      await multimodalFeedback.exito();
+    } catch (error) {
+      aviso(error instanceof Error ? error.message : 'No se pudieron guardar tus preferencias.', true);
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); boton.disabled = false; }
+  });
+
+  $('sonido-activo').addEventListener('change', evento => {
+    multimodalFeedback.configurarSonido((evento.currentTarget as HTMLInputElement).checked);
+    aviso('Preferencia de sonido actualizada en este navegador.');
+  });
+  $('vibracion-activa').addEventListener('change', evento => {
+    multimodalFeedback.configurarVibracion((evento.currentTarget as HTMLInputElement).checked);
+    aviso('Preferencia de vibración actualizada en este navegador.');
+  });
+  $('probar-sonido').addEventListener('click', () => void multimodalFeedback.exito());
+
+  async function cargarBloqueados() {
+    const contenedor = $('lista-bloqueados');
+    contenedor.innerHTML = '<p class="text-sm text-slate-400">Cargando lista…</p>';
+    try {
+      const usuarios = await seguridadService.listarBloqueados();
+      if (!usuarios.length) {
+        contenedor.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700"><p class="font-bold text-slate-700 dark:text-slate-200">No tienes usuarios bloqueados</p><p class="mt-1 text-sm text-slate-500">Cuando bloquees a alguien, aparecerá en esta lista.</p></div>';
+        return;
+      }
+      contenedor.innerHTML = usuarios.map((u: UsuarioBloqueado) => `<article class="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 p-4 dark:border-slate-800"><div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-sm font-black text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">${u.foto_perfil ? `<img src="${textoSeguro(u.foto_perfil)}" alt="" class="h-full w-full object-cover" />` : textoSeguro(u.nombre_completo.split(/\\s+/).map(p => p[0]).slice(0,2).join('').toUpperCase())}</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-800 dark:text-white">${textoSeguro(u.nombre_completo)}</p><p class="text-xs text-slate-500">@${textoSeguro(u.nombre_usuario)}</p></div><button type="button" data-action="desbloquear" data-id="${textoSeguro(u.id)}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:text-slate-300">Desbloquear</button></article>`).join('');
+    } catch (error) { contenedor.textContent = error instanceof Error ? error.message : 'No se pudo cargar la lista.'; }
+  }
+
+  async function cargarContactos() {
+    try {
+      contactos = await contactosService.listar();
+      const select = $('reporte-usuario') as HTMLSelectElement;
+      const seleccionado = select.value;
+      select.innerHTML = '<option value="">Selecciona un contacto</option>' + contactos.map(c => `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nombre_completo)} (@${textoSeguro(c.nombre_usuario)})</option>`).join('');
+      if (contactos.some(c => c.id === seleccionado)) select.value = seleccionado;
+    } catch (error) { aviso(error instanceof Error ? error.message : 'No se pudieron cargar los contactos.', true); }
+  }
+
+  function estadoReporte(estado: string) {
+    if (estado === 'resuelto') return '<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">Resuelto</span>';
+    if (estado === 'en_revision') return '<span class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">En revisión</span>';
+    return '<span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">Pendiente</span>';
+  }
+
+  async function cargarReportes() {
+    const contenedor = $('lista-reportes');
+    contenedor.innerHTML = '<p class="text-sm text-slate-400">Cargando reportes…</p>';
+    try {
+      const reportes = await seguridadService.listarMisReportes();
+      if (!reportes.length) { contenedor.innerHTML = '<p class="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500 dark:bg-slate-800">Todavía no has enviado reportes.</p>'; return; }
+      contenedor.innerHTML = reportes.map((r: Reporte) => `<article class="rounded-xl border border-slate-100 p-4 dark:border-slate-800"><div class="flex flex-wrap items-center justify-between gap-2"><p class="font-bold text-slate-800 dark:text-white">${textoSeguro(r.motivo.replaceAll('_',' '))}</p>${estadoReporte(r.estado)}</div><p class="mt-2 text-sm text-slate-500">${textoSeguro(r.descripcion || 'Sin descripción adicional.')}</p><p class="mt-2 text-xs text-slate-400">Enviado: ${r.creadoEn ? new Date(r.creadoEn).toLocaleString('es-PE') : 'Fecha no disponible'} · Reporte #${textoSeguro(r.id)}</p>${r.resolucion ? `<div class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300"><strong>Resolución:</strong> ${textoSeguro(r.resolucion)}</div>` : ''}</article>`).join('');
+    } catch (error) { contenedor.textContent = error instanceof Error ? error.message : 'No se pudieron cargar tus reportes.'; }
+  }
+
+  $('form-reporte').addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const usuarioId = ($('reporte-usuario') as HTMLSelectElement).value;
+    if (!usuarioId) { aviso('Selecciona un contacto para enviar el reporte.', true); return; }
+    const boton = $('enviar-reporte') as HTMLButtonElement;
+    boton.disabled = true;
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await seguridadService.crearReporte({
+        usuarioReportadoId: usuarioId,
+        motivo: ($('reporte-motivo') as HTMLSelectElement).value as Reporte['motivo'],
+        descripcion: ($('reporte-descripcion') as HTMLTextAreaElement).value.trim() || undefined,
+      });
+      ($('form-reporte') as HTMLFormElement).reset();
+      aviso('Tu reporte fue enviado. Podrás consultar aquí su estado.');
+      await cargarReportes();
+      await multimodalFeedback.exito();
+    } catch (error) {
+      aviso(error instanceof Error ? error.message : 'No se pudo enviar el reporte.', true);
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); boton.disabled = false; }
+  });
+
+  const pestañasConfig = [...document.querySelectorAll<HTMLButtonElement>('.config-tab')];
+  pestañasConfig.forEach((boton) => {
+    boton.addEventListener('click', () => cambiarTab(boton.dataset.tab || 'privacidad'));
+    boton.addEventListener('keydown', (evento) => {
+      const indice = pestañasConfig.indexOf(boton);
+      let siguiente = indice;
+      if (evento.key === 'ArrowDown' || evento.key === 'ArrowRight') siguiente = (indice + 1) % pestañasConfig.length;
+      else if (evento.key === 'ArrowUp' || evento.key === 'ArrowLeft') siguiente = (indice - 1 + pestañasConfig.length) % pestañasConfig.length;
+      else if (evento.key === 'Home') siguiente = 0;
+      else if (evento.key === 'End') siguiente = pestañasConfig.length - 1;
+      else return;
+      evento.preventDefault();
+      const destino = pestañasConfig[siguiente];
+      cambiarTab(destino.dataset.tab || 'privacidad');
+      destino.focus();
+    });
+  });
+  $('recargar-bloqueados').addEventListener('click', () => void cargarBloqueados());
+  $('recargar-reportes').addEventListener('click', () => void cargarReportes());
+  document.addEventListener('click', async evento => {
+    const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>('[data-action="desbloquear"]');
+    if (!boton?.dataset.id) return;
+    if (!(await confirmarAccion('¿Quieres desbloquear a esta persona?', { titulo: 'Desbloquear usuario', confirmar: 'Desbloquear' }))) { await multimodalFeedback.cancelar(); return; }
+    boton.disabled = true;
+    try {
+      await seguridadService.desbloquear(boton.dataset.id);
+      aviso('Usuario desbloqueado correctamente.');
+      await cargarBloqueados();
+      await multimodalFeedback.exito();
+    } catch (error) { aviso(error instanceof Error ? error.message : 'No se pudo desbloquear al usuario.', true); await multimodalFeedback.error(); }
+  });
+
+  void cargarConfiguracion();
+</script>

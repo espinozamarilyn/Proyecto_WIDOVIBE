@@ -4,6 +4,7 @@ import {
   Get,
   Post,
   Req,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 
@@ -36,6 +37,15 @@ export class AuthController {
   @Post('login')
   login(@Body() datos: LoginDto) {
     return this.authService.login(datos);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('logout')
+  cerrarSesion(@Req() req: RequestAutenticado) {
+    const authorization = req.headers.authorization;
+    const token = authorization?.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+    if (!token) throw new UnauthorizedException('Token requerido');
+    return this.authService.cerrarSesion(req.user.id, token);
   }
 
   @UseGuards(JwtAuthGuard)

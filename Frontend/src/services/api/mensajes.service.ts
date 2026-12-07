@@ -6,37 +6,37 @@ import type {
 } from "../../types/mensaje.types";
 
 class MensajesService {
-  listar(conversacionId: string): Promise<Mensaje[]> {
+  listar(
+    conversacionId: string,
+    limite = 50,
+    antesDe?: string,
+  ): Promise<Mensaje[]> {
+    const parametros = new URLSearchParams({ limite: String(limite) });
+    if (antesDe) parametros.set("antesDe", antesDe);
     return apiService.get<Mensaje[]>(
-      `/mensajes/conversacion/${conversacionId}?limite=100`
+      `/mensajes/conversacion/${encodeURIComponent(conversacionId)}?${parametros.toString()}`
     );
   }
 
   enviar(
     conversacionId: string,
-    datos: EnviarMensajeRequest
+    datos: EnviarMensajeRequest,
   ): Promise<Mensaje> {
     return apiService.post<Mensaje>(
-      `/mensajes/conversacion/${conversacionId}`,
-      datos
+      `/mensajes/conversacion/${encodeURIComponent(conversacionId)}`,
+      datos,
     );
   }
 
-  marcarEntregado(
-    conversacionId: string,
-    mensajeId: string
-  ): Promise<unknown> {
+  marcarEntregado(conversacionId: string, mensajeId: string): Promise<unknown> {
     return apiService.patch(
-      `/mensajes/conversacion/${conversacionId}/${mensajeId}/entregado`
+      `/mensajes/conversacion/${encodeURIComponent(conversacionId)}/${encodeURIComponent(mensajeId)}/entregado`,
     );
   }
 
-  marcarLeido(
-    conversacionId: string,
-    mensajeId: string
-  ): Promise<unknown> {
+  marcarLeido(conversacionId: string, mensajeId: string): Promise<unknown> {
     return apiService.patch(
-      `/mensajes/conversacion/${conversacionId}/${mensajeId}/leido`
+      `/mensajes/conversacion/${encodeURIComponent(conversacionId)}/${encodeURIComponent(mensajeId)}/leido`,
     );
   }
 }

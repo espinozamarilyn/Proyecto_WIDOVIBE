@@ -1,12 +1,41 @@
+
+# Dependencias
 node_modules/
+**/node_modules/
+
+# Entornos virtuales Python
 .venv/
 venv/
 __pycache__/
+
+# Variables de entorno y secretos
 .env
 .env.*
 !.env.example
+
+# Compilación y caché
 dist/
 build/
 target/
+.astro/
+coverage/
+*.tsbuildinfo
+
+# Archivos temporales
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE
 .idea/
 .vscode/
+
+# Archivos subidos por usuarios
+backend/uploads/
+uploads/
+
+# Certificados y claves privadas
+*.pem
+*.key
+*.p12
+*.pfx

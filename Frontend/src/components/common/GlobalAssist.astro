@@ -1,0 +1,1000 @@
+---
+---
+
+    <!-- BARRA LATERAL DERECHA: herramientas globales de interacción y accesibilidad -->
+    <aside id="right-sidebar" class="right-sidebar" aria-label="Herramientas rápidas y accesibilidad">
+      <p class="right-sidebar-heading">HERRAMIENTAS</p>
+      <button id="wydovibe-theme-toggle" class="right-tool-button" type="button" aria-label="Cambiar a modo oscuro" aria-pressed="false" title="Cambiar tema claro u oscuro · Alt + Shift + T">
+        <span id="wydovibe-theme-icon" class="right-tool-icon" aria-hidden="true">🌙</span>
+        <span class="right-tool-label">Tema</span>
+      </button>
+      <button id="wydovibe-contrast-toggle" class="right-tool-button" type="button" aria-label="Activar contraste alto" aria-pressed="false" title="Activar contraste alto · Alt + Shift + C">
+        <span id="wydovibe-contrast-icon" class="right-tool-icon" aria-hidden="true">◐</span>
+        <span class="right-tool-label">Contraste</span>
+      </button>
+      <button id="wydovibe-suggestions-toggle" class="right-tool-button" type="button" aria-label="Desactivar sugerencias de datos previos" aria-pressed="true" title="Activar o desactivar sugerencias">
+        <span class="right-tool-icon" aria-hidden="true">✦</span>
+        <span class="right-tool-label">Sugerencias</span>
+      </button>
+      <button id="wydovibe-dictation-toggle" class="right-tool-button" type="button" aria-label="Iniciar dictado por voz" aria-pressed="false" title="Dictar en el campo seleccionado · Alt + Shift + V">
+        <span id="wydovibe-dictation-icon" class="right-tool-icon" aria-hidden="true">🎙️</span>
+        <span id="wydovibe-dictation-label" class="right-tool-label">Dictar</span>
+      </button>
+      <button id="wydovibe-translate-page-toggle" class="right-tool-button right-tool-language" type="button" aria-label="Traducir toda la pantalla al quechua" aria-pressed="false" title="Traducir toda la pantalla al quechua · Alt + Shift + Q" data-no-translate>
+        <span id="wydovibe-translate-page-icon" class="right-tool-icon" aria-hidden="true">QU</span>
+        <span id="wydovibe-translate-page-label" class="right-tool-label">Traducir</span>
+      </button>
+      <button id="wydovibe-quechua-open" class="right-tool-button" type="button" aria-label="Abrir diccionario de quechua" title="Diccionario de quechua · Alt + Shift + D">
+        <span class="right-tool-icon" aria-hidden="true">📖</span>
+        <span class="right-tool-label">Diccionario</span>
+      </button>
+      <button id="wydovibe-sound-toggle" class="right-tool-button" type="button" aria-label="Desactivar sonidos de respuesta" aria-pressed="true" title="Activar o desactivar sonidos">
+        <span id="wydovibe-sound-icon" class="right-tool-icon" aria-hidden="true">🔊</span>
+        <span class="right-tool-label">Sonido</span>
+      </button>
+      <button id="wydovibe-haptic-toggle" class="right-tool-button" type="button" aria-label="Desactivar vibración" aria-pressed="true" title="Activar o desactivar vibración">
+        <span id="wydovibe-haptic-icon" class="right-tool-icon" aria-hidden="true">〰️</span>
+        <span class="right-tool-label">Vibración</span>
+      </button>
+      <button id="wydovibe-spoken-toggle" class="right-tool-button" type="button" aria-label="Activar respuestas habladas" aria-pressed="false" title="Activar o desactivar respuestas habladas">
+        <span id="wydovibe-spoken-icon" class="right-tool-icon" aria-hidden="true">🗣️</span>
+        <span class="right-tool-label">Voz</span>
+      </button>
+      <button id="wydovibe-shortcuts-open" class="right-tool-button" type="button" aria-label="Ver atajos de teclado" title="Consultar atajos de teclado · Alt + Shift + K">
+        <span class="right-tool-icon" aria-hidden="true">⌨️</span>
+        <span class="right-tool-label">Atajos</span>
+      </button>
+      <p class="right-sidebar-hint">Alt + Shift + K<br />ver atajos</p>
+    </aside>
+
+    <dialog id="wydovibe-quechua-dialog" class="wydovibe-dictionary-dialog" aria-labelledby="wydovibe-dictionary-title">
+      <div class="wydovibe-dictionary-panel">
+        <header class="wydovibe-dictionary-header">
+          <div>
+            <p class="wydovibe-dictionary-eyebrow">LENGUA ORIGINARIA</p>
+            <h2 id="wydovibe-dictionary-title">Diccionario de quechua</h2>
+            <p>Vocabulario inicial de consulta y apoyo a la escritura.</p>
+          </div>
+          <button id="wydovibe-dictionary-close" class="wydovibe-dialog-close" type="button" aria-label="Cerrar diccionario">×</button>
+        </header>
+        <section class="wydovibe-translate-box" aria-label="Traductor español a quechua">
+          <label class="wydovibe-dictionary-search-label" for="wydovibe-translate-input">Traducir una frase del español al quechua cusqueño</label>
+          <textarea id="wydovibe-translate-input" class="wydovibe-translate-input" rows="3" placeholder="Escribe aquí, por ejemplo: Buenos días, ¿cómo estás? Gracias."></textarea>
+          <div class="wydovibe-translate-actions">
+            <button id="wydovibe-translate-button" type="button">Traducir al quechua</button>
+            <button id="wydovibe-translate-insert" type="button" disabled>Insertar en el campo</button>
+          </div>
+          <div id="wydovibe-translate-output" class="wydovibe-translate-output" aria-live="polite" data-no-translate>La traducción aparecerá aquí.</div>
+          <p id="wydovibe-translate-coverage" class="wydovibe-translate-coverage">Traducción automática al quechua. Revisa el resultado con una persona hablante antes de utilizarlo formalmente.</p>
+        </section>
+        <label class="wydovibe-dictionary-search-label" for="wydovibe-dictionary-search">Buscar palabra o significado</label>
+        <input id="wydovibe-dictionary-search" class="wydovibe-dictionary-search" type="search" autocomplete="off" placeholder="Ej. gracias, saludo, Añay…" />
+        <p class="wydovibe-dictionary-note">Las palabras pueden variar entre comunidades y variedades del quechua. Comprueba las expresiones locales antes de usarlas en comunicaciones formales.</p>
+        <div id="wydovibe-dictionary-results" class="wydovibe-dictionary-results" aria-live="polite"></div>
+        <p id="wydovibe-dictionary-status" class="sr-only" role="status" aria-live="polite"></p>
+        <footer class="wydovibe-dictionary-footer">
+          <span>Selecciona “Insertar” para usar una expresión en el último campo de texto activo.</span>
+          <a href="https://oficinas.unsch.edu.pe/vri/wp-content/uploads/2025/04/Terminologia_en_Quechua2.pdf" target="_blank" rel="noreferrer">Fuente académica (UNSCH, 2025)</a>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog id="wydovibe-shortcuts-dialog" class="wydovibe-dictionary-dialog wydovibe-shortcuts-dialog" aria-labelledby="wydovibe-shortcuts-title">
+      <div class="wydovibe-dictionary-panel">
+        <header class="wydovibe-dictionary-header">
+          <div>
+            <p class="wydovibe-dictionary-eyebrow">ACCESIBILIDAD</p>
+            <h2 id="wydovibe-shortcuts-title">Atajos de teclado</h2>
+            <p>Usa estas combinaciones desde cualquier pantalla.</p>
+          </div>
+          <button id="wydovibe-shortcuts-close" class="wydovibe-dialog-close" type="button" aria-label="Cerrar atajos">×</button>
+        </header>
+        <div class="wydovibe-shortcuts-list">
+          <div><span>Iniciar o detener dictado en español</span><kbd>Alt + Shift + V</kbd></div>
+          <div><span>Activar o desactivar contraste alto</span><kbd>Alt + Shift + C</kbd></div>
+          <div><span>Cambiar tema claro / oscuro</span><kbd>Alt + Shift + T</kbd></div>
+          <div><span>Traducir pantalla al quechua / volver al español</span><kbd>Alt + Shift + Q</kbd></div>
+          <div><span>Abrir el diccionario de quechua</span><kbd>Alt + Shift + D</kbd></div>
+          <div><span>Mostrar esta ayuda</span><kbd>Alt + Shift + K</kbd></div>
+          <div><span>Cerrar ventana o detener dictado</span><kbd>Escape</kbd></div>
+        </div>
+        <p class="wydovibe-dictionary-note">Los atajos no se ejecutan mientras escribes en un campo de texto, para evitar interferir con tus formularios. Escape detiene el dictado o cierra una ventana.</p>
+      </div>
+    </dialog>
+
+    <div id="wydovibe-assist-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-no-translate></div>
+
+<script>
+
+  import { multimodalFeedback } from '../../services/multimodal-feedback.service';
+  import { mostrarMensajeUI } from '../../services/ui-feedback.service';
+  import { buscarEntradasQuechua } from '../../services/quechua-dictionary';
+  import { traducirTextosQuechua } from '../../services/traduccion.service';
+  import { SELECTOR_ESTRUCTURAL_NO_TRADUCIBLE } from '../../utils/translation-privacy.mjs';
+
+
+  // ==========================================
+  // MODO CLARO Y OSCURO — controlado desde la barra lateral
+  // ==========================================
+
+  function inicializarTema() {
+    const botonTema = document.getElementById('wydovibe-theme-toggle');
+    const iconoTema = document.getElementById('wydovibe-theme-icon');
+    if (!botonTema || !iconoTema) return;
+
+    const aplicarTema = (tema: 'claro' | 'oscuro') => {
+      const oscuro = tema === 'oscuro';
+      document.documentElement.classList.toggle('dark', oscuro);
+      document.documentElement.dataset.theme = oscuro ? 'dark' : 'light';
+      iconoTema.textContent = oscuro ? '☀️' : '🌙';
+      botonTema.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+      botonTema.setAttribute('aria-pressed', String(oscuro));
+      botonTema.setAttribute('title', oscuro ? 'Activar modo claro' : 'Activar modo oscuro');
+      try { localStorage.setItem('chatmod_tema', tema); } catch { /* Preferencia solo durante esta sesión. */ }
+    };
+
+    let temaGuardado: 'claro' | 'oscuro' = 'claro';
+    try { temaGuardado = localStorage.getItem('chatmod_tema') === 'oscuro' ? 'oscuro' : 'claro'; } catch { /* Usa tema claro. */ }
+    aplicarTema(temaGuardado);
+    botonTema.addEventListener('click', () => {
+      aplicarTema(document.documentElement.classList.contains('dark') ? 'claro' : 'oscuro');
+    });
+  }
+
+  function inicializarContraste() {
+    const boton = elemento<HTMLButtonElement>('wydovibe-contrast-toggle');
+    const icono = elemento<HTMLElement>('wydovibe-contrast-icon');
+    if (!boton) return;
+    let activo = false;
+    try { activo = localStorage.getItem('wydovibe_contraste_alto') === 'true'; } catch { /* Preferencia temporal. */ }
+    const aplicar = (valor: boolean, anunciar = true) => {
+      activo = valor;
+      document.documentElement.classList.toggle('high-contrast', activo);
+      boton.setAttribute('aria-pressed', String(activo));
+      boton.setAttribute('aria-label', activo ? 'Desactivar contraste alto' : 'Activar contraste alto');
+      boton.title = activo ? 'Desactivar contraste alto · Alt + Shift + C' : 'Activar contraste alto · Alt + Shift + C';
+      if (icono) icono.textContent = activo ? '◑' : '◐';
+      try { localStorage.setItem('wydovibe_contraste_alto', String(activo)); } catch { /* Preferencia temporal. */ }
+      if (anunciar) anunciarHerramienta(activo ? 'Contraste alto activado.' : 'Contraste alto desactivado.');
+    };
+    aplicar(activo, false);
+    boton.addEventListener('click', () => aplicar(!activo));
+    window.addEventListener('keydown', (event) => {
+      if (event.altKey && event.shiftKey && !event.ctrlKey && event.code === 'KeyC' && !estaEditandoTexto(event.target)) {
+        event.preventDefault(); aplicar(!activo);
+      }
+    });
+  }
+
+  function estaEditandoTexto(target: EventTarget | null): boolean {
+    return target instanceof HTMLElement && (target.isContentEditable || Boolean(target.closest('input, textarea, select, [contenteditable="true"]')));
+  }
+
+  // ==========================================
+  // BARRA LATERAL Y PREFERENCIAS DE ACCESIBILIDAD
+  // ==========================================
+
+  interface ResultadoVoz {
+    isFinal: boolean;
+    0?: { transcript?: string };
+  }
+  interface EventoResultadoVoz extends Event {
+    resultIndex: number;
+    results: ArrayLike<ResultadoVoz>;
+  }
+  interface EventoErrorVoz extends Event {
+    error: string;
+  }
+  interface ReconocimientoVoz {
+    lang: string;
+    continuous: boolean;
+    interimResults: boolean;
+    onstart: (() => void) | null;
+    onend: (() => void) | null;
+    onresult: ((event: EventoResultadoVoz) => void) | null;
+    onerror: ((event: EventoErrorVoz) => void) | null;
+    start(): void;
+    stop(): void;
+    abort(): void;
+  }
+  interface VentanaConVoz extends Window {
+    SpeechRecognition?: new () => ReconocimientoVoz;
+    webkitSpeechRecognition?: new () => ReconocimientoVoz;
+  }
+
+  type CampoDictado = HTMLInputElement | HTMLTextAreaElement;
+  const elemento = <T extends HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
+  const anunciarHerramienta = (mensaje: string) => {
+    const region = elemento<HTMLElement>('wydovibe-assist-status');
+    if (region) region.textContent = mensaje;
+  };
+
+  let ultimoCampoActivo: CampoDictado | null = null;
+  let campoDeDictado: CampoDictado | null = null;
+  let reconocimiento: ReconocimientoVoz | null = null;
+  let sugerenciasActivas = true;
+
+  function esCampoDeTexto(elementoFoco: EventTarget | null): elementoFoco is CampoDictado {
+    if (elementoFoco instanceof HTMLTextAreaElement) {
+      return !elementoFoco.disabled && !elementoFoco.readOnly;
+    }
+    if (elementoFoco instanceof HTMLInputElement) {
+      return ['text', 'search', 'email'].includes(elementoFoco.type) && !elementoFoco.disabled && !elementoFoco.readOnly;
+    }
+    return false;
+  }
+
+  document.addEventListener('focusin', (event) => {
+    const destino = event.target;
+    if (destino instanceof HTMLElement && destino.closest('#right-sidebar, #wydovibe-quechua-dialog')) return;
+    if (!esCampoDeTexto(destino)) return;
+    if (destino instanceof HTMLInputElement && (destino.type === 'search' || destino.hasAttribute('data-wydovibe-suggest'))) {
+      const indice = document.querySelectorAll<HTMLInputElement>('input[type=search], input[data-wydovibe-suggest]').length;
+      configurarCampoSugerencias(destino, indice);
+    }
+
+    // Si la persona cambia de campo mientras dicta, se detiene el reconocimiento
+    // anterior para evitar insertar la voz en un destino que ya no está usando.
+    if (reconocimiento && campoDeDictado !== destino) detenerDictado();
+    ultimoCampoActivo = destino;
+  });
+
+  function insertarEnCampo(campo: CampoDictado | null, texto: string): boolean {
+    if (!campo || !campo.isConnected || campo.disabled || campo.readOnly || !texto.trim()) return false;
+    const inicio = campo.selectionStart ?? campo.value.length;
+    const fin = campo.selectionEnd ?? campo.value.length;
+    const textoAnterior = campo.value.slice(0, inicio);
+    const separador = textoAnterior.length > 0 && !/\s$/.test(textoAnterior) ? ' ' : '';
+    campo.setRangeText(`${separador}${texto.trim()}`, inicio, fin, 'end');
+    campo.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+
+  function actualizarEstadoDictado(activo: boolean, mensaje: string) {
+    const boton = elemento<HTMLButtonElement>('wydovibe-dictation-toggle');
+    const icono = elemento<HTMLElement>('wydovibe-dictation-icon');
+    const etiqueta = elemento<HTMLElement>('wydovibe-dictation-label');
+    document.documentElement.dataset.dictating = String(activo);
+    boton?.setAttribute('aria-pressed', String(activo));
+    boton?.setAttribute('aria-label', activo ? 'Detener dictado por voz' : 'Iniciar dictado por voz');
+    boton?.setAttribute('title', activo ? 'Detener dictado · Escape' : 'Dictar en el campo seleccionado · Alt + Shift + V');
+    if (icono) icono.textContent = activo ? '⏹️' : '🎙️';
+    if (etiqueta) etiqueta.textContent = activo ? 'Detener' : 'Dictar';
+    anunciarHerramienta(mensaje);
+  }
+
+  function detenerDictado() {
+    if (!reconocimiento) return;
+    const actual = reconocimiento;
+    reconocimiento = null;
+    try { actual.stop(); } catch { /* Puede haberse detenido desde el navegador. */ }
+    campoDeDictado = null;
+    actualizarEstadoDictado(false, 'Dictado detenido. Puedes continuar escribiendo con el teclado.');
+  }
+
+  function iniciarDictado() {
+    if (reconocimiento) { detenerDictado(); return; }
+    const campo = ultimoCampoActivo;
+    if (!campo || !campo.isConnected || campo.disabled || campo.readOnly) {
+      mostrarMensajeUI('Primero selecciona un campo de texto, búsqueda o correo y después activa el dictado.', 'warning');
+      return;
+    }
+
+    const ventana = window as VentanaConVoz;
+    const ConstructorVoz = ventana.SpeechRecognition ?? ventana.webkitSpeechRecognition;
+    if (!ConstructorVoz) {
+      mostrarMensajeUI('Este navegador no ofrece dictado por voz. Puedes seguir usando el teclado y el diccionario.', 'warning');
+      return;
+    }
+
+    try {
+      const nuevo = new ConstructorVoz();
+      nuevo.lang = 'es-PE';
+      nuevo.continuous = false;
+      nuevo.interimResults = true;
+      campoDeDictado = campo;
+      reconocimiento = nuevo;
+      nuevo.onstart = () => actualizarEstadoDictado(true, 'Escuchando en español de Perú. El dictado no enviará el formulario.');
+      nuevo.onresult = (evento) => {
+        let textoFinal = '';
+        let textoParcial = '';
+        for (let indice = evento.resultIndex; indice < evento.results.length; indice += 1) {
+          const resultado = evento.results[indice];
+          const transcripcion = resultado?.[0]?.transcript ?? '';
+          if (resultado?.isFinal) textoFinal += transcripcion;
+          else textoParcial += transcripcion;
+        }
+        if (textoFinal.trim()) {
+          const insertado = insertarEnCampo(campoDeDictado, textoFinal);
+          anunciarHerramienta(insertado ? `Texto añadido: ${textoFinal.trim()}. Revisa el texto antes de enviarlo.` : 'No se pudo añadir el dictado. Vuelve a seleccionar el campo.');
+        } else if (textoParcial.trim()) {
+          anunciarHerramienta(`Escuchando: ${textoParcial.trim()}`);
+        }
+      };
+      nuevo.onerror = (evento) => {
+        const mensajes: Record<string, string> = {
+          'not-allowed': 'No se concedió permiso para usar el micrófono. Revisa los permisos del navegador.',
+          'service-not-allowed': 'El servicio de reconocimiento de voz no está permitido en este navegador.',
+          'no-speech': 'No se detectó voz. Puedes intentarlo de nuevo.',
+          'audio-capture': 'No se encontró un micrófono disponible.',
+          'language-not-supported': 'El navegador no admite este idioma de reconocimiento. Cambia a español o usa el diccionario.',
+          network: 'No se pudo conectar con el servicio de reconocimiento de voz.',
+        };
+        const mensaje = mensajes[evento.error] ?? 'No se pudo completar el dictado. Inténtalo nuevamente.';
+        actualizarEstadoDictado(false, mensaje);
+        mostrarMensajeUI(mensaje, 'error');
+      };
+      nuevo.onend = () => {
+        if (reconocimiento === nuevo) {
+          reconocimiento = null;
+          campoDeDictado = null;
+          actualizarEstadoDictado(false, 'Dictado finalizado. Revisa el texto antes de enviarlo.');
+        }
+      };
+      nuevo.start();
+    } catch (error) {
+      reconocimiento = null;
+      campoDeDictado = null;
+      actualizarEstadoDictado(false, 'No se pudo iniciar el micrófono.');
+      mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo iniciar el dictado.', 'error');
+    }
+  }
+
+  // Sugerencias locales: solo campos de búsqueda y campos explícitamente marcados.
+  // No se almacenan contraseñas, correos, mensajes, archivos ni datos enviados al servidor.
+  const CLAVE_SUGERENCIAS = 'wydovibe_sugerencias_campos_v1';
+  const CLAVE_SUGERENCIAS_ACTIVAS = 'wydovibe_sugerencias_activas';
+  type RegistroSugerencias = Record<string, string[]>;
+
+  function leerSugerencias(): RegistroSugerencias {
+    try {
+      const valor = localStorage.getItem(CLAVE_SUGERENCIAS);
+      return valor ? JSON.parse(valor) as RegistroSugerencias : {};
+    } catch { return {}; }
+  }
+
+  function claveCampoSugerencia(campo: HTMLInputElement): string {
+    return `${window.location.pathname}:${campo.id || campo.name || campo.placeholder || 'busqueda'}`;
+  }
+
+  function valorSugerible(valor: string): boolean {
+    const texto = valor.trim();
+    return texto.length >= 2 && texto.length <= 120 && !/@/.test(texto) && !/^https?:\/\//i.test(texto);
+  }
+
+  function guardarSugerencia(campo: HTMLInputElement) {
+    if (!sugerenciasActivas || !valorSugerible(campo.value)) return;
+    const datos = leerSugerencias();
+    const clave = claveCampoSugerencia(campo);
+    const valor = campo.value.trim();
+    datos[clave] = [valor, ...(datos[clave] ?? []).filter((anterior) => anterior.toLocaleLowerCase() !== valor.toLocaleLowerCase())].slice(0, 6);
+    try { localStorage.setItem(CLAVE_SUGERENCIAS, JSON.stringify(datos)); } catch { /* No afecta el uso normal de los formularios. */ }
+  }
+
+  function configurarCampoSugerencias(campo: HTMLInputElement, indice: number) {
+    if (!campo.dataset.wydovibeSuggestionList) {
+      const listaId = `wydovibe-suggestions-${indice}`;
+      const lista = document.createElement('datalist');
+      lista.id = listaId;
+      document.body.append(lista);
+      campo.dataset.wydovibeSuggestionList = listaId;
+    }
+    const lista = document.getElementById(campo.dataset.wydovibeSuggestionList);
+    if (!(lista instanceof HTMLDataListElement)) return;
+    lista.replaceChildren();
+    if (!sugerenciasActivas) {
+      campo.removeAttribute('list');
+      return;
+    }
+    campo.setAttribute('list', lista.id);
+    const datos = leerSugerencias();
+    for (const valor of datos[claveCampoSugerencia(campo)] ?? []) {
+      const opcion = document.createElement('option');
+      opcion.value = valor;
+      lista.append(opcion);
+    }
+    if (campo.dataset.wydovibeSuggestionBound !== 'true') {
+      campo.addEventListener('change', () => guardarSugerencia(campo));
+      campo.addEventListener('blur', () => guardarSugerencia(campo));
+      campo.dataset.wydovibeSuggestionBound = 'true';
+    }
+  }
+
+  function actualizarSugerencias() {
+    const boton = elemento<HTMLButtonElement>('wydovibe-suggestions-toggle');
+    boton?.setAttribute('aria-pressed', String(sugerenciasActivas));
+    boton?.setAttribute('aria-label', sugerenciasActivas ? 'Desactivar sugerencias de datos previos' : 'Activar sugerencias de datos previos');
+    boton?.setAttribute('title', sugerenciasActivas ? 'Sugerencias activadas en este dispositivo' : 'Sugerencias desactivadas');
+    const campos = document.querySelectorAll<HTMLInputElement>('input[type="search"], input[data-wydovibe-suggest]');
+    campos.forEach((campo, indice) => configurarCampoSugerencias(campo, indice));
+  }
+
+  function inicializarSugerencias() {
+    try { sugerenciasActivas = localStorage.getItem(CLAVE_SUGERENCIAS_ACTIVAS) !== 'false'; } catch { sugerenciasActivas = true; }
+    actualizarSugerencias();
+    elemento<HTMLButtonElement>('wydovibe-suggestions-toggle')?.addEventListener('click', () => {
+      sugerenciasActivas = !sugerenciasActivas;
+      try { localStorage.setItem(CLAVE_SUGERENCIAS_ACTIVAS, String(sugerenciasActivas)); } catch { /* Preferencia temporal. */ }
+      actualizarSugerencias();
+      anunciarHerramienta(sugerenciasActivas ? 'Sugerencias activadas. Los términos recientes se guardarán solo en este dispositivo.' : 'Sugerencias desactivadas. Los términos guardados se conservan en este dispositivo.');
+    });
+  }
+
+  // Diccionario local: las expresiones se insertan en el campo previamente enfocado.
+  function inicializarDiccionario() {
+    const dialogo = elemento<HTMLDialogElement>('wydovibe-quechua-dialog');
+    const busqueda = elemento<HTMLInputElement>('wydovibe-dictionary-search');
+    const resultados = elemento<HTMLElement>('wydovibe-dictionary-results');
+    const estado = elemento<HTMLElement>('wydovibe-dictionary-status');
+    const entradaTraduccion = elemento<HTMLTextAreaElement>('wydovibe-translate-input');
+    const salidaTraduccion = elemento<HTMLElement>('wydovibe-translate-output');
+    const coberturaTraduccion = elemento<HTMLElement>('wydovibe-translate-coverage');
+    const botonTraducir = elemento<HTMLButtonElement>('wydovibe-translate-button');
+    const botonInsertarTraduccion = elemento<HTMLButtonElement>('wydovibe-translate-insert');
+    let ultimaTraduccion = '';
+    if (!dialogo || !busqueda || !resultados || !estado) return;
+
+    const traducir = async () => {
+      if (!entradaTraduccion || !salidaTraduccion || !coberturaTraduccion) return;
+      const texto = entradaTraduccion.value.trim();
+      if (!texto) {
+        salidaTraduccion.textContent = 'Escribe una frase para traducir.';
+        coberturaTraduccion.textContent = 'No hay texto para procesar.';
+        if (botonInsertarTraduccion) botonInsertarTraduccion.disabled = true;
+        return;
+      }
+      if (botonTraducir) {
+        botonTraducir.disabled = true;
+        botonTraducir.textContent = 'Traduciendo…';
+      }
+      salidaTraduccion.textContent = 'Traduciendo al quechua…';
+      try {
+        const resultado = await traducirTextosQuechua([texto]);
+        if (!resultado.exitosas[0]) {
+          ultimaTraduccion = '';
+          salidaTraduccion.textContent = 'No se encontró una traducción local exacta y el motor automático no produjo un resultado fiable. El texto original se conserva.';
+          coberturaTraduccion.textContent = 'Prueba una frase registrada en el diccionario o consulta una persona hablante de quechua cusqueño.';
+          if (botonInsertarTraduccion) botonInsertarTraduccion.disabled = true;
+          estado.textContent = 'No se obtuvo una traducción fiable.';
+          mostrarMensajeUI('No se obtuvo una traducción fiable para esta frase.', 'warning');
+          return;
+        }
+        const traduccion = resultado.traducciones[0];
+        ultimaTraduccion = traduccion;
+        salidaTraduccion.textContent = traduccion;
+        coberturaTraduccion.textContent = 'Resultado del diccionario local o del motor automático. La variante y la gramática deben revisarse con una persona hablante antes de utilizarlo formalmente.';
+        if (botonInsertarTraduccion) botonInsertarTraduccion.disabled = !ultimaTraduccion;
+        estado.textContent = 'Traducción generada. Revisa el resultado.';
+      } catch (error) {
+        ultimaTraduccion = '';
+        salidaTraduccion.textContent = error instanceof Error ? error.message : 'No se pudo completar la traducción.';
+        coberturaTraduccion.textContent = 'Comprueba que el servicio local Apertium esté iniciado y vuelve a intentarlo.';
+        if (botonInsertarTraduccion) botonInsertarTraduccion.disabled = true;
+        estado.textContent = 'No se pudo traducir la frase.';
+        mostrarMensajeUI(salidaTraduccion.textContent, 'error');
+      } finally {
+        if (botonTraducir) {
+          botonTraducir.disabled = false;
+          botonTraducir.textContent = 'Traducir al quechua';
+        }
+      }
+    };
+    botonTraducir?.addEventListener('click', () => void traducir());
+    entradaTraduccion?.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); traducir(); }
+    });
+    botonInsertarTraduccion?.addEventListener('click', () => {
+      if (insertarEnCampo(ultimoCampoActivo, ultimaTraduccion)) {
+        mostrarMensajeUI('Traducción insertada. Revisa el texto antes de enviarlo.', 'success');
+        estado.textContent = 'Traducción insertada en el campo seleccionado.';
+      } else {
+        void navigator.clipboard?.writeText(ultimaTraduccion).then(() => mostrarMensajeUI('No había un campo activo. La traducción se copió al portapapeles.', 'info')).catch(() => mostrarMensajeUI('Selecciona primero un campo de texto en la página.', 'warning'));
+      }
+    });
+
+    const renderizar = () => {
+      resultados.replaceChildren();
+      const entradas = buscarEntradasQuechua(busqueda.value);
+      if (!entradas.length) {
+        const vacio = document.createElement('p');
+        vacio.className = 'wydovibe-dictionary-empty';
+        vacio.textContent = 'No encontramos coincidencias. Prueba con otra palabra o significado.';
+        resultados.append(vacio);
+        return;
+      }
+      for (const entrada of entradas) {
+        const tarjeta = document.createElement('article');
+        tarjeta.className = 'wydovibe-dictionary-entry';
+        const contenido = document.createElement('div');
+        const palabra = document.createElement('strong');
+        palabra.setAttribute('data-no-translate', 'true');
+        palabra.textContent = entrada.quechua;
+        const significado = document.createElement('p');
+        significado.textContent = entrada.espanol;
+        const categoria = document.createElement('small');
+        categoria.textContent = entrada.categoria;
+        contenido.append(palabra, significado, categoria);
+        if (entrada.estado) {
+          const estadoRevision = document.createElement('small');
+          estadoRevision.className = 'wydovibe-dictionary-review-state';
+          estadoRevision.textContent = entrada.estado === 'documentado'
+            ? 'Referencia en vocabulario pedagógico sureño'
+            : entrada.estado === 'adaptacion_por_validar'
+              ? 'Adaptación de interfaz pendiente de validación local'
+              : 'Forma del glosario base pendiente de validación local';
+          contenido.append(estadoRevision);
+        }
+        if (entrada.nota) {
+          const nota = document.createElement('p');
+          nota.textContent = entrada.nota;
+          contenido.append(nota);
+        }
+        const usar = document.createElement('button');
+        usar.type = 'button';
+        usar.textContent = 'Insertar';
+        usar.addEventListener('click', () => {
+          if (insertarEnCampo(ultimoCampoActivo, entrada.quechua)) {
+            estado.textContent = `${entrada.quechua} insertado en el campo seleccionado.`;
+            mostrarMensajeUI('Expresión insertada. Revisa el texto antes de enviarlo.', 'success');
+          } else if (navigator.clipboard?.writeText) {
+            void navigator.clipboard.writeText(entrada.quechua)
+              .then(() => {
+                estado.textContent = 'No había un campo activo. La expresión se copió al portapapeles.';
+                mostrarMensajeUI('No había un campo activo. Copiamos la expresión al portapapeles.', 'info');
+              })
+              .catch(() => mostrarMensajeUI('Selecciona primero un campo de texto para insertar la expresión.', 'warning'));
+          } else {
+            mostrarMensajeUI('Selecciona primero un campo de texto para insertar la expresión.', 'warning');
+          }
+        });
+        tarjeta.append(contenido, usar);
+        resultados.append(tarjeta);
+      }
+      estado.textContent = `${entradas.length} expresiones disponibles.`;
+    };
+
+    busqueda.addEventListener('input', renderizar);
+    elemento<HTMLButtonElement>('wydovibe-quechua-open')?.addEventListener('click', () => {
+      if (reconocimiento) detenerDictado();
+      renderizar();
+      if (!dialogo.open) dialogo.showModal();
+      window.setTimeout(() => busqueda.focus(), 40);
+    });
+    elemento<HTMLButtonElement>('wydovibe-dictionary-close')?.addEventListener('click', () => dialogo.close());
+    dialogo.addEventListener('click', (event) => { if (event.target === dialogo) dialogo.close(); });
+    renderizar();
+  }
+
+  function inicializarTraduccionPagina() {
+    const boton = elemento<HTMLButtonElement>('wydovibe-translate-page-toggle');
+    const icono = elemento<HTMLElement>('wydovibe-translate-page-icon');
+    const etiqueta = elemento<HTMLElement>('wydovibe-translate-page-label');
+    if (!boton) return;
+
+    type EstadoTexto = { original: string; traducido: string };
+    type ObjetivoTraduccion =
+      | { tipo: 'texto'; nodo: Text; original: string; prefijo: string; sufijo: string }
+      | { tipo: 'atributo'; nodo: HTMLElement; atributo: string; original: string };
+
+    const estadosTexto = new Map<Text, EstadoTexto>();
+    const estadosAtributos = new Map<HTMLElement, Map<string, EstadoTexto>>();
+    const pendientes = new Map<Node, Map<string, ObjetivoTraduccion>>();
+    const atributosTraducibles = ['placeholder', 'title', 'aria-label', 'alt', 'value'];
+    const atributosDeVisibilidad = [...atributosTraducibles, 'class', 'style', 'hidden', 'aria-hidden', 'open'];
+    const excluir = `input, textarea, ${SELECTOR_ESTRUCTURAL_NO_TRADUCIBLE}`;
+    const CLAVE_PREFERENCIA_IDIOMA = 'wydovibe_idioma_interfaz';
+    let activa = false;
+    let procesando = false;
+    let observador: MutationObserver | null = null;
+    let temporizador = 0;
+
+    const estaExcluido = (elementoHtml: Element | null): boolean =>
+      Boolean(elementoHtml?.closest(excluir));
+
+    const estaExcluidoParaAtributo = (nodo: HTMLElement, atributo: string): boolean => {
+      const exclusionesEstructurales = SELECTOR_ESTRUCTURAL_NO_TRADUCIBLE;
+      if (nodo.closest(exclusionesEstructurales)) return true;
+      if (atributo === 'value') {
+        return !(nodo instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(nodo.type));
+      }
+      if (nodo instanceof HTMLInputElement || nodo.matches('textarea, select')) {
+        return !['placeholder', 'title', 'aria-label'].includes(atributo);
+      }
+      return false;
+    };
+
+    // Evita gastar traducciones en pestañas, modales y secciones que están ocultas.
+    // Se revisa toda la cadena de ancestros porque el elemento puede estar oculto
+    // por una tarjeta o contenedor padre.
+    const estaVisible = (elementoHtml: Element | null): boolean => {
+      let actual = elementoHtml;
+      while (actual && actual !== document.documentElement) {
+        if (actual.hasAttribute('hidden') || actual.getAttribute('aria-hidden') === 'true') return false;
+        const estilo = window.getComputedStyle(actual);
+        if (
+          estilo.display === 'none' ||
+          estilo.visibility === 'hidden' ||
+          estilo.visibility === 'collapse' ||
+          estilo.contentVisibility === 'hidden' ||
+          Number(estilo.opacity) === 0
+        ) return false;
+        actual = actual.parentElement;
+      }
+      return true;
+    };
+
+    const textoValido = (texto: string): boolean => {
+      const limpio = texto.trim();
+      if (limpio.length < 1 || limpio.length > 4500 || !/\p{L}/u.test(limpio)) return false;
+      if (/^(?:https?:\/\/|www\.)\S+$/i.test(limpio)) return false;
+      if (/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(limpio)) return false;
+      return true;
+    };
+
+    const guardarPendiente = (objetivo: ObjetivoTraduccion) => {
+      const clave = objetivo.tipo === 'texto' ? 'texto' : objetivo.atributo;
+      let delNodo = pendientes.get(objetivo.nodo);
+      if (!delNodo) {
+        delNodo = new Map<string, ObjetivoTraduccion>();
+        pendientes.set(objetivo.nodo, delNodo);
+      }
+      delNodo.set(clave, objetivo);
+    };
+
+    const encolarTexto = (nodo: Text) => {
+      const padre = nodo.parentElement;
+      if (!padre || estaExcluido(padre) || !estaVisible(padre)) return;
+      const valorActual = nodo.data;
+      const estado = estadosTexto.get(nodo);
+      if (estado?.traducido && valorActual === estado.traducido) return;
+      const coincidencia = valorActual.match(/^(\s*)([\s\S]*?)(\s*)$/u);
+      if (!coincidencia) return;
+      const [, prefijo, contenido, sufijo] = coincidencia;
+      if (!textoValido(contenido)) return;
+      estadosTexto.set(nodo, { original: valorActual, traducido: '' });
+      guardarPendiente({ tipo: 'texto', nodo, original: contenido, prefijo, sufijo });
+    };
+
+    const encolarAtributo = (nodo: HTMLElement, atributo: string) => {
+      if (estaExcluidoParaAtributo(nodo, atributo) || !estaVisible(nodo) || !nodo.hasAttribute(atributo)) return;
+      const valorActual = nodo.getAttribute(atributo) ?? '';
+      let atributos = estadosAtributos.get(nodo);
+      const estado = atributos?.get(atributo);
+      if (estado?.traducido && valorActual === estado.traducido) return;
+      if (!textoValido(valorActual)) return;
+      if (!atributos) {
+        atributos = new Map<string, EstadoTexto>();
+        estadosAtributos.set(nodo, atributos);
+      }
+      atributos.set(atributo, { original: valorActual, traducido: '' });
+      guardarPendiente({ tipo: 'atributo', nodo, atributo, original: valorActual });
+    };
+
+    const recopilar = (raiz: Node) => {
+      if (raiz instanceof Text) {
+        encolarTexto(raiz);
+        return;
+      }
+      if (!(raiz instanceof Element) || !estaVisible(raiz)) return;
+
+      // Los controles no contienen texto traducible, pero sí pueden tener
+      // placeholders o etiquetas accesibles que deben localizarse.
+      const esControl = raiz.matches('input, textarea');
+      if (!estaExcluido(raiz) || esControl) {
+        const filtro: NodeFilter = {
+          acceptNode(nodo) {
+            const padre = nodo.parentElement;
+            return padre && !estaExcluido(padre) && estaVisible(padre) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          },
+        };
+        if (!esControl) {
+          const recorrido = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, filtro);
+          let nodoTexto: Node | null;
+          while ((nodoTexto = recorrido.nextNode())) {
+            if (nodoTexto instanceof Text) encolarTexto(nodoTexto);
+          }
+        }
+      }
+
+      const elementos = [raiz, ...Array.from(raiz.querySelectorAll<HTMLElement>('*'))];
+      for (const elementoHtml of elementos) {
+        for (const atributo of atributosTraducibles) encolarAtributo(elementoHtml, atributo);
+      }
+    };
+
+    const sincronizarBoton = (valor: boolean) => {
+      boton.setAttribute('aria-pressed', String(valor));
+      boton.setAttribute('aria-label', valor ? 'Volver a mostrar la pantalla en español' : 'Traducir toda la pantalla al quechua');
+      boton.title = valor ? 'Volver al español · Alt + Shift + Q' : 'Traducir toda la pantalla al quechua · Alt + Shift + Q';
+      if (icono) icono.textContent = valor ? 'ES' : 'QU';
+      if (etiqueta) etiqueta.textContent = valor ? 'Español' : 'Traducir';
+    };
+
+    const observar = () => {
+      if (!observador || !activa) return;
+      observador.observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: atributosDeVisibilidad,
+      });
+    };
+
+    const desactivar = (anunciar: boolean) => {
+      activa = false;
+      try { localStorage.setItem(CLAVE_PREFERENCIA_IDIOMA, 'es'); } catch { /* Preferencia temporal si el navegador bloquea almacenamiento. */ }
+      observador?.disconnect();
+      pendientes.clear();
+      window.clearTimeout(temporizador);
+
+      for (const [nodo, estado] of estadosTexto) {
+        if (nodo.isConnected && estado.traducido && nodo.data === estado.traducido) {
+          nodo.data = estado.original;
+        }
+      }
+      for (const [nodo, atributos] of estadosAtributos) {
+        if (!nodo.isConnected) continue;
+        for (const [atributo, estado] of atributos) {
+          if (estado.traducido && nodo.getAttribute(atributo) === estado.traducido) {
+            nodo.setAttribute(atributo, estado.original);
+          }
+        }
+      }
+      estadosTexto.clear();
+      estadosAtributos.clear();
+      document.documentElement.lang = 'es';
+      document.documentElement.classList.remove('quechua-page-active');
+      sincronizarBoton(false);
+      anunciarHerramienta('La pantalla volvió al español.');
+      if (anunciar) mostrarMensajeUI('La pantalla volvió al español.', 'success');
+    };
+
+    const procesarPendientes = async (mostrarResultado: boolean) => {
+      if (procesando || !activa) return;
+      procesando = true;
+      let totalTraducido = 0;
+      let totalOmitidos = 0;
+      try {
+        while (activa && pendientes.size > 0) {
+          const objetivos: ObjetivoTraduccion[] = [];
+          for (const [nodo, porTipo] of pendientes) {
+            for (const objetivo of porTipo.values()) objetivos.push(objetivo);
+            pendientes.delete(nodo);
+          }
+
+          for (let inicio = 0; inicio < objetivos.length; inicio += 40) {
+            if (!activa) break;
+            const lote = objetivos.slice(inicio, inicio + 40);
+            const textos = lote.map((objetivo) => objetivo.original);
+            const resultadoLote = await traducirTextosQuechua(textos);
+            if (!activa) break;
+
+            // Desconectar durante la escritura evita que el observador vuelva a traducir
+            // nuestras propias modificaciones.
+            observador?.disconnect();
+            try {
+              lote.forEach((objetivo, indice) => {
+                if (!resultadoLote.exitosas[indice]) {
+                  totalOmitidos += 1;
+                  return;
+                }
+                const traduccion = resultadoLote.traducciones[indice];
+                if (!traduccion) return;
+                if (objetivo.tipo === 'texto') {
+                  if (!objetivo.nodo.isConnected || !estaVisible(objetivo.nodo.parentElement)) return;
+                  const estado = estadosTexto.get(objetivo.nodo);
+                  const esperado = `${objetivo.prefijo}${objetivo.original}${objetivo.sufijo}`;
+                  if (!estado || objetivo.nodo.data !== esperado) return;
+                  const valorTraducido = `${objetivo.prefijo}${traduccion}${objetivo.sufijo}`;
+                  objetivo.nodo.data = valorTraducido;
+                  estadosTexto.set(objetivo.nodo, { original: esperado, traducido: valorTraducido });
+                } else {
+                  if (!objetivo.nodo.isConnected || !estaVisible(objetivo.nodo) || objetivo.nodo.getAttribute(objetivo.atributo) !== objetivo.original) return;
+                  objetivo.nodo.setAttribute(objetivo.atributo, traduccion);
+                  const atributos = estadosAtributos.get(objetivo.nodo) ?? new Map<string, EstadoTexto>();
+                  atributos.set(objetivo.atributo, { original: objetivo.original, traducido: traduccion });
+                  estadosAtributos.set(objetivo.nodo, atributos);
+                }
+                totalTraducido += 1;
+              });
+            } finally {
+              observar();
+            }
+          }
+        }
+        if (mostrarResultado && activa) {
+          if (totalOmitidos > 0) {
+            const mensaje =
+              `Traducción parcial: ${totalTraducido} textos se tradujeron y ${totalOmitidos} se conservaron en español porque no se obtuvo una salida fiable.`;
+
+            anunciarHerramienta(mensaje);
+            mostrarMensajeUI(
+              'La traducción fue parcial. Algunos textos permanecen en español porque el diccionario y Apertium no produjeron resultados fiables.',
+              'warning',
+            );
+          } else {
+            anunciarHerramienta(
+              `Traducción terminada. Se procesaron ${totalTraducido} textos y etiquetas visibles.`,
+            );
+            mostrarMensajeUI(
+              'La pantalla se tradujo al quechua. Revisa las adaptaciones importantes con una persona hablante de la variedad local.',
+              'success',
+            );
+          }
+        }
+      } catch (error) {
+        const mensaje = error instanceof Error ? error.message : 'No se pudo traducir la pantalla.';
+        desactivar(false);
+        mostrarMensajeUI(`No se pudo traducir la pantalla: ${mensaje}`, 'error');
+      } finally {
+        procesando = false;
+        if (activa && pendientes.size > 0) programarProcesamiento(false);
+      }
+    };
+
+    const programarProcesamiento = (mostrarResultado: boolean) => {
+      window.clearTimeout(temporizador);
+      temporizador = window.setTimeout(() => void procesarPendientes(mostrarResultado), 100);
+    };
+
+    const activar = (mostrarResultado: boolean) => {
+      if (activa) return;
+      activa = true;
+      try { localStorage.setItem(CLAVE_PREFERENCIA_IDIOMA, 'quz'); } catch { /* La traducción de esta página sigue disponible. */ }
+      document.documentElement.lang = 'quz';
+      document.documentElement.classList.add('quechua-page-active');
+      sincronizarBoton(true);
+      if (!observador) {
+        observador = new MutationObserver((mutaciones) => {
+          if (!activa) return;
+          for (const mutacion of mutaciones) {
+            if (mutacion.type === 'characterData' && mutacion.target instanceof Text) {
+              encolarTexto(mutacion.target);
+            } else if (mutacion.type === 'attributes' && mutacion.target instanceof HTMLElement && mutacion.attributeName) {
+              if (atributosTraducibles.includes(mutacion.attributeName)) {
+                encolarAtributo(mutacion.target, mutacion.attributeName);
+              } else {
+                // Una pestaña, menú o sección puede hacerse visible sin insertar nodos nuevos.
+                recopilar(mutacion.target);
+              }
+            } else if (mutacion.type === 'childList') {
+              mutacion.addedNodes.forEach(recopilar);
+            }
+          }
+          if (pendientes.size > 0) programarProcesamiento(false);
+        });
+      }
+      observar();
+      recopilar(document.body);
+      programarProcesamiento(mostrarResultado);
+      anunciarHerramienta('Traduciendo el contenido de esta pantalla al quechua…');
+    };
+
+    boton.addEventListener('click', () => {
+      if (activa) desactivar(true);
+      else activar(true);
+    });
+
+    // En diseños responsivos, una sección puede aparecer u ocultarse sin cambiar
+    // el DOM. Al redimensionar, se vuelve a examinar el contenido visible.
+    window.addEventListener('resize', () => {
+      if (!activa) return;
+      recopilar(document.body);
+      if (pendientes.size > 0) programarProcesamiento(false);
+    }, { passive: true });
+
+    let idiomaGuardado = 'es';
+    try { idiomaGuardado = localStorage.getItem(CLAVE_PREFERENCIA_IDIOMA) || 'es'; } catch { /* Inicia en español si no hay almacenamiento. */ }
+    sincronizarBoton(false);
+    if (idiomaGuardado === 'quz') activar(false);
+  }
+
+  function inicializarBarraHerramientas() {
+    const preferencias = multimodalFeedback.obtenerConfiguracion();
+    const sonido = elemento<HTMLButtonElement>('wydovibe-sound-toggle');
+    const vibracion = elemento<HTMLButtonElement>('wydovibe-haptic-toggle');
+    const voz = elemento<HTMLButtonElement>('wydovibe-spoken-toggle');
+    const sincronizarToggle = (boton: HTMLButtonElement | null, activo: boolean, activoLabel: string, apagadoLabel: string) => {
+      if (!boton) return;
+      boton.setAttribute('aria-pressed', String(activo));
+      boton.setAttribute('aria-label', activo ? apagadoLabel : activoLabel);
+      boton.setAttribute('title', activo ? apagadoLabel : activoLabel);
+    };
+
+    const iconoSonido = elemento<HTMLElement>('wydovibe-sound-icon');
+    const iconoVibracion = elemento<HTMLElement>('wydovibe-haptic-icon');
+    const iconoVoz = elemento<HTMLElement>('wydovibe-spoken-icon');
+    const aplicarSonido = (activo: boolean) => {
+      multimodalFeedback.configurarSonido(activo);
+      sincronizarToggle(sonido, activo, 'Activar sonidos de respuesta', 'Desactivar sonidos de respuesta');
+      if (iconoSonido) iconoSonido.textContent = activo ? '🔊' : '🔇';
+      anunciarHerramienta(activo ? 'Sonidos activados.' : 'Sonidos desactivados.');
+    };
+    const aplicarVibracion = (activo: boolean) => {
+      multimodalFeedback.configurarVibracion(activo);
+      sincronizarToggle(vibracion, activo, 'Activar vibración', 'Desactivar vibración');
+      if (iconoVibracion) iconoVibracion.textContent = activo ? '〰️' : '—';
+      anunciarHerramienta(activo ? 'Vibración activada.' : 'Vibración desactivada.');
+    };
+    const aplicarVoz = (activo: boolean) => {
+      multimodalFeedback.configurarVoz(activo);
+      sincronizarToggle(voz, activo, 'Activar respuestas habladas', 'Desactivar respuestas habladas');
+      if (iconoVoz) iconoVoz.textContent = activo ? '🗣️' : '🔈';
+      anunciarHerramienta(activo ? 'Las respuestas del sistema se leerán en voz alta.' : 'Las respuestas habladas están desactivadas.');
+    };
+
+    aplicarSonido(preferencias.sonido);
+    aplicarVibracion(preferencias.vibracion);
+    aplicarVoz(preferencias.voz);
+    window.addEventListener('wydovibe:preferences-changed', () => {
+      const actual = multimodalFeedback.obtenerConfiguracion();
+      sincronizarToggle(sonido, actual.sonido, 'Activar sonidos de respuesta', 'Desactivar sonidos de respuesta');
+      sincronizarToggle(vibracion, actual.vibracion, 'Activar vibración', 'Desactivar vibración');
+      sincronizarToggle(voz, actual.voz, 'Activar respuestas habladas', 'Desactivar respuestas habladas');
+      if (iconoSonido) iconoSonido.textContent = actual.sonido ? '🔊' : '🔇';
+      if (iconoVibracion) iconoVibracion.textContent = actual.vibracion ? '〰️' : '—';
+      if (iconoVoz) iconoVoz.textContent = actual.voz ? '🗣️' : '🔈';
+    });
+    sonido?.addEventListener('click', () => aplicarSonido(!multimodalFeedback.obtenerConfiguracion().sonido));
+    vibracion?.addEventListener('click', () => aplicarVibracion(!multimodalFeedback.obtenerConfiguracion().vibracion));
+    voz?.addEventListener('click', () => aplicarVoz(!multimodalFeedback.obtenerConfiguracion().voz));
+
+    elemento<HTMLButtonElement>('wydovibe-dictation-toggle')?.addEventListener('click', iniciarDictado);
+    const dialogoAtajos = elemento<HTMLDialogElement>('wydovibe-shortcuts-dialog');
+    const abrirAtajos = () => { if (dialogoAtajos && !dialogoAtajos.open) dialogoAtajos.showModal(); };
+    elemento<HTMLButtonElement>('wydovibe-shortcuts-open')?.addEventListener('click', abrirAtajos);
+    elemento<HTMLButtonElement>('wydovibe-shortcuts-close')?.addEventListener('click', () => dialogoAtajos?.close());
+    dialogoAtajos?.addEventListener('click', (event) => { if (event.target === dialogoAtajos) dialogoAtajos.close(); });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.repeat) return;
+      if (event.key === 'Escape' && reconocimiento) {
+        event.preventDefault(); detenerDictado(); return;
+      }
+      if (!event.altKey || !event.shiftKey || event.ctrlKey) return;
+      if (event.code === 'KeyV') {
+        event.preventDefault(); iniciarDictado(); return;
+      }
+      if (estaEditandoTexto(event.target)) return;
+      const acciones: Record<string, () => void> = {
+        KeyT: () => elemento<HTMLButtonElement>('wydovibe-theme-toggle')?.click(),
+        KeyQ: () => elemento<HTMLButtonElement>('wydovibe-translate-page-toggle')?.click(),
+        KeyD: () => elemento<HTMLButtonElement>('wydovibe-quechua-open')?.click(),
+        KeyK: abrirAtajos,
+      };
+      const accion = acciones[event.code];
+      if (accion) { event.preventDefault(); accion(); }
+    });
+
+    inicializarSugerencias();
+    inicializarDiccionario();
+    inicializarTraduccionPagina();
+
+    // Mejora la navegación cuando un campo nativo no supera la validación.
+    document.addEventListener('invalid', (event) => {
+      const campo = event.target;
+      if (!(campo instanceof HTMLElement)) return;
+      campo.setAttribute('aria-invalid', 'true');
+      window.requestAnimationFrame(() => campo.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      anunciarHerramienta('Hay un campo que necesita corrección. El foco se moverá al dato pendiente.');
+    }, true);
+    document.addEventListener('input', (event) => {
+      const campo = event.target;
+      if (campo instanceof HTMLInputElement || campo instanceof HTMLTextAreaElement || campo instanceof HTMLSelectElement) {
+        if (campo.checkValidity()) campo.removeAttribute('aria-invalid');
+      }
+    });
+    document.addEventListener('change', (event) => {
+      const campo = event.target;
+      if (campo instanceof HTMLInputElement || campo instanceof HTMLTextAreaElement || campo instanceof HTMLSelectElement) {
+        if (campo.checkValidity()) campo.removeAttribute('aria-invalid');
+      }
+    });
+  }
+
+  // Se inicializa en todas las rutas que usan el Layout base, públicas o privadas.
+  inicializarTema();
+  inicializarContraste();
+  inicializarBarraHerramientas();
+</script>

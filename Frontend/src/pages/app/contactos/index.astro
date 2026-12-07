@@ -1,0 +1,619 @@
+
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Contactos" active="contactos">
+  <section class="space-y-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-violet-600">
+          TU RED PERSONAL
+        </p>
+        <h1 class="mt-1 text-2xl font-black text-slate-900">
+          Contactos
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">
+          Encuentra personas y administra tus contactos.
+        </p>
+      </div>
+
+      <button type="button"
+        id="actualizar-contactos"
+        class="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-700"
+      >
+        Actualizar
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Mis contactos</p>
+        <p id="total-contactos" class="mt-2 text-3xl font-black text-slate-900">0</p>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Solicitudes recibidas</p>
+        <p id="total-recibidas" class="mt-2 text-3xl font-black text-violet-600">0</p>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Solicitudes enviadas</p>
+        <p id="total-enviadas" class="mt-2 text-3xl font-black text-slate-900">0</p>
+      </article>
+    </div>
+
+    <div class="flex flex-wrap gap-2 border-b border-slate-200" role="tablist" aria-label="Secciones de contactos">
+      <button id="tab-contactos" type="button" role="tab" aria-controls="panel-contactos" aria-selected="true" tabindex="0" data-tab="contactos" class="tab-button rounded-t-xl border-b-2 border-violet-600 px-4 py-3 text-sm font-bold text-violet-700">
+        Mis contactos
+      </button>
+
+      <button id="tab-buscar" type="button" role="tab" aria-controls="panel-buscar" aria-selected="false" tabindex="-1" data-tab="buscar" class="tab-button rounded-t-xl border-b-2 border-transparent px-4 py-3 text-sm font-extrabold text-slate-500">
+        Buscar personas
+      </button>
+
+      <button id="tab-recibidas" type="button" role="tab" aria-controls="panel-recibidas" aria-selected="false" tabindex="-1" data-tab="recibidas" class="tab-button rounded-t-xl border-b-2 border-transparent px-4 py-3 text-sm font-extrabold text-slate-500">
+        Recibidas
+      </button>
+
+      <button id="tab-enviadas" type="button" role="tab" aria-controls="panel-enviadas" aria-selected="false" tabindex="-1" data-tab="enviadas" class="tab-button rounded-t-xl border-b-2 border-transparent px-4 py-3 text-sm font-extrabold text-slate-500">
+        Enviadas
+      </button>
+    </div>
+
+    <div id="panel-contactos" class="space-y-4" role="tabpanel" aria-labelledby="tab-contactos" tabindex="0">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-800">Mis contactos</h3>
+      </div>
+      <div id="lista-contactos" data-user-content class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <p class="text-sm text-slate-400">Cargando contactos...</p>
+      </div>
+    </div>
+
+    <div id="panel-buscar" class="hidden space-y-4" role="tabpanel" aria-labelledby="tab-buscar" tabindex="0" hidden>
+      <div>
+        <h3 class="font-bold text-slate-800">Buscar personas</h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Busca por nombre completo o nombre de usuario.
+        </p>
+      </div>
+
+      <form id="form-buscar" class="flex flex-col gap-3 sm:flex-row">
+        <label class="sr-only" for="campo-busqueda">Buscar personas por nombre o nombre de usuario</label>
+        <input
+          id="campo-busqueda"
+          type="search"
+          minlength="2"
+          placeholder="Ejemplo: juan o juan123"
+          class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500"
+        />
+
+        <button
+          type="submit"
+          class="rounded-xl bg-violet-600 px-6 py-3 text-sm font-bold text-white hover:bg-violet-700"
+        >
+          Buscar
+        </button>
+      </form>
+
+      <div id="resultados-busqueda" data-user-content class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <p class="text-sm text-slate-400">
+          Escribe al menos 2 caracteres para buscar personas.
+        </p>
+      </div>
+    </div>
+
+    <div id="panel-recibidas" class="hidden space-y-4" role="tabpanel" aria-labelledby="tab-recibidas" tabindex="0" hidden>
+      <h3 class="font-bold text-slate-800">Solicitudes recibidas</h3>
+      <div id="lista-recibidas" data-user-content class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <p class="text-sm text-slate-400">Cargando solicitudes...</p>
+      </div>
+    </div>
+
+    <div id="panel-enviadas" class="hidden space-y-4" role="tabpanel" aria-labelledby="tab-enviadas" tabindex="0" hidden>
+      <h3 class="font-bold text-slate-800">Solicitudes enviadas</h3>
+      <div id="lista-enviadas" data-user-content class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <p class="text-sm text-slate-400">Cargando solicitudes...</p>
+      </div>
+    </div>
+
+    <p id="mensaje-global" class="hidden rounded-xl p-4 text-sm" role="status" aria-live="polite"></p>
+
+    <dialog id="dialog-reporte-contacto" class="w-[min(94vw,480px)] rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/50 dark:border-slate-700 dark:bg-slate-900">
+      <form id="form-reporte-contacto" class="space-y-4 p-6">
+        <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-extrabold uppercase tracking-widest text-violet-600">SEGURIDAD</p><h2 class="mt-1 text-xl font-black text-slate-900 dark:text-white">Reportar usuario</h2><p id="reporte-contacto-destino" class="mt-1 text-sm text-slate-500"></p></div><button type="button" id="cerrar-reporte-contacto" class="rounded-lg px-2 py-1 text-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar">×</button></div>
+        <input id="reporte-contacto-id" type="hidden" />
+        <label class="block"><span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Motivo</span><select id="reporte-contacto-motivo" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"><option value="spam">Spam</option><option value="acoso">Acoso</option><option value="contenido_inapropiado">Contenido inapropiado</option><option value="suplantacion">Suplantación de identidad</option><option value="otro">Otro</option></select></label>
+        <label class="block"><span class="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">Descripción (opcional)</span><textarea id="reporte-contacto-descripcion" rows="3" maxlength="5000" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white" placeholder="Explica qué ocurrió…"></textarea></label>
+        <p id="error-reporte-contacto" class="text-sm text-red-600" role="alert"></p>
+        <div class="flex justify-end gap-2"><button id="cancelar-reporte-contacto" type="button" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">Cancelar</button><button id="enviar-reporte-contacto" type="submit" class="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white">Enviar reporte</button></div>
+      </form>
+    </dialog>
+  </section>
+</AppLayout>
+
+<script>
+  import { confirmarAccion, mostrarMensajeUI } from '../../../services/ui-feedback.service';
+  import { contactosService } from '../../../services/api/contactos.service';
+  import { conversacionesService } from '../../../services/api/conversaciones.service';
+  import { seguridadService } from '../../../services/api/seguridad.service';
+  import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import type { MotivoReporte } from '../../../types/usuario.types';
+
+  import type {
+    Contacto,
+    SolicitudContacto,
+    SolicitudEnviada,
+    UsuarioContacto
+  } from '../../../types/contactos.types';
+
+  let contactos: Contacto[] = [];
+  let recibidas: SolicitudContacto[] = [];
+  let enviadas: SolicitudEnviada[] = [];
+  let resultados: UsuarioContacto[] = [];
+
+  let tabActual = 'contactos';
+
+  const obtenerElemento = <T extends HTMLElement>(id: string): T => {
+    const elemento = document.getElementById(id);
+
+    if (!elemento) {
+      throw new Error(`No se encontró el elemento ${id}`);
+    }
+
+    return elemento as T;
+  };
+
+  const escapar = (valor: unknown): string => {
+    return String(valor ?? '').replace(/[&<>"']/g, (caracter) => {
+      const entidades: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      };
+
+      return entidades[caracter];
+    });
+  };
+
+  const iniciales = (nombre: string): string => {
+    return nombre
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((parte) => parte.charAt(0).toUpperCase())
+      .join('') || 'U';
+  };
+
+  const avatar = (usuario: UsuarioContacto): string => {
+    if (usuario.foto_perfil) {
+      return `
+        <img
+          src="${escapar(usuario.foto_perfil)}"
+          alt="${escapar(usuario.nombre_completo)}"
+          class="h-12 w-12 rounded-full object-cover"
+        />
+      `;
+    }
+
+    return `
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-100 font-black text-violet-700">
+        ${escapar(iniciales(usuario.nombre_completo))}
+      </div>
+    `;
+  };
+
+  const mostrarMensaje = (mensaje: string, error = false): void => {
+    mostrarMensajeUI(mensaje, error ? 'error' : 'success');
+    const elemento = obtenerElemento<HTMLParagraphElement>('mensaje-global');
+
+    elemento.textContent = mensaje;
+    elemento.className = error
+      ? 'rounded-xl bg-red-50 p-4 text-sm font-medium text-red-700'
+      : 'rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-700';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    window.setTimeout(() => {
+      elemento.classList.add('hidden');
+    }, 4000);
+  };
+
+  const mostrarError = (error: unknown): string => {
+    if (error instanceof Error) {
+      return error.message;
+    }
+
+    return 'Ocurrió un error inesperado.';
+  };
+
+  function cambiarTab(tab: string): void {
+    tabActual = tab;
+
+    document.querySelectorAll<HTMLButtonElement>('.tab-button').forEach((boton) => {
+      const activo = boton.dataset.tab === tab;
+      boton.setAttribute('aria-selected', String(activo));
+      boton.tabIndex = activo ? 0 : -1;
+      boton.className = activo
+        ? 'tab-button rounded-t-xl border-b-2 border-violet-600 px-4 py-3 text-sm font-bold text-violet-700'
+        : 'tab-button rounded-t-xl border-b-2 border-transparent px-4 py-3 text-sm font-extrabold text-slate-500 hover:text-violet-600';
+    });
+
+    ['contactos', 'buscar', 'recibidas', 'enviadas'].forEach((nombre) => {
+      const panel = obtenerElemento(`panel-${nombre}`);
+      const oculto = nombre !== tab;
+      panel.classList.toggle('hidden', oculto);
+      panel.toggleAttribute('hidden', oculto);
+    });
+  }
+
+  function renderizarContadores(): void {
+    obtenerElemento('total-contactos').textContent = String(contactos.length);
+    obtenerElemento('total-recibidas').textContent = String(recibidas.length);
+    obtenerElemento('total-enviadas').textContent = String(enviadas.length);
+  }
+
+  function renderizarContactos(): void {
+    const contenedor = obtenerElemento('lista-contactos');
+
+    if (contactos.length === 0) {
+      contenedor.innerHTML = `
+        <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <p class="font-bold text-slate-700">Todavía no tienes contactos</p>
+          <p class="mt-2 text-sm text-slate-500">Busca personas y envíales una solicitud.</p>
+          <button type="button" data-action="ir-buscar" class="mt-4 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white">
+            Buscar personas
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    contenedor.innerHTML = contactos.map((contacto) => `
+      <article class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        ${avatar(contacto)}
+
+        <div class="min-w-0 flex-1">
+          <p class="truncate font-bold text-slate-800">
+            ${escapar(contacto.nombre_completo)}
+          </p>
+
+          <p class="truncate text-sm text-slate-500">
+            @${escapar(contacto.nombre_usuario)}
+          </p>
+
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button"
+              data-action="abrir-chat"
+              data-id="${escapar(contacto.id)}"
+              class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-700"
+            >
+              Enviar mensaje
+            </button>
+
+            <button type="button" data-action="bloquear" data-id="${escapar(contacto.id)}" class="rounded-lg px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50">Bloquear</button>
+            <button type="button" data-action="reportar" data-id="${escapar(contacto.id)}" data-nombre="${escapar(contacto.nombre_completo)}" class="rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Reportar</button>
+            <button type="button"
+              data-action="eliminar"
+              data-id="${escapar(contacto.id)}"
+              class="rounded-lg px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50"
+            >
+              Eliminar
+            </button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function renderizarResultados(): void {
+    const contenedor = obtenerElemento('resultados-busqueda');
+
+    if (resultados.length === 0) {
+      contenedor.innerHTML = `
+        <p class="col-span-full rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+          No se encontraron usuarios.
+        </p>
+      `;
+      return;
+    }
+
+    const idsContactos = new Set(contactos.map((c) => c.id));
+    const idsEnviados = new Set(enviadas.map((s) => s.usuario.id));
+    const idsRecibidos = new Set(recibidas.map((s) => s.usuario.id));
+
+    contenedor.innerHTML = resultados.map((usuario) => {
+      let boton = `
+        <button type="button"
+          data-action="enviar"
+          data-id="${escapar(usuario.id)}"
+          class="rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-700"
+        >
+          Agregar contacto
+        </button>
+      `;
+
+      if (idsContactos.has(usuario.id)) {
+        boton = '<span class="text-xs font-bold text-emerald-600">Ya son contactos</span>';
+      } else if (idsEnviados.has(usuario.id)) {
+        boton = '<span class="text-xs font-bold text-slate-500">Solicitud enviada</span>';
+      } else if (idsRecibidos.has(usuario.id)) {
+        boton = '<span class="text-xs font-bold text-violet-600">Tiene una solicitud para ti</span>';
+      }
+
+      return `
+        <article class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+          ${avatar(usuario)}
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-bold text-slate-800">${escapar(usuario.nombre_completo)}</p>
+            <p class="truncate text-sm text-slate-500">@${escapar(usuario.nombre_usuario)}</p>
+            <p class="mt-1 truncate text-xs text-slate-400">${escapar(usuario.biografia || '')}</p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">${boton}<button type="button" data-action="bloquear" data-id="${escapar(usuario.id)}" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50">Bloquear</button><button type="button" data-action="reportar" data-id="${escapar(usuario.id)}" data-nombre="${escapar(usuario.nombre_completo)}" class="rounded-xl px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Reportar</button></div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderizarRecibidas(): void {
+    const contenedor = obtenerElemento('lista-recibidas');
+
+    if (recibidas.length === 0) {
+      contenedor.innerHTML = '<p class="col-span-full text-sm text-slate-400">No tienes solicitudes pendientes.</p>';
+      return;
+    }
+
+    contenedor.innerHTML = recibidas.map((solicitud) => `
+      <article class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        ${avatar(solicitud.usuario)}
+        <div class="min-w-0 flex-1">
+          <p class="truncate font-bold text-slate-800">${escapar(solicitud.usuario.nombre_completo)}</p>
+          <p class="truncate text-sm text-slate-500">@${escapar(solicitud.usuario.nombre_usuario)}</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" data-action="aceptar" data-id="${escapar(solicitud.id)}" class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white">
+              Aceptar
+            </button>
+            <button type="button" data-action="rechazar" data-id="${escapar(solicitud.id)}" class="rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-600">
+              Rechazar
+            </button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function renderizarEnviadas(): void {
+    const contenedor = obtenerElemento('lista-enviadas');
+
+    if (enviadas.length === 0) {
+      contenedor.innerHTML = '<p class="col-span-full text-sm text-slate-400">No tienes solicitudes pendientes enviadas.</p>';
+      return;
+    }
+
+    contenedor.innerHTML = enviadas.map((solicitud) => `
+      <article class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        ${avatar(solicitud.usuario)}
+        <div class="min-w-0 flex-1">
+          <p class="truncate font-bold text-slate-800">${escapar(solicitud.usuario.nombre_completo)}</p>
+          <p class="truncate text-sm text-slate-500">@${escapar(solicitud.usuario.nombre_usuario)}</p>
+          <span class="mt-3 inline-block rounded-lg bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">
+            Pendiente de respuesta
+          </span>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  async function cargarDatos(): Promise<void> {
+    try {
+      const [lista, recibidasData, enviadasData] = await Promise.all([
+        contactosService.listar(),
+        contactosService.solicitudesRecibidas(),
+        contactosService.solicitudesEnviadas()
+      ]);
+
+      contactos = lista;
+      recibidas = recibidasData;
+      enviadas = enviadasData;
+
+      renderizarContadores();
+      renderizarContactos();
+      renderizarRecibidas();
+      renderizarEnviadas();
+      renderizarResultados();
+
+    } catch (error) {
+      mostrarMensaje(mostrarError(error), true);
+    }
+  }
+
+  async function buscarUsuarios(termino: string): Promise<void> {
+    const contenedor = obtenerElemento('resultados-busqueda');
+
+    if (termino.trim().length < 2) {
+      contenedor.innerHTML = '<p class="text-sm text-slate-400">Escribe al menos 2 caracteres.</p>';
+      return;
+    }
+
+    contenedor.innerHTML = '<p class="text-sm text-slate-400">Buscando personas...</p>';
+
+    try {
+      resultados = await contactosService.buscarUsuarios(termino);
+      renderizarResultados();
+    } catch (error) {
+      contenedor.innerHTML = '';
+      mostrarMensaje(mostrarError(error), true);
+    }
+  }
+
+  async function ejecutarAccion(
+    accion: string,
+    id: string
+  ): Promise<void> {
+    try {
+      switch (accion) {
+        case 'enviar':
+          await contactosService.enviarSolicitud(id);
+          mostrarMensaje('Solicitud de contacto enviada correctamente.');
+          break;
+
+        case 'aceptar':
+          await contactosService.aceptarSolicitud(id);
+          mostrarMensaje('Solicitud aceptada correctamente.');
+          break;
+
+        case 'rechazar':
+          await contactosService.rechazarSolicitud(id);
+          mostrarMensaje('Solicitud rechazada.');
+          break;
+
+        case 'abrir-chat': {
+          mostrarMensaje('Abriendo conversación...');
+
+          const respuesta = await conversacionesService.crearIndividual(id);
+
+          const conversacionId = respuesta.conversacion.id;
+
+          if (!conversacionId) {
+            throw new Error('No se recibió el identificador de la conversación.');
+          }
+
+          window.location.href =
+            `/app/mensajes/?conversacionId=${encodeURIComponent(conversacionId)}`;
+
+          return;
+        }
+
+        case 'bloquear':
+          if (!(await confirmarAccion('Al bloquear a esta persona dejará de poder enviarte mensajes privados o solicitudes. ¿Continuar?', { titulo: 'Bloquear usuario', confirmar: 'Bloquear', peligro: true }))) {
+            await multimodalFeedback.cancelar();
+            return;
+          }
+          await seguridadService.bloquear(id);
+          mostrarMensaje('Usuario bloqueado. Ya no podrá enviarte mensajes privados ni solicitudes.');
+          break;
+
+        case 'reportar': {
+          const contacto = [...contactos, ...resultados].find(item => item.id === id);
+          const dialogo = document.getElementById('dialog-reporte-contacto') as HTMLDialogElement;
+          (document.getElementById('reporte-contacto-id') as HTMLInputElement).value = id;
+          document.getElementById('reporte-contacto-destino')!.textContent = `Vas a reportar a ${contacto?.nombre_completo || 'este usuario'}.`;
+          (document.getElementById('reporte-contacto-descripcion') as HTMLTextAreaElement).value = '';
+          document.getElementById('error-reporte-contacto')!.textContent = '';
+          dialogo.showModal();
+          return;
+        }
+
+        case 'eliminar':
+          if (!(await confirmarAccion('¿Seguro que deseas eliminar este contacto?', { titulo: 'Eliminar contacto', confirmar: 'Eliminar', peligro: true }))) {
+            return;
+          }
+
+
+
+          await contactosService.eliminarContacto(id);
+          mostrarMensaje('Contacto eliminado correctamente.');
+          break;
+      }
+
+      await cargarDatos();
+
+    } catch (error) {
+      mostrarMensaje(mostrarError(error), true);
+    }
+  }
+
+  const pestañasContactos = [...document.querySelectorAll<HTMLButtonElement>('.tab-button')];
+  pestañasContactos.forEach((boton) => {
+    boton.addEventListener('click', () => cambiarTab(boton.dataset.tab || 'contactos'));
+    boton.addEventListener('keydown', (evento) => {
+      const indice = pestañasContactos.indexOf(boton);
+      let siguiente = indice;
+      if (evento.key === 'ArrowRight') siguiente = (indice + 1) % pestañasContactos.length;
+      else if (evento.key === 'ArrowLeft') siguiente = (indice - 1 + pestañasContactos.length) % pestañasContactos.length;
+      else if (evento.key === 'Home') siguiente = 0;
+      else if (evento.key === 'End') siguiente = pestañasContactos.length - 1;
+      else return;
+      evento.preventDefault();
+      const destino = pestañasContactos[siguiente];
+      cambiarTab(destino.dataset.tab || 'contactos');
+      destino.focus();
+    });
+  });
+
+  document.getElementById('form-buscar')?.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+
+    const termino = obtenerElemento<HTMLInputElement>('campo-busqueda').value;
+    await buscarUsuarios(termino);
+  });
+
+  document.getElementById('actualizar-contactos')?.addEventListener('click', cargarDatos);
+
+  const dialogoReporte = document.getElementById('dialog-reporte-contacto') as HTMLDialogElement;
+  const cerrarReporte = () => dialogoReporte.close();
+  document.getElementById('cerrar-reporte-contacto')?.addEventListener('click', cerrarReporte);
+  document.getElementById('cancelar-reporte-contacto')?.addEventListener('click', async () => {
+    cerrarReporte();
+    await multimodalFeedback.cancelar();
+  });
+  document.getElementById('form-reporte-contacto')?.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const id = (document.getElementById('reporte-contacto-id') as HTMLInputElement).value;
+    const boton = document.getElementById('enviar-reporte-contacto') as HTMLButtonElement;
+    boton.disabled = true;
+    boton.setAttribute('aria-busy', 'true');
+    try {
+      await multimodalFeedback.progresoIniciar();
+      await seguridadService.crearReporte({
+        usuarioReportadoId: id,
+        motivo: (document.getElementById('reporte-contacto-motivo') as HTMLSelectElement).value as MotivoReporte,
+        descripcion: (document.getElementById('reporte-contacto-descripcion') as HTMLTextAreaElement).value.trim() || undefined,
+      });
+      cerrarReporte();
+      mostrarMensaje('Reporte enviado correctamente. Puedes consultar su estado en Configuración → Mis reportes.');
+      await multimodalFeedback.exito();
+    } catch (error) {
+      document.getElementById('error-reporte-contacto')!.textContent = mostrarError(error);
+      await multimodalFeedback.error();
+    } finally { multimodalFeedback.detenerProgreso(); boton.disabled = false; boton.removeAttribute('aria-busy'); }
+  });
+
+  document.addEventListener('click', async (evento) => {
+    const objetivo = evento.target as HTMLElement;
+    const boton = objetivo.closest<HTMLButtonElement>('[data-action]');
+
+    if (!boton) return;
+
+    const accion = boton.dataset.action;
+
+    if (accion === 'ir-buscar') {
+      cambiarTab('buscar');
+      obtenerElemento<HTMLInputElement>('campo-busqueda').focus();
+      return;
+    }
+
+    const id = boton.dataset.id;
+
+    if (accion && id) {
+      if (boton.disabled) return;
+      boton.disabled = true;
+      boton.setAttribute('aria-busy', 'true');
+      try {
+        await ejecutarAccion(accion, id);
+      } finally {
+        // cargarDatos() puede reconstruir la lista; si el botón sigue en el DOM,
+        // restablecemos su estado para los flujos cancelados o los diálogos.
+        if (boton.isConnected) {
+          boton.disabled = false;
+          boton.removeAttribute('aria-busy');
+        }
+      }
+    }
+  });
+
+  cargarDatos();
+</script>

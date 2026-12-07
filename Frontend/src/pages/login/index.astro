@@ -2,13 +2,18 @@
 import AuthLayout from '../../layouts/AuthLayout.astro';
 ---
 
-<AuthLayout title="Iniciar sesión | ChatMod">
+<AuthLayout title="Iniciar sesión | Wydovibe">
+  <a href="/" class="auth-back-home auth-back-home-top" aria-label="Volver al inicio de Wydovibe">
+    <span aria-hidden="true">←</span>
+    Volver al inicio
+  </a>
+
   <div class="mb-7 text-center">
     <h1 class="text-2xl font-bold text-slate-900">
       ¡Bienvenido de nuevo!
     </h1>
     <p class="mt-2 text-sm text-slate-500">
-      Inicia sesión para continuar en ChatMod.
+      Inicia sesión para continuar en Wydovibe.
     </p>
   </div>
 
@@ -25,7 +30,7 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
         placeholder="ejemplo@correo.com"
         autocomplete="email"
         required
-        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
       />
     </div>
 
@@ -34,16 +39,21 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
         Contraseña
       </label>
 
-      <input
-        id="password"
-        name="password"
-        type="password"
-        placeholder="Ingresa tu contraseña"
-        autocomplete="current-password"
-        minlength="8"
-        required
-        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-      />
+      <div class="password-field">
+        <input
+          id="password"
+          name="password"
+          type="password"
+          placeholder="Ingresa tu contraseña"
+          autocomplete="current-password"
+          minlength="8"
+          required
+          class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+        />
+        <button id="toggle-password" class="password-toggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+          <svg class="password-eye-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+        </button>
+      </div>
     </div>
 
     <div
@@ -55,11 +65,12 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
     <button
       id="login-button"
       type="submit"
-      class="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+      class="w-full rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
     >
       Iniciar sesión
     </button>
   </form>
+
 
   <div class="my-6 flex items-center gap-3">
     <div class="h-px flex-1 bg-slate-200"></div>
@@ -72,7 +83,7 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
     <a
       id="registro-link"
       href="/registro/"
-      class="font-semibold text-indigo-600 hover:text-indigo-800"
+      class="font-semibold text-violet-600 hover:text-violet-800"
     >
       Regístrate
     </a>
@@ -89,6 +100,18 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
   const errorElement = document.getElementById('login-error') as HTMLDivElement;
   const button = document.getElementById('login-button') as HTMLButtonElement;
   const registroLink = document.getElementById('registro-link') as HTMLAnchorElement;
+  const togglePassword = document.getElementById('toggle-password') as HTMLButtonElement | null;
+
+  togglePassword?.addEventListener('click', () => {
+    const visible = passwordInput.type === 'password';
+    passwordInput.type = visible ? 'text' : 'password';
+    togglePassword.setAttribute('aria-pressed', String(visible));
+    togglePassword.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    togglePassword.title = visible ? 'Ocultar contraseña' : 'Mostrar contraseña';
+    togglePassword.innerHTML = visible
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16.7 16.7 0 0 1-3 3.6M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.4 6 9.5 6c1.4 0 2.7-.3 3.8-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+  });
 
   function obtenerDestino(): string {
     const params = new URLSearchParams(window.location.search);

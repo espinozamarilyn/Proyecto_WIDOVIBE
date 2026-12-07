@@ -1,0 +1,441 @@
+
+---
+interface Props {
+  texto?: string;
+}
+
+const {
+  texto = "Procesar operación"
+} = Astro.props;
+---
+
+<div class="multimodal-component" data-multimodal aria-labelledby="multimodal-title">
+  <h2 id="multimodal-title" class="multimodal-title">Banco de firmas multimodales</h2>
+
+  <p class="multimodal-description">
+    Prueba los cuatro estados del sistema mediante señales visuales,
+    sonoras y táctiles.
+  </p>
+
+  <div class="multimodal-actions">
+    <button type="button" data-action="exito" class="action-button success">
+      ✓ Éxito
+    </button>
+
+    <button type="button" data-action="error" class="action-button danger">
+      ✕ Error
+    </button>
+
+    <button type="button" data-action="cancelar" class="action-button cancel">
+      ↶ Cancelar
+    </button>
+
+    <button type="button" data-action="progreso" class="action-button progress">
+      ⟳ Progreso
+    </button>
+  </div>
+
+  <div class="multimodal-options">
+    <label>
+      <input type="checkbox" data-sound checked />
+      Activar sonido
+    </label>
+
+    <label>
+      <input type="checkbox" data-haptic checked />
+      Activar vibración
+    </label>
+  </div>
+
+  <div
+    class="multimodal-status"
+    data-status
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    Esperando una acción.
+  </div>
+
+  <p class="multimodal-help">
+    Para la prueba eyes-free, activa el sonido y la vibración.
+    Después puedes realizar las acciones sin mirar la pantalla.
+  </p>
+</div>
+
+<style>
+  .multimodal-component {
+    width: 100%;
+    max-width: 520px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+  }
+
+  .multimodal-title {
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .multimodal-description,
+  .multimodal-help {
+    font-size: 15px;
+    color: #64748b;
+    line-height: 1.6;
+  }
+
+  .multimodal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .action-button {
+    min-height: 52px;
+    padding: 12px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform 150ms ease;
+  }
+
+  .action-button:active {
+    transform: scale(0.97);
+  }
+
+  .action-button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 4px;
+  }
+
+  .success {
+    color: #166534;
+    background: #dcfce7;
+    border-color: #86efac;
+  }
+
+  .danger {
+    color: #991b1b;
+    background: #fee2e2;
+    border-color: #fca5a5;
+  }
+
+  .cancel {
+    color: #334155;
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+  }
+
+  .progress {
+    color: #1d4ed8;
+    background: #f3e8ff;
+    border-color: #93c5fd;
+  }
+
+  .multimodal-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .multimodal-options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .multimodal-options input {
+    width: 18px;
+    height: 18px;
+    accent-color: #7c3aed;
+  }
+
+  .multimodal-status {
+    min-height: 48px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .multimodal-status.success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .multimodal-status.error {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .multimodal-status.cancel {
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .multimodal-status.progress {
+    background: #f3e8ff;
+    color: #1d4ed8;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .multimodal-component *,
+    .multimodal-component *::before,
+    .multimodal-component *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .multimodal-component {
+      padding: 16px;
+    }
+
+    .multimodal-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  :global(.dark) .multimodal-component {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    border-color: var(--color-borde);
+  }
+  :global(.dark) .multimodal-description,
+  :global(.dark) .multimodal-help { color: var(--color-texto-secundario); }
+  :global(.dark) .multimodal-status { background: var(--color-superficie-secundaria); color: var(--color-texto); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-multimodal]').forEach((root) => {
+    const sonido = root.querySelector<HTMLInputElement>('[data-sound]');
+    const haptico = root.querySelector<HTMLInputElement>('[data-haptic]');
+    const estado = root.querySelector<HTMLElement>('[data-status]');
+
+    if (!sonido || !haptico || !estado) return;
+
+    let audio: AudioContext | null = null;
+    let intervalo: number | undefined;
+    let pasoProgreso = 0;
+    let secuencia = 0;
+
+    const botones = root.querySelectorAll<HTMLButtonElement>('[data-action]');
+
+    function detenerProgreso() {
+      window.clearInterval(intervalo);
+      intervalo = undefined;
+      pasoProgreso = 0;
+    }
+
+    function vibrar(patron: number[]) {
+      if (!haptico.checked) return;
+
+      if ('vibrate' in navigator) {
+        navigator.vibrate(patron);
+      }
+    }
+
+    function obtenerAudio(): AudioContext {
+      audio ??= new AudioContext();
+      return audio;
+    }
+
+    function reproducirTono(
+      frecuencia: number,
+      inicio: number,
+      duracion: number,
+      volumen: number,
+      tipo: OscillatorType = 'sine'
+    ) {
+      if (!audio) return;
+
+      const oscilador = audio.createOscillator();
+      const ganancia = audio.createGain();
+
+      oscilador.type = tipo;
+      oscilador.frequency.setValueAtTime(frecuencia, inicio);
+
+      ganancia.gain.setValueAtTime(0.0001, inicio);
+      ganancia.gain.exponentialRampToValueAtTime(
+        volumen,
+        inicio + 0.015
+      );
+      ganancia.gain.exponentialRampToValueAtTime(
+        0.0001,
+        inicio + duracion
+      );
+
+      oscilador.connect(ganancia);
+      ganancia.connect(audio.destination);
+
+      oscilador.start(inicio);
+      oscilador.stop(inicio + duracion + 0.02);
+    }
+
+    async function iniciarAudio() {
+      if (!sonido.checked) return null;
+
+      try {
+        const contexto = obtenerAudio();
+
+        if (contexto.state === 'suspended') {
+          await contexto.resume();
+        }
+
+        return contexto;
+      } catch (error) {
+        console.error('Error de audio:', error);
+        return null;
+      }
+    }
+
+
+
+async function firmaSonora(tipo: string) {
+  const contexto = await iniciarAudio();
+  if (!contexto) return;
+
+  const inicio = contexto.currentTime + 0.03;
+
+  switch (tipo) {
+    case 'success':
+      // ÉXITO: tres tonos ascendentes y claros
+      reproducirTono(523, inicio, 0.20, 0.65, 'sine');
+      reproducirTono(659, inicio + 0.22, 0.20, 0.65, 'sine');
+      reproducirTono(784, inicio + 0.44, 0.35, 0.70, 'sine');
+      break;
+
+    case 'error':
+    // ERROR: sonido de alerta grave y disonante
+    reproducirTono(440, inicio, 0.22, 0.65, 'square');
+    reproducirTono(311, inicio + 0.24, 0.28, 0.70, 'sawtooth');
+    reproducirTono(220, inicio + 0.54, 0.35, 0.70, 'triangle');
+    break;
+
+    case 'cancel':
+      // CANCELACIÓN: dos tonos suaves descendentes
+      reproducirTono(660, inicio, 0.16, 0.60, 'sine');
+      reproducirTono(440, inicio + 0.18, 0.20, 0.60, 'sine');
+      break;
+
+    case 'progreso':
+      // CARGA: pequeños pulsos más notorios
+      reproducirTono(600, inicio, 0.12, 0.45, 'triangle');
+      reproducirTono(800, inicio + 0.15, 0.12, 0.50, 'triangle');
+      break;
+  }
+}
+
+
+
+    function emitir(
+      tipo: string,
+      mensaje: string,
+      patron: number[]
+    ) {
+      detenerProgreso();
+      secuencia++;
+
+      estado.textContent = mensaje;
+      estado.className = `multimodal-status ${tipo}`;
+
+      void firmaSonora(tipo);
+      vibrar(patron);
+
+      root.dispatchEvent(
+        new CustomEvent('chatmod:multimodal', {
+          bubbles: true,
+          detail: { estado: tipo, mensaje }
+        })
+      );
+    }
+
+    botones.forEach((boton) => {
+      boton.addEventListener('click', () => {
+        const accion = boton.dataset.action;
+
+        switch (accion) {
+          case 'exito':
+            emitir(
+              'success',
+              'Éxito: la operación se completó correctamente.',
+              [40, 40, 40]
+            );
+            break;
+
+          case 'error':
+            emitir(
+              'error',
+              'Error: no se pudo completar la operación.',
+              [100, 50, 100, 50, 100]
+            );
+            break;
+
+          case 'cancelar':
+            emitir(
+              'cancel',
+              'Cancelación: la operación fue detenida.',
+              [70]
+            );
+            break;
+
+          case 'progreso':
+            secuencia++;
+            detenerProgreso();
+
+            estado.textContent = 'Progreso: procesando información...';
+            estado.className = 'multimodal-status progress';
+
+            void firmaSonora('progreso');
+            vibrar([25]);
+
+            let ciclos = 0;
+
+            intervalo = window.setInterval(() => {
+              ciclos++;
+
+              void firmaSonora('progreso');
+              vibrar([25]);
+
+              if (ciclos >= 5) {
+                detenerProgreso();
+                estado.textContent =
+                  'Progreso: carga de prueba finalizada.';
+                estado.className = 'multimodal-status success';
+              }
+            }, 600);
+
+            root.dispatchEvent(
+              new CustomEvent('chatmod:multimodal', {
+                bubbles: true,
+                detail: {
+                  estado: 'progress',
+                  mensaje: 'Procesando información'
+                }
+              })
+            );
+            break;
+        }
+      });
+    });
+
+    sonido.addEventListener('change', () => {
+      if (!sonido.checked) return;
+
+      void iniciarAudio();
+    });
+  });
+</script>

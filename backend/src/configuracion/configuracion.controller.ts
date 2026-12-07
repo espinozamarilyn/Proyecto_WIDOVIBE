@@ -11,6 +11,7 @@ import {
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 
 import { ConfiguracionService } from './configuracion.service';
+import { ConfiguracionSistemaService } from '../admin/configuracion-sistema.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 class ActualizarConfiguracionDto {
@@ -36,11 +37,21 @@ class ActualizarConfiguracionDto {
 export class ConfiguracionController {
   constructor(
     private readonly configuracionService: ConfiguracionService,
+    private readonly configuracionSistema: ConfiguracionSistemaService,
   ) {}
 
   @Get()
   obtener(@Req() req: any) {
     return this.configuracionService.obtener(req.user.id);
+  }
+
+  @Get('limites-operativos')
+  async obtenerLimitesOperativos() {
+    const limites = await this.configuracionSistema.obtener();
+    return {
+      tamanoMaximoArchivoMb: limites.tamanoMaximoArchivoMb,
+      maximoCaracteresMensaje: limites.maximoCaracteresMensaje,
+    };
   }
 
   @Patch()

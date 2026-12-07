@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { eliminarArchivosSubidos } from '../common/upload-cleanup';
 import { CrearCanalDto } from './dto/crear-canal.dto';
 import { ActualizarCanalDto } from './dto/actualizar-canal.dto';
 import { ConfigurarPermisosDto } from './dto/configurar-permisos.dto';
@@ -255,15 +256,7 @@ export class CanalesService {
     canalIdString: string,
     datos: ActualizarCanalDto,
   ) {
-    const usuarioId = this.convertirId(usuarioIdString);
     const canalId = this.convertirId(canalIdString);
-
-    const canal = await this.obtenerCanal(canalId);
-
-    await this.comprobarAdministracion(
-      usuarioId,
-      canal.comunidad_id,
-    );
 
     await this.verificarPermiso(
       usuarioIdString,
@@ -302,15 +295,7 @@ export class CanalesService {
     usuarioIdString: string,
     canalIdString: string,
   ) {
-    const usuarioId = this.convertirId(usuarioIdString);
     const canalId = this.convertirId(canalIdString);
-
-    const canal = await this.obtenerCanal(canalId);
-
-    await this.comprobarAdministracion(
-      usuarioId,
-      canal.comunidad_id,
-    );
 
     await this.verificarPermiso(
       usuarioIdString,
@@ -318,13 +303,37 @@ export class CanalesService {
       'puede_administrar',
     );
 
-    await this.prisma.canales_comunidad.delete({
+    const canal = await this.prisma.canales_comunidad.findUnique({
       where: { id: canalId },
+      include: {
+        mensajes: {
+          select: {
+            id: true,
+            archivos_adjuntos: { select: { ruta_archivo: true } },
+          },
+        },
+      },
+    });
+    if (!canal) throw new NotFoundException('Canal no encontrado');
+
+    const idsMensajes = canal.mensajes.map((mensaje) => mensaje.id);
+    const rutasArchivos = canal.mensajes.flatMap((mensaje) =>
+      mensaje.archivos_adjuntos.map((archivo) => archivo.ruta_archivo),
+    );
+
+    await this.prisma.$transaction(async (tx) => {
+      // Evita que la FK de reportes impida eliminar el historial del canal.
+      if (idsMensajes.length) {
+        await tx.reportes.updateMany({
+          where: { mensaje_reportado_id: { in: idsMensajes } },
+          data: { mensaje_reportado_id: null },
+        });
+      }
+      await tx.canales_comunidad.delete({ where: { id: canalId } });
     });
 
-    return {
-      mensaje: 'Canal eliminado correctamente',
-    };
+    eliminarArchivosSubidos(rutasArchivos);
+    return { mensaje: 'Canal eliminado correctamente', id: canalIdString };
   }
 
   async configurarPermisos(
@@ -332,28 +341,22 @@ export class CanalesService {
     canalIdString: string,
     datos: ConfigurarPermisosDto,
   ) {
-    const usuarioId = this.convertirId(usuarioIdString);
     const canalId = this.convertirId(canalIdString);
 
-    const canal = await this.obtenerCanal(canalId);
-
-    const actor = await this.comprobarAdministracion(
-      usuarioId,
-      canal.comunidad_id,
-    );
-
-    await this.verificarPermiso(
+    const { miembro: actor } = await this.verificarPermiso(
       usuarioIdString,
       canalIdString,
       'puede_administrar',
     );
 
+    // Solo el propietario del servidor puede cambiar la política del rol
+    // de propietario o la política global de administradores.
     if (
-      actor.rol === 'administrador' &&
-      datos.rol === 'propietario'
+      actor.rol !== 'propietario' &&
+      datos.rol !== 'miembro'
     ) {
       throw new ForbiddenException(
-        'Solo el propietario puede configurar sus permisos',
+        'Solo el propietario puede configurar permisos de administradores y propietarios',
       );
     }
 
@@ -383,6 +386,41 @@ export class CanalesService {
     return {
       canalId: permisos.canal_id.toString(),
       rol: permisos.rol,
+      puedeVer: permisos.puede_ver,
+      puedeEscribir: permisos.puede_escribir,
+      puedeAdjuntar: permisos.puede_adjuntar,
+      puedeAdministrar: permisos.puede_administrar,
+    };
+  }
+
+  async obtenerPermisosPorRol(
+    usuarioIdString: string,
+    canalIdString: string,
+    rol: string,
+  ) {
+    if (!['propietario', 'administrador', 'miembro'].includes(rol)) {
+      throw new BadRequestException('El rol indicado no es válido');
+    }
+
+    const { miembro: actor, canal } = await this.verificarPermiso(
+      usuarioIdString,
+      canalIdString,
+      'puede_administrar',
+    );
+
+    if (actor.rol !== 'propietario' && rol !== 'miembro') {
+      throw new ForbiddenException(
+        'Solo el propietario puede consultar la política de administradores y propietarios',
+      );
+    }
+
+    const permisos = await this.obtenerConfiguracionPermisos(
+      canal.id,
+      rol,
+    );
+
+    return {
+      rol,
       puedeVer: permisos.puede_ver,
       puedeEscribir: permisos.puede_escribir,
       puedeAdjuntar: permisos.puede_adjuntar,

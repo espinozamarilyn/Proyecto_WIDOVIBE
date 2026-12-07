@@ -1,0 +1,622 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Administración" active="administracion">
+  <section class="admin-page mx-auto max-w-[1600px] space-y-6" aria-labelledby="admin-title">
+    <header class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:p-6">
+      <div>
+        <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-violet-600 dark:text-violet-400">Centro de control</p>
+        <h1 id="admin-title" class="mt-1 text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">Panel de administración</h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-300">Gestiona cuentas, reportes, proyectos integrados y límites del servicio desde un solo lugar.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="admin-status" class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Acceso administrativo</span>
+        <button id="admin-refresh" type="button" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:text-slate-200 dark:hover:text-violet-300">Actualizar datos</button>
+      </div>
+    </header>
+
+    <nav class="admin-tabs flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Secciones de administración">
+      <button type="button" class="admin-tab is-active" data-tab="dashboard" aria-selected="true">Resumen</button>
+      <button type="button" class="admin-tab" data-tab="usuarios" aria-selected="false">Usuarios</button>
+      <button type="button" class="admin-tab" data-tab="reportes" aria-selected="false">Reportes</button>
+      <button type="button" class="admin-tab" data-tab="proyectos" aria-selected="false">Integraciones</button>
+      <button type="button" class="admin-tab" data-tab="limites" aria-selected="false">Límites</button>
+      <button type="button" class="admin-tab" data-tab="actividad" aria-selected="false">Actividad</button>
+    </nav>
+
+    <section id="panel-dashboard" class="admin-panel space-y-5" data-panel="dashboard" aria-labelledby="dashboard-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div><h2 id="dashboard-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Resumen del servicio</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Indicadores agregados. No se muestra el contenido general de las conversaciones.</p></div>
+        <label class="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">Periodo
+          <select id="dashboard-period" class="admin-input w-auto min-w-28"><option value="7d">Últimos 7 días</option><option value="30d" selected>Últimos 30 días</option><option value="90d">Últimos 90 días</option></select>
+        </label>
+      </div>
+      <div id="dashboard-error" class="hidden rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300" role="alert"></div>
+      <div id="dashboard-kpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite"><div class="admin-skeleton h-28"></div><div class="admin-skeleton h-28"></div><div class="admin-skeleton h-28"></div><div class="admin-skeleton h-28"></div></div>
+      <div class="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <article class="admin-card p-5"><div class="flex items-center justify-between gap-3"><div><h3 class="font-extrabold text-slate-900 dark:text-white">Actividad por día</h3><p class="text-xs text-slate-500 dark:text-slate-400">Mensajes guardados, conexiones y errores registrados</p></div><span class="rounded-lg bg-violet-50 px-2 py-1 text-xs font-bold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">Serie temporal</span></div><div id="dashboard-chart" class="mt-5 space-y-3" aria-label="Gráfico de actividad"></div><div class="mt-4 flex flex-wrap gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400"><span><i class="admin-legend bg-violet-500"></i>Mensajes</span><span><i class="admin-legend bg-cyan-500"></i>Conexiones</span><span><i class="admin-legend bg-rose-500"></i>Errores</span></div></article>
+        <article class="admin-card p-5"><h3 class="font-extrabold text-slate-900 dark:text-white">Moderación y proyectos</h3><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Estado actual de las colas administrativas</p><div id="dashboard-secondary" class="mt-4 space-y-3"></div></article>
+      </div>
+      <p id="dashboard-privacy-note" class="rounded-xl bg-slate-100 px-4 py-3 text-xs leading-5 text-slate-600 dark:bg-slate-800 dark:text-slate-300"></p>
+    </section>
+
+    <section id="panel-usuarios" class="admin-panel hidden space-y-5" data-panel="usuarios" aria-labelledby="usuarios-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 id="usuarios-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Gestión de usuarios</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Consulta cuentas y aplica estados administrativos con motivo registrado.</p></div><span id="users-total" class="rounded-full bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">0 cuentas</span></div>
+      <form id="users-search-form" class="admin-card flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
+        <label class="min-w-0 flex-1 text-xs font-bold text-slate-600 dark:text-slate-300">Buscar por nombre, usuario o correo<input id="users-search" class="admin-input mt-1" type="search" maxlength="120" placeholder="Ej. ana, @usuario o correo@dominio.com" /></label>
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Estado<select id="users-state" class="admin-input mt-1 min-w-40"><option value="">Todos</option><option value="activo">Activo</option><option value="suspendido">Suspendido</option><option value="bloqueado">Bloqueado</option></select></label>
+        <button class="admin-primary" type="submit">Buscar</button>
+      </form>
+      <div id="users-error" class="hidden admin-error" role="alert"></div>
+      <div class="admin-card overflow-hidden"><div class="overflow-x-auto"><table class="admin-table"><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Registro</th><th>Último acceso</th><th>Suspensión hasta</th><th class="text-right">Acciones</th></tr></thead><tbody id="users-table" data-user-content><tr><td colspan="8" class="py-10 text-center text-slate-400">Cargando usuarios…</td></tr></tbody></table></div><div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800"><p id="users-pagination-label" class="text-xs text-slate-500 dark:text-slate-400"></p><div class="flex gap-2"><button id="users-prev" class="admin-secondary" type="button">Anterior</button><button id="users-next" class="admin-secondary" type="button">Siguiente</button></div></div></div>
+    </section>
+
+    <section id="panel-reportes" class="admin-panel hidden space-y-5" data-panel="reportes" aria-labelledby="reportes-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 id="reportes-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Revisión de reportes</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Revisa el elemento denunciado y registra una decisión. No se carga el historial completo del chat.</p></div><label class="text-xs font-bold text-slate-600 dark:text-slate-300">Filtrar por estado<select id="reports-state" class="admin-input mt-1 min-w-40"><option value="">Todos</option><option value="pendiente">Pendientes</option><option value="en_revision">En revisión</option><option value="resuelto">Resueltos</option></select></label></div>
+      <div id="reports-error" class="hidden admin-error" role="alert"></div>
+      <div id="reports-list" data-user-content class="grid gap-4 xl:grid-cols-2"><div class="admin-skeleton h-48"></div><div class="admin-skeleton h-48"></div></div>
+      <div class="admin-card flex flex-wrap items-center justify-between gap-3 px-4 py-3"><p id="reports-pagination-label" class="text-xs text-slate-500 dark:text-slate-400" aria-live="polite"></p><div class="flex gap-2"><button id="reports-prev" class="admin-secondary" type="button" disabled>Anterior</button><button id="reports-next" class="admin-secondary" type="button" disabled>Siguiente</button></div></div>
+    </section>
+
+    <section id="panel-proyectos" class="admin-panel hidden space-y-5" data-panel="proyectos" aria-labelledby="proyectos-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 id="proyectos-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Proyectos integrados</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Registra las aplicaciones anfitrionas y administra sus credenciales y permisos. Las URLs de la aplicación externa son metadatos en v1; esta pantalla no prueba conectividad remota.</p></div><button id="project-toggle-form" type="button" class="admin-primary">＋ Registrar proyecto</button></div>
+      <form id="project-form" class="admin-card hidden space-y-4 p-5">
+        <input type="hidden" name="id" value="" />
+        <div class="flex items-center justify-between gap-3"><div><h3 id="project-form-title" class="font-extrabold text-slate-900 dark:text-white">Nuevo proyecto integrado</h3><p class="text-xs text-slate-500 dark:text-slate-400">El secreto de cliente se mostrará una sola vez después del registro.</p></div><button id="project-cancel-form" type="button" class="admin-secondary">Cerrar</button></div>
+        <div class="grid gap-3 md:grid-cols-2">
+          <label class="admin-label">Nombre del proyecto<input name="nombre" class="admin-input" required minlength="2" maxlength="120" placeholder="Aplicación anfitriona" /></label>
+          <label class="admin-label">Adaptador declarado (informativo)<select name="adaptadorPersistencia" class="admin-input"><option value="interno">Interno (Wydovibe)</option><option value="externo">Externo (referencial)</option></select></label>
+          <label class="admin-label md:col-span-2">Descripción<input name="descripcion" class="admin-input" maxlength="500" placeholder="Descripción breve (opcional)" /></label>
+          <label class="admin-label">API base de la aplicación externa (solo metadato en v1)<input name="urlBaseApi" type="url" class="admin-input" required maxlength="500" placeholder="http://localhost:4010/api" /></label>
+          <label class="admin-label">WebSocket de la aplicación externa (reservado; no se usa en v1)<input name="urlWebsocket" type="url" class="admin-input" required maxlength="500" placeholder="ws://localhost:4010" /></label>
+          <label class="admin-label md:col-span-2">Origen(es) permitido(s), separados por coma<input name="origenPermitido" type="text" inputmode="url" class="admin-input" required maxlength="500" placeholder="https://portal.empresa.com, https://www.portal.empresa.com" /><span class="admin-help">Puedes registrar más de un dominio frontend para producción y pruebas.</span></label>
+          <fieldset class="md:col-span-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <legend class="px-1 text-xs font-extrabold text-slate-700 dark:text-slate-200">Permisos de integración</legend>
+            <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">Una sola integración puede habilitar Chat, Comunidades y Meet. Concede únicamente los módulos y capacidades que utilizará el proyecto externo. Los datos se almacenan de forma aislada en Wydovibe.</p>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="session:create" checked required /> Crear sesiones externas</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="profile:read" /> Leer perfil externo</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="chat:read" checked /> Leer conversaciones</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="chat:write" checked /> Enviar mensajes</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="chat:reply" /> Responder desde la aplicación</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="community:read" /> Consultar comunidades y canales</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="community:write" /> Crear, unirse y escribir en comunidades</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="meet:read" /> Consultar reuniones</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="permisos" value="meet:write" /> Crear y participar en reuniones</label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="text-xs leading-5 text-amber-700 dark:text-amber-300">Usa HTTPS en producción. La API pública y el SDK de Wydovibe sirven los módulos autorizados. Las URL de API y WebSocket del proyecto externo son metadatos de integración; la API unificada de Wydovibe se configura en el backend externo.</p>
+        <div class="flex justify-end"><button id="project-submit" type="submit" class="admin-primary">Registrar proyecto</button></div>
+      </form>
+      <div id="project-credentials" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/30" role="alert"><div class="flex items-start justify-between gap-3"><div><h3 class="font-extrabold text-amber-900 dark:text-amber-200">Guarda estas credenciales ahora</h3><p id="project-credentials-note" class="mt-1 text-sm text-amber-800 dark:text-amber-300"></p></div><button id="project-credentials-close" type="button" class="text-xl font-bold text-amber-900 dark:text-amber-200" aria-label="Cerrar">×</button></div><div class="mt-3 grid gap-3 md:grid-cols-2"><label class="admin-label">Client ID<div class="flex gap-2"><input id="project-client-id" class="admin-input font-mono text-xs" readonly /><button data-copy="project-client-id" class="admin-secondary" type="button">Copiar</button></div></label><label class="admin-label">Client Secret<div class="flex gap-2"><input id="project-client-secret" class="admin-input font-mono text-xs" readonly /><button data-copy="project-client-secret" class="admin-secondary" type="button">Copiar</button></div></label></div></div>
+      <div id="projects-error" class="hidden admin-error" role="alert"></div>
+      <div id="projects-list" data-user-content class="grid gap-4 xl:grid-cols-2"><div class="admin-skeleton h-44"></div><div class="admin-skeleton h-44"></div></div>
+    </section>
+
+    <section id="panel-limites" class="admin-panel hidden space-y-5" data-panel="limites" aria-labelledby="limites-heading">
+      <div><h2 id="limites-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Límites operativos</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Los valores se guardan en el servidor y se aplican a las nuevas operaciones.</p></div>
+      <form id="limits-form" class="admin-card max-w-4xl space-y-5 p-5">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="admin-label">Tamaño máximo por archivo (MB)<input id="limit-file" class="admin-input" type="number" min="1" max="100" required /><span class="admin-help">Rango permitido: 1–100 MB. El proyecto mantiene 20 MB como valor inicial.</span></label>
+          <label class="admin-label">Caracteres máximos por mensaje<input id="limit-message" class="admin-input" type="number" min="100" max="10000" required /><span class="admin-help">Rango permitido: 100–10.000 caracteres.</span></label>
+          <label class="admin-label">Mensajes permitidos por minuto<input id="limit-rate" class="admin-input" type="number" min="1" max="300" required /><span class="admin-help">Límite agregado por remitente en los últimos 60 segundos.</span></label>
+          <label class="admin-label">Reuniones activas por usuario<input id="limit-meet" class="admin-input" type="number" min="1" max="20" required /><span class="admin-help">Cuenta reuniones creadas y participaciones activas.</span></label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800"><p id="limits-updated" class="text-xs text-slate-500 dark:text-slate-400">Cargando configuración…</p><button type="submit" class="admin-primary">Guardar límites</button></div>
+      </form>
+    </section>
+
+    <section id="panel-actividad" class="admin-panel hidden space-y-5" data-panel="actividad" aria-labelledby="actividad-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 id="actividad-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Actividad y trazabilidad</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Registro mínimo de acciones administrativas, conexiones y errores técnicos.</p></div><button id="activity-refresh" class="admin-secondary" type="button">Actualizar actividad</button></div>
+      <div id="activity-error" class="hidden admin-error" role="alert"></div>
+      <div class="admin-card overflow-hidden"><div class="overflow-x-auto"><table class="admin-table"><thead><tr><th>Fecha</th><th>Categoría</th><th>Nivel</th><th>Evento</th><th>Origen</th><th>Actor</th><th>Detalle</th></tr></thead><tbody id="activity-table" data-user-content><tr><td colspan="7" class="py-10 text-center text-slate-400">Cargando actividad…</td></tr></tbody></table></div></div>
+      <p class="text-xs leading-5 text-slate-500 dark:text-slate-400">Los registros no incluyen contraseñas, tokens ni cuerpos de mensajes. La actividad en tiempo real representa las conexiones registradas por esta instancia del backend.</p>
+    </section>
+  </section>
+</AppLayout>
+
+<style>
+  .admin-page { color: inherit; }
+  .admin-card { border: 1px solid rgb(226 232 240); border-radius: 1rem; background: white; box-shadow: 0 1px 2px #0f172a0a; }
+  :global(.dark) .admin-card { border-color: rgb(51 65 85); background: rgb(15 23 42); }
+  .admin-tab { flex: 0 0 auto; border-radius: .75rem; padding: .7rem 1rem; font-size: .8rem; font-weight: 800; color: #64748b; transition: .18s; }
+  .admin-tab:hover { background: #f1f5f9; color: #6d28d9; }
+  .admin-tab.is-active { background: #f3e8ff; color: #6d28d9; }
+  :global(.dark) .admin-tab { color: #cbd5e1; }
+  :global(.dark) .admin-tab:hover { background: #1e293b; color: #c4b5fd; }
+  :global(.dark) .admin-tab.is-active { background: #6d28d926; color: #c4b5fd; }
+  .admin-input { display: block; width: 100%; min-height: 42px; border: 1px solid #cbd5e1; border-radius: .7rem; background: white; padding: .6rem .75rem; color: #0f172a; font: inherit; font-size: .875rem; outline: none; }
+  .admin-input:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px #8b5cf626; }
+  :global(.dark) .admin-input { border-color: #475569; background: #0b1220; color: #f8fafc; }
+  .admin-primary, .admin-secondary { min-height: 42px; border-radius: .7rem; padding: .65rem 1rem; font-size: .8rem; font-weight: 800; transition: .18s; }
+  .admin-primary { background: #7c3aed; color: white; }
+  .admin-primary:hover { background: #6d28d9; }
+  .admin-primary:disabled, .admin-secondary:disabled { cursor: not-allowed; opacity: .5; }
+  .admin-secondary { border: 1px solid #cbd5e1; color: #475569; background: transparent; }
+  .admin-secondary:hover { border-color: #a78bfa; color: #6d28d9; }
+  :global(.dark) .admin-secondary { border-color: #475569; color: #e2e8f0; }
+  :global(.dark) .admin-secondary:hover { color: #c4b5fd; }
+  .admin-label { display: flex; flex-direction: column; gap: .45rem; color: #475569; font-size: .75rem; font-weight: 800; }
+  :global(.dark) .admin-label { color: #cbd5e1; }
+  .admin-help { color: #94a3b8; font-size: .7rem; font-weight: 500; line-height: 1.4; }
+  .admin-error { border: 1px solid #fecaca; border-radius: .8rem; background: #fef2f2; padding: .9rem 1rem; color: #b91c1c; font-size: .85rem; }
+  :global(.dark) .admin-error { border-color: #7f1d1d; background: #450a0a66; color: #fecaca; }
+  .admin-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .78rem; }
+  .admin-table th { white-space: nowrap; background: #f8fafc; padding: .85rem 1rem; color: #64748b; font-size: .68rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; }
+  .admin-table td { padding: .9rem 1rem; border-top: 1px solid #e2e8f0; color: #475569; vertical-align: middle; }
+  :global(.dark) .admin-table th { background: #111c30; color: #94a3b8; }
+  :global(.dark) .admin-table td { border-color: #334155; color: #cbd5e1; }
+  .admin-skeleton { border-radius: 1rem; background: linear-gradient(90deg,#e2e8f0 25%,#f8fafc 50%,#e2e8f0 75%); background-size: 200% 100%; animation: admin-shimmer 1.5s infinite; }
+  :global(.dark) .admin-skeleton { background: linear-gradient(90deg,#1e293b 25%,#334155 50%,#1e293b 75%); background-size: 200% 100%; }
+  @keyframes admin-shimmer { to { background-position: -200% 0; } }
+  .admin-kpi { min-height: 116px; border: 1px solid #e2e8f0; border-radius: 1rem; background: white; padding: 1rem; }
+  :global(.dark) .admin-kpi { border-color: #334155; background: #0f172a; }
+  .admin-kpi-label { color: #64748b; font-size: .72rem; font-weight: 800; }
+  :global(.dark) .admin-kpi-label { color: #94a3b8; }
+  .admin-kpi-value { margin-top: .45rem; color: #0f172a; font-size: 1.8rem; font-weight: 950; letter-spacing: -.04em; }
+  :global(.dark) .admin-kpi-value { color: #f8fafc; }
+  .admin-legend { display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; border-radius: 2px; }
+  .admin-bar-row { display: grid; grid-template-columns: 5.5rem minmax(0,1fr) 2.3rem; align-items: center; gap: .65rem; }
+  .admin-bar-track { display: flex; height: .48rem; overflow: hidden; gap: 2px; border-radius: 999px; background: #e2e8f0; }
+  :global(.dark) .admin-bar-track { background: #334155; }
+  .admin-bar { min-width: 0; border-radius: 999px; }
+  .admin-report, .admin-project { border: 1px solid #e2e8f0; border-radius: 1rem; background: white; padding: 1.1rem; }
+  :global(.dark) .admin-report, :global(.dark) .admin-project { border-color: #334155; background: #0f172a; }
+  .admin-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: .28rem .55rem; font-size: .66rem; font-weight: 900; }
+  .admin-badge.success { background: #dcfce7; color: #166534; }
+  .admin-badge.warning { background: #fef3c7; color: #92400e; }
+  .admin-badge.danger { background: #fee2e2; color: #991b1b; }
+  .admin-badge.neutral { background: #e2e8f0; color: #475569; }
+  :global(.dark) .admin-badge.success { background: #14532d66; color: #86efac; }
+  :global(.dark) .admin-badge.warning { background: #78350f66; color: #fde68a; }
+  :global(.dark) .admin-badge.danger { background: #7f1d1d66; color: #fca5a5; }
+  :global(.dark) .admin-badge.neutral { background: #334155; color: #cbd5e1; }
+  @media (prefers-reduced-motion: reduce) { .admin-skeleton { animation: none; } *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+</style>
+
+<script>
+  import { authService } from '../../../services/api/auth.service';
+  import { authGuard } from '../../../utils/auth.guard';
+  import { adminService } from '../../../services/api/admin.service';
+  import { confirmarAccion, mostrarMensajeUI } from '../../../services/ui-feedback.service';
+  import type {
+    ActividadAdmin, DashboardAdmin, EstadoCuentaAdmin, EstadoReporteAdmin,
+    LimitesOperativosAdmin, ProyectoIntegradoAdmin, ReporteAdmin, UsuarioAdmin,
+  } from '../../../types/admin.types';
+
+  type TabAdmin = 'dashboard' | 'usuarios' | 'reportes' | 'proyectos' | 'limites' | 'actividad';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
+    const element = document.getElementById(id);
+    if (!element) throw new Error(`No se encontró el elemento ${id}.`);
+    return element as T;
+  };
+  const seguro = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
+  const fecha = (value: string | Date | null | undefined): string => value ? new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—';
+  const fechaCorta = (value: string): string => new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: '2-digit' }).format(new Date(`${value}T12:00:00`));
+  const estadoCuenta = (estado: string): string => estado === 'activo' ? 'Activo' : estado === 'suspendido' ? 'Suspendido' : 'Bloqueado';
+  const claseEstado = (estado: string): string => estado === 'activo' || estado === 'resuelto' ? 'success' : estado === 'suspendido' || estado === 'en_revision' ? 'warning' : estado === 'bloqueado' ? 'danger' : 'neutral';
+  let tabActual: TabAdmin = 'dashboard';
+  let dashboardActual: DashboardAdmin | null = null;
+  let paginaUsuarios = 1;
+  let paginasUsuarios = 1;
+  let usuariosActuales: UsuarioAdmin[] = [];
+  let reportesActuales: ReporteAdmin[] = [];
+  let paginaReportes = 1;
+  let paginasReportes = 1;
+  let proyectosActuales: ProyectoIntegradoAdmin[] = [];
+  let actividadActual: ActividadAdmin[] = [];
+  let limitesActuales: LimitesOperativosAdmin | null = null;
+
+  function mostrarError(id: string, mensaje: string): void {
+    const contenedor = $(id);
+    contenedor.textContent = mensaje;
+    contenedor.classList.remove('hidden');
+  }
+  function ocultarError(id: string): void { $(id).classList.add('hidden'); }
+  function actualizarTab(tab: TabAdmin): void {
+    tabActual = tab;
+    document.querySelectorAll<HTMLButtonElement>('.admin-tab').forEach((boton) => {
+      const activo = boton.dataset.tab === tab;
+      boton.classList.toggle('is-active', activo);
+      boton.setAttribute('aria-selected', String(activo));
+    });
+    document.querySelectorAll<HTMLElement>('.admin-panel').forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.panel !== tab);
+    });
+    void cargarTab(tab);
+  }
+
+  async function cargarTab(tab: TabAdmin, forzar = false): Promise<void> {
+    if (tab === 'dashboard') await cargarDashboard();
+    if (tab === 'usuarios') await cargarUsuarios(forzar);
+    if (tab === 'reportes') await cargarReportes(false);
+    if (tab === 'proyectos') await cargarProyectos(forzar);
+    if (tab === 'limites') await cargarLimites(forzar);
+    if (tab === 'actividad') await cargarActividad(forzar);
+  }
+
+  function renderDashboard(datos: DashboardAdmin): void {
+    const r = datos.resumen;
+    const kpis = [
+      ['Usuarios registrados', r.usuariosTotales, `${r.usuariosActivos} activos`, '👥'],
+      ['Mensajes del periodo', r.mensajesPeriodo, 'Mensajes guardados', '✉'],
+      ['Conexiones actuales', r.conexionesActivas, `${r.usuariosConectados} usuarios conectados · esta instancia`, '⌁'],
+      ['Errores del periodo', r.erroresPeriodo, 'Errores HTTP 5xx registrados', '⚠'],
+      ['Comunidades', r.comunidadesTotales, `+${r.comunidadesNuevas} en el periodo`, '◎'],
+      ['Reuniones activas', r.reunionesActivas, `${r.reunionesPeriodo} creadas en el periodo`, '▣'],
+      ['Reportes pendientes', r.reportesPendientes, `${r.reportesEnRevision} en revisión`, '⚑'],
+      ['Proyectos integrados', r.proyectosActivos, `${r.proyectosTotales} registrados`, '⌘'],
+    ] as const;
+    $('dashboard-kpis').innerHTML = kpis.map(([label, value, detail, icon]) => `<article class="admin-kpi"><div class="flex items-center justify-between gap-2"><p class="admin-kpi-label">${seguro(label)}</p><span class="text-lg text-violet-500" aria-hidden="true">${icon}</span></div><p class="admin-kpi-value">${Number(value).toLocaleString('es-PE')}</p><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${seguro(detail)}</p></article>`).join('');
+    const maximo = Math.max(1, ...datos.serie.map((item) => item.mensajes + item.conexiones + item.errores));
+    const paso = datos.serie.length > 30 ? 3 : datos.serie.length > 14 ? 2 : 1;
+    const serieVisible = datos.serie.filter((_, index) => index % paso === 0 || index === datos.serie.length - 1);
+    $('dashboard-chart').innerHTML = serieVisible.map((item) => {
+      const total = item.mensajes + item.conexiones + item.errores;
+      const width = (value: number) => total === 0 ? 0 : (value / maximo) * 100;
+      return `<div class="admin-bar-row"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${fechaCorta(item.fecha)}</span><div class="admin-bar-track" title="${item.mensajes} mensajes, ${item.conexiones} conexiones y ${item.errores} errores"><span class="admin-bar bg-violet-500" style="width:${width(item.mensajes)}%"></span><span class="admin-bar bg-cyan-500" style="width:${width(item.conexiones)}%"></span><span class="admin-bar bg-rose-500" style="width:${width(item.errores)}%"></span></div><strong class="text-xs text-slate-500 dark:text-slate-400">${total}</strong></div>`;
+    }).join('') || '<p class="py-8 text-center text-sm text-slate-400">Todavía no hay eventos para este periodo.</p>';
+    $('dashboard-secondary').innerHTML = [
+      ['Cuentas suspendidas', r.usuariosSuspendidos, 'warning'],
+      ['Cuentas bloqueadas', r.usuariosBloqueados, 'danger'],
+      ['Reportes resueltos', r.reportesResueltos, 'success'],
+      ['Conexiones registradas en el periodo', r.conexionesPeriodo, 'neutral'],
+    ].map(([label, value, state]) => `<div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-3 dark:bg-slate-800"><span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${label}</span><span class="admin-badge ${state}">${Number(value).toLocaleString('es-PE')}</span></div>`).join('');
+    $('dashboard-privacy-note').textContent = datos.notaPrivacidad;
+  }
+
+  async function cargarDashboard(): Promise<void> {
+    const periodo = ($<HTMLSelectElement>('dashboard-period').value || '30d') as '7d' | '30d' | '90d';
+    $('dashboard-error').classList.add('hidden');
+    try {
+      const datos = await adminService.dashboard(periodo);
+      dashboardActual = datos;
+      renderDashboard(datos);
+    } catch (error) {
+      mostrarError('dashboard-error', error instanceof Error ? error.message : 'No se pudo cargar el resumen.');
+      if (!dashboardActual) $('dashboard-kpis').innerHTML = '<p class="col-span-full py-8 text-center text-sm text-slate-400">No se pudo obtener información del servicio.</p>';
+    }
+  }
+
+  function renderUsuarios(): void {
+    $('users-total').textContent = `${usuariosActuales.length} de ${$('users-pagination-label').dataset.total ?? '0'} cuentas`;
+    $('users-table').innerHTML = usuariosActuales.map((usuario) => {
+      const esAdmin = usuario.rol === 'administrador';
+      const acciones = usuario.estado === 'activo'
+        ? `<button type="button" data-user-action="suspendido" data-id="${seguro(usuario.id)}" class="admin-secondary" ${esAdmin ? 'disabled title="Las cuentas administradoras están protegidas"' : ''}>Suspender</button><button type="button" data-user-action="bloqueado" data-id="${seguro(usuario.id)}" class="admin-secondary !border-red-200 !text-red-600" ${esAdmin ? 'disabled title="Las cuentas administradoras están protegidas"' : ''}>Bloquear</button>`
+        : `<button type="button" data-user-action="activo" data-id="${seguro(usuario.id)}" class="admin-secondary" ${esAdmin ? 'disabled' : ''}>Reactivar</button>`;
+      return `<tr><td><div class="flex min-w-48 items-center gap-2.5"><div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-xs font-black text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">${usuario.foto_perfil ? `<img src="${seguro(usuario.foto_perfil)}" alt="" class="h-full w-full object-cover" />` : seguro(usuario.nombre_completo.split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase())}</div><div><p class="font-bold text-slate-900 dark:text-white">${seguro(usuario.nombre_completo)}</p><p class="text-xs text-slate-400">@${seguro(usuario.nombre_usuario)}</p></div></div></td><td>${seguro(usuario.correo)}</td><td>${esAdmin ? '<span class="admin-badge neutral">Administrador</span>' : 'Usuario'}</td><td><span class="admin-badge ${claseEstado(usuario.estado)}">${estadoCuenta(usuario.estado)}</span></td><td>${fecha(usuario.creado_en)}</td><td>${fecha(usuario.ultimo_acceso)}</td><td>${usuario.estado === 'suspendido' ? fecha(usuario.suspendido_hasta) : '—'}</td><td><div class="flex justify-end gap-1.5">${acciones}</div></td></tr>`;
+    }).join('') || '<tr><td colspan="8" class="py-10 text-center text-slate-400">No se encontraron cuentas con estos criterios.</td></tr>';
+    $('users-prev').toggleAttribute('disabled', paginaUsuarios <= 1);
+    $('users-next').toggleAttribute('disabled', paginaUsuarios >= paginasUsuarios);
+  }
+
+  async function cargarUsuarios(reset = false): Promise<void> {
+    if (reset) paginaUsuarios = 1;
+    ocultarError('users-error');
+    $('users-table').innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Cargando cuentas…</td></tr>';
+    try {
+      const datos = await adminService.usuarios({ pagina: paginaUsuarios, limite: 20, busqueda: $('users-search').value, estado: $<HTMLSelectElement>('users-state').value as EstadoCuentaAdmin | '' });
+      if (paginaUsuarios > datos.paginas && datos.paginas >= 1) {
+        paginaUsuarios = datos.paginas;
+        await cargarUsuarios(false);
+        return;
+      }
+      usuariosActuales = datos.usuarios;
+      paginaUsuarios = datos.pagina;
+      paginasUsuarios = datos.paginas;
+      $('users-pagination-label').textContent = `Página ${datos.pagina} de ${datos.paginas} · ${datos.total} resultados`;
+      $('users-pagination-label').dataset.total = String(datos.total);
+      $('users-total').textContent = `${datos.total.toLocaleString('es-PE')} cuentas`;
+      renderUsuarios();
+    } catch (error) {
+      mostrarError('users-error', error instanceof Error ? error.message : 'No se pudieron cargar las cuentas.');
+      $('users-table').innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">No fue posible consultar los usuarios.</td></tr>';
+    }
+  }
+
+  async function solicitarTexto(titulo: string, descripcion: string, etiqueta: string, minimo = 5): Promise<string | null> {
+    return new Promise((resolve) => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'wydovibe-confirm-native';
+      const contenido = document.createElement('form');
+      contenido.method = 'dialog';
+      contenido.className = 'wydovibe-confirm-dialog w-[min(92vw,34rem)]';
+      const heading = document.createElement('h2'); heading.className = 'wydovibe-confirm-title'; heading.textContent = titulo;
+      const texto = document.createElement('p'); texto.className = 'wydovibe-confirm-message'; texto.textContent = descripcion;
+      const label = document.createElement('label'); label.className = 'mt-4 block text-left text-xs font-bold text-slate-600 dark:text-slate-300'; label.textContent = etiqueta;
+      const input = document.createElement('textarea'); input.className = 'mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white'; input.rows = 4; input.required = true; input.minLength = minimo; input.maxLength = 500; input.placeholder = 'Escribe un motivo claro…';
+      label.append(input);
+      const actions = document.createElement('div'); actions.className = 'wydovibe-confirm-actions mt-4';
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'wydovibe-confirm-cancel'; cancel.textContent = 'Cancelar';
+      const accept = document.createElement('button'); accept.type = 'submit'; accept.className = 'wydovibe-confirm-accept is-danger'; accept.textContent = 'Guardar';
+      actions.append(cancel, accept); contenido.append(heading, texto, label, actions); dialog.append(contenido); document.body.append(dialog);
+      const finish = (value: string | null) => { if (dialog.open) dialog.close(); dialog.remove(); resolve(value); };
+      cancel.addEventListener('click', () => finish(null));
+      input.addEventListener('input', () => input.setCustomValidity(''));
+      contenido.addEventListener('submit', (event) => { event.preventDefault(); const value = input.value.trim(); if (value.length < minimo) { input.setCustomValidity(`Escribe al menos ${minimo} caracteres.`); input.reportValidity(); return; } finish(value); });
+      dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(null); });
+      dialog.showModal(); input.focus();
+    });
+  }
+
+  async function solicitarDatosEstado(titulo: string, incluirDuracion: boolean): Promise<{ motivo: string; duracionDias?: number } | null> {
+    return new Promise((resolve) => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'wydovibe-confirm-native';
+      const form = document.createElement('form'); form.method = 'dialog'; form.className = 'wydovibe-confirm-dialog w-[min(92vw,34rem)]';
+      const heading = document.createElement('h2'); heading.className = 'wydovibe-confirm-title'; heading.textContent = titulo;
+      const description = document.createElement('p'); description.className = 'wydovibe-confirm-message'; description.textContent = 'La acción quedará registrada en la auditoría y se notificará al usuario según sus preferencias.';
+      const reasonLabel = document.createElement('label'); reasonLabel.className = 'mt-4 block text-left text-xs font-bold text-slate-600 dark:text-slate-300'; reasonLabel.textContent = 'Motivo administrativo';
+      const reason = document.createElement('textarea'); reason.className = 'mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white'; reason.rows = 3; reason.required = true; reason.minLength = 5; reason.maxLength = 500; reason.placeholder = 'Explica brevemente el motivo…'; reasonLabel.append(reason);
+      let days: HTMLInputElement | null = null;
+      if (incluirDuracion) {
+        const daysLabel = document.createElement('label'); daysLabel.className = 'mt-3 block text-left text-xs font-bold text-slate-600 dark:text-slate-300'; daysLabel.textContent = 'Duración de la suspensión (días)';
+        days = document.createElement('input'); days.type = 'number'; days.min = '1'; days.max = '365'; days.value = '7'; days.required = true; days.className = 'mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white'; daysLabel.append(days); form.append(heading, description, reasonLabel, daysLabel);
+      } else form.append(heading, description, reasonLabel);
+      const actions = document.createElement('div'); actions.className = 'wydovibe-confirm-actions mt-4';
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'wydovibe-confirm-cancel'; cancel.textContent = 'Cancelar';
+      const accept = document.createElement('button'); accept.type = 'submit'; accept.className = 'wydovibe-confirm-accept is-danger'; accept.textContent = 'Aplicar cambio'; actions.append(cancel, accept); form.append(actions); dialog.append(form); document.body.append(dialog);
+      const finish = (value: { motivo: string; duracionDias?: number } | null) => { if (dialog.open) dialog.close(); dialog.remove(); resolve(value); };
+      cancel.addEventListener('click', () => finish(null));
+      reason.addEventListener('input', () => reason.setCustomValidity(''));
+      days?.addEventListener('input', () => days?.setCustomValidity(''));
+      form.addEventListener('submit', (event) => { event.preventDefault(); if (reason.value.trim().length < 5) { reason.setCustomValidity('El motivo debe tener al menos 5 caracteres.'); reason.reportValidity(); return; } const parsed = days ? Number(days.value) : undefined; if (days && (!Number.isInteger(parsed) || parsed! < 1 || parsed! > 365)) { days.setCustomValidity('La duración debe estar entre 1 y 365 días.'); days.reportValidity(); return; } finish({ motivo: reason.value.trim(), ...(parsed ? { duracionDias: parsed } : {}) }); });
+      dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(null); });
+      dialog.showModal(); reason.focus();
+    });
+  }
+
+  async function cambiarEstadoUsuario(id: string, estado: EstadoCuentaAdmin): Promise<void> {
+    const datos = await solicitarDatosEstado(estado === 'activo' ? 'Reactivar cuenta' : estado === 'suspendido' ? 'Suspender temporalmente cuenta' : 'Bloquear cuenta', estado === 'suspendido');
+    if (!datos) return;
+    try {
+      await adminService.actualizarEstadoUsuario(id, estado, datos.motivo, datos.duracionDias);
+      mostrarMensajeUI('El estado de la cuenta se actualizó correctamente.', 'success');
+      await Promise.all([cargarUsuarios(), cargarDashboard()]);
+    } catch (error) { mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo actualizar la cuenta.', 'error'); }
+  }
+
+  function renderReportes(): void {
+    $('reports-list').innerHTML = reportesActuales.map((reporte) => {
+      const mensaje = reporte.mensajeReportado;
+      const elemento = mensaje ? `<div class="mt-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs font-black uppercase tracking-wide text-slate-400">Mensaje denunciado · ${seguro(mensaje.id)}</p><p class="mt-1 whitespace-pre-wrap break-words text-sm text-slate-800 dark:text-slate-100">${seguro(mensaje.contenido || (mensaje.eliminado ? 'El mensaje fue eliminado.' : 'Sin contenido textual.'))}</p><p class="mt-2 text-xs text-slate-500 dark:text-slate-400">${seguro(mensaje.remitente?.nombreCompleto || 'Remitente')} · ${fecha(mensaje.creadoEn)}</p>${mensaje.canal ? `<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Canal: ${seguro(mensaje.canal.nombre)} · Comunidad: ${seguro(mensaje.canal.comunidad.nombre)}</p>` : ''}</div>` : '';
+      const usuario = reporte.usuarioReportado ? `<p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Cuenta reportada: <strong>${seguro(reporte.usuarioReportado.nombreCompleto)}</strong> (@${seguro(reporte.usuarioReportado.nombreUsuario)}) · ${seguro(estadoCuenta(reporte.usuarioReportado.estado))}</p>` : '';
+      const acciones = reporte.estado === 'resuelto' ? `<div class="mt-4 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200"><strong>Resolución:</strong> ${seguro(reporte.resolucion || 'Sin detalle')}</div>` : `<div class="mt-4 flex flex-wrap gap-2"><button type="button" data-report-action="en_revision" data-id="${seguro(reporte.id)}" class="admin-secondary">Marcar en revisión</button><button type="button" data-report-action="resuelto" data-id="${seguro(reporte.id)}" class="admin-primary">Resolver reporte</button>${reporte.estado !== 'pendiente' ? `<button type="button" data-report-action="pendiente" data-id="${seguro(reporte.id)}" class="admin-secondary">Volver a pendiente</button>` : ''}</div>`;
+      return `<article class="admin-report"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-wider text-violet-600 dark:text-violet-400">Reporte #${seguro(reporte.id)}</p><h3 class="mt-1 font-extrabold text-slate-900 dark:text-white">${seguro(reporte.motivo.replace(/_/g, ' '))}</h3></div><span class="admin-badge ${claseEstado(reporte.estado)}">${reporte.estado === 'en_revision' ? 'En revisión' : reporte.estado === 'resuelto' ? 'Resuelto' : 'Pendiente'}</span></div><p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Enviado por ${seguro(reporte.reportante?.nombreCompleto || 'Usuario')} · ${fecha(reporte.creadoEn)}</p>${usuario}${reporte.descripcion ? `<p class="mt-3 whitespace-pre-wrap break-words text-sm text-slate-700 dark:text-slate-200">${seguro(reporte.descripcion)}</p>` : '<p class="mt-3 text-xs italic text-slate-400">Sin descripción adicional.</p>'}${mensaje}${acciones}</article>`;
+    }).join('') || '<div class="admin-card col-span-full p-10 text-center text-sm text-slate-400">No hay reportes para este filtro.</div>';
+    $('reports-prev').toggleAttribute('disabled', paginaReportes <= 1);
+    $('reports-next').toggleAttribute('disabled', paginaReportes >= paginasReportes);
+  }
+
+  async function cargarReportes(reset = false): Promise<void> {
+    if (reset) paginaReportes = 1;
+    ocultarError('reports-error');
+    $('reports-list').innerHTML = '<div class="admin-skeleton h-48"></div><div class="admin-skeleton h-48"></div>';
+    try {
+      const datos = await adminService.reportes({ pagina: paginaReportes, limite: 20, estado: $<HTMLSelectElement>('reports-state').value as EstadoReporteAdmin | '' });
+      if (paginaReportes > datos.paginas && datos.paginas >= 1) {
+        paginaReportes = datos.paginas;
+        await cargarReportes(false);
+        return;
+      }
+      reportesActuales = datos.reportes;
+      paginaReportes = datos.pagina;
+      paginasReportes = datos.paginas;
+      $('reports-pagination-label').textContent = `Página ${datos.pagina} de ${datos.paginas} · ${datos.total.toLocaleString('es-PE')} reportes`;
+      renderReportes();
+    } catch (error) { mostrarError('reports-error', error instanceof Error ? error.message : 'No se pudieron cargar los reportes.'); $('reports-list').innerHTML = ''; }
+  }
+
+  async function actualizarReporte(id: string, estado: EstadoReporteAdmin): Promise<void> {
+    let resolucion: string | undefined;
+    if (estado === 'resuelto') {
+      resolucion = (await solicitarTexto('Resolver reporte', 'Registra una resolución breve. El reportante podrá consultar el estado actualizado.', 'Resolución', 5)) ?? undefined;
+      if (!resolucion) return;
+    } else {
+      const aceptado = await confirmarAccion(`El reporte cambiará al estado «${estado.replace('_', ' ')}».`, { titulo: 'Actualizar reporte', confirmar: 'Actualizar' });
+      if (!aceptado) return;
+    }
+    try { await adminService.actualizarReporte(id, estado, resolucion); mostrarMensajeUI('El reporte se actualizó correctamente.', 'success'); reportesActuales = []; await Promise.all([cargarReportes(), cargarDashboard()]); }
+    catch (error) { mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo actualizar el reporte.', 'error'); }
+  }
+
+  function renderProyectos(): void {
+    $('projects-list').innerHTML = proyectosActuales.map((proyecto) => `<article class="admin-project"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><h3 class="break-words font-extrabold text-slate-900 dark:text-white">${seguro(proyecto.nombre)}</h3><p class="mt-1 break-all font-mono text-xs text-slate-400">${seguro(proyecto.identificador)}</p></div><div class="flex flex-wrap gap-1.5"><span class="admin-badge ${proyecto.estado === 'activo' ? 'success' : 'neutral'}">${proyecto.estado === 'activo' ? 'Activo' : 'Inactivo'}</span><span class="admin-badge ${proyecto.estadoConfiguracion === 'correcta' ? 'success' : 'danger'}">${proyecto.estadoConfiguracion === 'correcta' ? 'Configuración correcta' : 'Revisar configuración'}</span></div></div><p class="mt-2 text-sm text-slate-600 dark:text-slate-300">${seguro(proyecto.descripcion || 'Sin descripción.')}</p><dl class="mt-4 grid gap-2 text-xs sm:grid-cols-2"><div><dt class="font-bold text-slate-400">API externa (metadato)</dt><dd class="mt-0.5 break-all text-slate-700 dark:text-slate-200">${seguro(proyecto.urlBaseApi)}</dd></div><div><dt class="font-bold text-slate-400">WebSocket (reservado)</dt><dd class="mt-0.5 break-all text-slate-700 dark:text-slate-200">${seguro(proyecto.urlWebsocket)}</dd></div><div><dt class="font-bold text-slate-400">Origen permitido</dt><dd class="mt-0.5 break-all text-slate-700 dark:text-slate-200">${seguro(proyecto.origenPermitido)}</dd></div><div><dt class="font-bold text-slate-400">Adaptador</dt><dd class="mt-0.5 text-slate-700 dark:text-slate-200">${proyecto.adaptadorPersistencia === 'interno' ? 'Interno' : 'Externo'}</dd></div><div class="sm:col-span-2"><dt class="font-bold text-slate-400">Permisos</dt><dd class="mt-0.5 text-slate-700 dark:text-slate-200">${seguro((proyecto.permisos || []).join(', ') || 'Sin permisos')}</dd></div></dl>${proyecto.erroresConfiguracion.length ? `<ul class="mt-3 list-disc pl-5 text-xs text-red-600 dark:text-red-300">${proyecto.erroresConfiguracion.map((error) => `<li>${seguro(error)}</li>`).join('')}</ul>` : ''}<p class="mt-3 text-xs text-slate-400">Última comprobación: ${fecha(proyecto.ultimoChequeo)} · Client ID: ${seguro(proyecto.clientId)}</p><div class="mt-4 flex flex-wrap gap-2"><button type="button" data-project-action="edit" data-id="${seguro(proyecto.id)}" class="admin-secondary">Editar</button><button type="button" data-project-action="validate" data-id="${seguro(proyecto.id)}" class="admin-secondary">Validar configuración</button><button type="button" data-project-action="toggle" data-id="${seguro(proyecto.id)}" class="admin-secondary">${proyecto.estado === 'activo' ? 'Desactivar' : 'Activar'}</button><button type="button" data-project-action="rotate" data-id="${seguro(proyecto.id)}" class="admin-secondary !border-amber-300 !text-amber-700 dark:!text-amber-300">Rotar secreto</button></div></article>`).join('') || '<div class="admin-card col-span-full p-10 text-center text-sm text-slate-400">Todavía no hay proyectos integrados registrados.</div>';
+  }
+
+  async function cargarProyectos(forzar = false): Promise<void> {
+    if (proyectosActuales.length && !forzar) return;
+    ocultarError('projects-error');
+    $('projects-list').innerHTML = '<div class="admin-skeleton h-44"></div><div class="admin-skeleton h-44"></div>';
+    try { proyectosActuales = await adminService.proyectos(); renderProyectos(); }
+    catch (error) { mostrarError('projects-error', error instanceof Error ? error.message : 'No se pudieron cargar los proyectos.'); $('projects-list').innerHTML = ''; }
+  }
+
+  function mostrarCredenciales(clientId: string, clientSecret: string, advertencia: string): void {
+    $<HTMLInputElement>('project-client-id').value = clientId;
+    $('project-client-secret').value = clientSecret;
+    $('project-credentials-note').textContent = advertencia;
+    $('project-credentials').classList.remove('hidden');
+    $('project-credentials').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function cargarLimites(forzar = false): Promise<void> {
+    if (limitesActuales && !forzar) return;
+    try {
+      limitesActuales = await adminService.limites();
+      $('limit-file').value = String(limitesActuales.tamanoMaximoArchivoMb);
+      $('limit-message').value = String(limitesActuales.maximoCaracteresMensaje);
+      $('limit-rate').value = String(limitesActuales.mensajesPorMinuto);
+      $('limit-meet').value = String(limitesActuales.reunionesActivasPorUsuario);
+      $('limits-updated').textContent = `Última actualización: ${fecha(limitesActuales.actualizadoEn)}`;
+    } catch (error) { mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo cargar la configuración.', 'error'); }
+  }
+
+  function renderActividad(): void {
+    $('activity-table').innerHTML = actividadActual.map((item) => `<tr><td class="whitespace-nowrap">${fecha(item.creadoEn)}</td><td><span class="admin-badge ${item.categoria === 'error' ? 'danger' : item.categoria === 'administrativo' ? 'warning' : 'neutral'}">${seguro(item.categoria)}</span></td><td>${seguro(item.nivel)}</td><td class="font-bold">${seguro(item.codigo)}</td><td>${seguro(item.origen)}</td><td>${seguro(item.actor?.nombre || 'Sistema')}</td><td class="max-w-[22rem] whitespace-normal">${seguro(item.detalle || '—')}</td></tr>`).join('') || '<tr><td colspan="7" class="py-10 text-center text-slate-400">No hay actividad registrada.</td></tr>';
+  }
+
+  async function cargarActividad(forzar = false): Promise<void> {
+    if (actividadActual.length && !forzar) return;
+    ocultarError('activity-error');
+    $('activity-table').innerHTML = '<tr><td colspan="7" class="py-10 text-center text-slate-400">Cargando actividad…</td></tr>';
+    try { actividadActual = await adminService.actividad(100); renderActividad(); }
+    catch (error) { mostrarError('activity-error', error instanceof Error ? error.message : 'No se pudo consultar la actividad.'); $('activity-table').innerHTML = ''; }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.admin-tab').forEach((button) => button.addEventListener('click', () => actualizarTab(button.dataset.tab as TabAdmin)));
+  $('dashboard-period').addEventListener('change', () => { dashboardActual = null; void cargarDashboard(); });
+  $('admin-refresh').addEventListener('click', () => { void cargarTab(tabActual, true); mostrarMensajeUI('Actualizando los datos de esta sección…', 'info'); });
+  $('users-search-form').addEventListener('submit', (event) => { event.preventDefault(); void cargarUsuarios(true); });
+  $('users-state').addEventListener('change', () => void cargarUsuarios(true));
+  $('users-prev').addEventListener('click', () => { if (paginaUsuarios > 1) { paginaUsuarios -= 1; void cargarUsuarios(); } });
+  $('users-next').addEventListener('click', () => { if (paginaUsuarios < paginasUsuarios) { paginaUsuarios += 1; void cargarUsuarios(); } });
+  $('reports-state').addEventListener('change', () => { reportesActuales = []; paginaReportes = 1; void cargarReportes(true); });
+  $('reports-prev').addEventListener('click', () => { if (paginaReportes > 1) { paginaReportes -= 1; void cargarReportes(false); } });
+  $('reports-next').addEventListener('click', () => { if (paginaReportes < paginasReportes) { paginaReportes += 1; void cargarReportes(false); } });
+  $('activity-refresh').addEventListener('click', () => { actividadActual = []; void cargarActividad(true); });
+  function restaurarPermisosMinimos(form: HTMLFormElement): void {
+    const minimos = new Set(['session:create', 'chat:read', 'chat:write']);
+    form.querySelectorAll<HTMLInputElement>('input[name="permisos"]').forEach((control) => { control.checked = minimos.has(control.value); });
+  }
+  $('project-toggle-form').addEventListener('click', () => { const form = $('project-form') as HTMLFormElement; form.reset(); restaurarPermisosMinimos(form); (form.elements.namedItem('id') as HTMLInputElement).value = ''; $('project-form-title').textContent = 'Nuevo proyecto integrado'; $('project-submit').textContent = 'Registrar proyecto'; form.classList.toggle('hidden'); });
+  $('project-cancel-form').addEventListener('click', () => {
+    const form = $('project-form') as HTMLFormElement;
+    form.classList.add('hidden');
+    form.reset();
+    restaurarPermisosMinimos(form);
+    (form.elements.namedItem('id') as HTMLInputElement).value = '';
+    $('project-form-title').textContent = 'Nuevo proyecto integrado';
+    $('project-submit').textContent = 'Registrar proyecto';
+  });
+  $('project-credentials-close').addEventListener('click', () => $('project-credentials').classList.add('hidden'));
+
+  $('project-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const datos = Object.fromEntries(new FormData(form).entries());
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      const proyectoDatos = {
+        nombre: String(datos.nombre), descripcion: String(datos.descripcion || ''),
+        urlBaseApi: String(datos.urlBaseApi), urlWebsocket: String(datos.urlWebsocket),
+        origenPermitido: String(datos.origenPermitido), adaptadorPersistencia: String(datos.adaptadorPersistencia) as 'interno' | 'externo',
+        permisos: new FormData(form).getAll('permisos').map(String),
+      };
+      const idEdicion = String(datos.id || '');
+      if (idEdicion) {
+        await adminService.actualizarProyecto(idEdicion, proyectoDatos);
+        mostrarMensajeUI('La configuración del proyecto se actualizó.', 'success');
+      } else {
+        const resultado = await adminService.crearProyecto(proyectoDatos);
+        mostrarCredenciales(resultado.credenciales.clientId, resultado.credenciales.clientSecret, resultado.advertencia);
+        mostrarMensajeUI('El proyecto integrado fue registrado.', 'success');
+      }
+      form.reset(); form.classList.add('hidden'); proyectosActuales = [];
+      $('project-form-title').textContent = 'Nuevo proyecto integrado'; $('project-submit').textContent = 'Registrar proyecto';
+      await Promise.all([cargarProyectos(true), cargarDashboard()]);
+    } catch (error) { mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo registrar el proyecto.', 'error'); }
+    finally { if (submit) submit.disabled = false; }
+  });
+
+  $('limits-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const datos: LimitesOperativosAdmin = {
+      tamanoMaximoArchivoMb: Number($<HTMLInputElement>('limit-file').value),
+      maximoCaracteresMensaje: Number($<HTMLInputElement>('limit-message').value),
+      mensajesPorMinuto: Number($<HTMLInputElement>('limit-rate').value),
+      reunionesActivasPorUsuario: Number($<HTMLInputElement>('limit-meet').value),
+      actualizadoEn: new Date().toISOString(),
+    };
+    try { limitesActuales = await adminService.actualizarLimites(datos); $('limits-updated').textContent = `Guardado: ${fecha(limitesActuales.actualizadoEn)}`; mostrarMensajeUI('Los límites operativos se actualizaron.', 'success'); }
+    catch (error) { mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudieron guardar los límites.', 'error'); }
+  });
+
+  document.addEventListener('click', async (event) => {
+    const target = event.target as HTMLElement;
+    const userButton = target.closest<HTMLButtonElement>('[data-user-action]');
+    if (userButton?.dataset.id && userButton.dataset.userAction) {
+      const estado = userButton.dataset.userAction as EstadoCuentaAdmin;
+      await cambiarEstadoUsuario(userButton.dataset.id, estado);
+      return;
+    }
+    const reportButton = target.closest<HTMLButtonElement>('[data-report-action]');
+    if (reportButton?.dataset.id && reportButton.dataset.reportAction) {
+      await actualizarReporte(reportButton.dataset.id, reportButton.dataset.reportAction as EstadoReporteAdmin);
+      return;
+    }
+    const projectButton = target.closest<HTMLButtonElement>('[data-project-action]');
+    if (projectButton?.dataset.id && projectButton.dataset.projectAction) {
+      const id = projectButton.dataset.id;
+      const action = projectButton.dataset.projectAction;
+      try {
+        if (action === 'edit') {
+          const proyecto = proyectosActuales.find((item) => item.id === id);
+          if (!proyecto) return;
+          const form = $('project-form') as HTMLFormElement;
+          (form.elements.namedItem('id') as HTMLInputElement).value = proyecto.id;
+          (form.elements.namedItem('nombre') as HTMLInputElement).value = proyecto.nombre;
+          (form.elements.namedItem('descripcion') as HTMLInputElement).value = proyecto.descripcion || '';
+          (form.elements.namedItem('urlBaseApi') as HTMLInputElement).value = proyecto.urlBaseApi;
+          (form.elements.namedItem('urlWebsocket') as HTMLInputElement).value = proyecto.urlWebsocket;
+          (form.elements.namedItem('origenPermitido') as HTMLInputElement).value = proyecto.origenPermitido;
+          (form.elements.namedItem('adaptadorPersistencia') as HTMLSelectElement).value = proyecto.adaptadorPersistencia;
+          form.querySelectorAll<HTMLInputElement>('input[name="permisos"]').forEach((control) => { control.checked = (proyecto.permisos || []).includes(control.value); });
+          $('project-form-title').textContent = `Editar ${proyecto.nombre}`;
+          $('project-submit').textContent = 'Guardar cambios';
+          form.classList.remove('hidden');
+          form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        } else if (action === 'validate') {
+          await adminService.validarProyecto(id);
+          mostrarMensajeUI('Se comprobó la configuración del proyecto.', 'success');
+        } else if (action === 'toggle') {
+          const proyecto = proyectosActuales.find((item) => item.id === id);
+          if (!proyecto) return;
+          const activar = proyecto.estado !== 'activo';
+          const accepted = await confirmarAccion(`El proyecto «${proyecto.nombre}» quedará ${activar ? 'activo' : 'inactivo'}.`, { titulo: activar ? 'Activar proyecto' : 'Desactivar proyecto', confirmar: activar ? 'Activar' : 'Desactivar', peligro: !activar });
+          if (!accepted) return;
+          await adminService.cambiarEstadoProyecto(id, activar);
+          mostrarMensajeUI('El estado del proyecto fue actualizado.', 'success');
+        } else if (action === 'rotate') {
+          const accepted = await confirmarAccion('El secreto anterior dejará de ser válido. Actualiza las credenciales de la aplicación anfitriona inmediatamente.', { titulo: 'Rotar secreto de cliente', confirmar: 'Rotar secreto', peligro: true });
+          if (!accepted) return;
+          const credentials = await adminService.rotarSecreto(id);
+          mostrarCredenciales(credentials.clientId, credentials.clientSecret, credentials.advertencia);
+          mostrarMensajeUI('Se generó un nuevo secreto. Guárdalo ahora.', 'warning', 6500);
+        }
+        proyectosActuales = [];
+        await Promise.all([cargarProyectos(true), cargarDashboard()]);
+      } catch (error) { mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo completar la operación.', 'error'); }
+      return;
+    }
+    const copyButton = target.closest<HTMLButtonElement>('[data-copy]');
+    if (copyButton?.dataset.copy) {
+      const input = $(copyButton.dataset.copy) as HTMLInputElement;
+      try { await navigator.clipboard.writeText(input.value); mostrarMensajeUI('Copiado al portapapeles.', 'success'); }
+      catch { input.select(); document.execCommand('copy'); mostrarMensajeUI('Texto seleccionado para copiar.', 'info'); }
+    }
+  });
+
+  async function inicializar(): Promise<void> {
+    const autorizado = await authGuard.protegerRuta();
+    if (!autorizado) return;
+    try {
+      const usuario = await authService.obtenerPerfil();
+      if (usuario.rol !== 'administrador') {
+        mostrarMensajeUI('Esta sección está reservada a administradores.', 'error', 5000);
+        window.location.replace('/app/mensajes/');
+        return;
+      }
+      await cargarDashboard();
+    } catch (error) {
+      mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo validar el acceso.', 'error');
+      window.location.replace('/app/mensajes/');
+    }
+  }
+  void inicializar();
+</script>

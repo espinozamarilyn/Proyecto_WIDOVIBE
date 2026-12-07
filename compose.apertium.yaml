@@ -1,0 +1,15 @@
+services:
+  apertium:
+    build:
+      context: ./services/apertium
+      dockerfile: Dockerfile
+    container_name: wydovibe-apertium
+    env_file:
+      - ./services/apertium/.env
+    environment:
+      APERTIUM_PAIR_MODE: spa-quz
+      APERTIUM_PORT: 2737
+    ports:
+      - "127.0.0.1:2737:2737"
+    restart: unless-stopped
+    init: true

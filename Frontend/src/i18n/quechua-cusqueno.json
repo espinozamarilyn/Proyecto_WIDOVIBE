@@ -1,0 +1,1918 @@
+{
+  "meta": {
+    "nombre": "Diccionario local español–quechua sureño (variante de trabajo Cusco-Collao)",
+    "codigoDestino": "quz",
+    "idiomaOrigen": "es",
+    "idiomaDestino": "quz",
+    "version": "1.2.1",
+    "fechaCatalogo": "2026-12-07",
+    "politica": "Priorizar frases exactas. No construir frases libres sustituyendo cada palabra: el quechua es aglutinante y requiere morfología y orden adecuados. Las adaptaciones de interfaz se marcan expresamente y requieren revisión local.",
+    "advertenciaVarietal": "La fuente principal es un vocabulario de quechua sureño que recoge variantes Chanka y Collao; no todas las entradas son exclusivas de Cusco. Las adaptaciones para interfaz están marcadas y requieren validación por hablantes locales.",
+    "fuentes": [
+      {
+        "id": "minedu-vocabulario-2021",
+        "titulo": "Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño",
+        "autor": "Ministerio de Educación del Perú, Dirección de Educación Intercultural Bilingüe",
+        "anio": 2021,
+        "url": "https://repositorio.minedu.gob.pe/handle/20.500.12799/7490",
+        "pdf": "https://formacionenservicio.minedu.gob.pe/sifods/centro-recurso/2022/Material-educativo/757.018453-ITEM-16-Vocabulario-pedinaria-Quechua-Sureno-ALTA.pdf",
+        "uso": "Referencia léxica para un conjunto limitado de términos; no se reproduce íntegramente el vocabulario."
+      },
+      {
+        "id": "minedu-manual-2021",
+        "titulo": "Urin qichwa qillqay – Manual de escritura quechua sureño",
+        "autor": "Ministerio de Educación del Perú",
+        "anio": 2021,
+        "url": "https://cdn.www.gob.pe/uploads/document/file/5013101/manual-escritura-quechua-sur_comprimido.pdf",
+        "uso": "Referencia para escritura, sufijos y formación de palabras."
+      },
+      {
+        "id": "wydovibe-glosario-base",
+        "titulo": "Glosario inicial del proyecto Wydovibe",
+        "anio": null,
+        "uso": "Se conserva como punto de partida; sus formas no se consideran validadas por una institución."
+      }
+    ],
+    "reglasMorfologicas": [
+      "El sufijo plural -kuna se usa para formar plurales nominales, pero la frase completa puede requerir otros sufijos.",
+      "Los sufijos de caso y posesión cambian la forma de la palabra según su función.",
+      "Las formas Chanka y Collao pueden diferir; revisar especialmente grafías apostrofadas y variantes léxicas."
+    ]
+  },
+  "terminos": [
+    {
+      "espanol": "comunidad",
+      "quechua": "ayllu llaqta",
+      "categoria": "comunidad",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Entrada del vocabulario castellano–quechua: comunidad/pueblo."
+    },
+    {
+      "espanol": "mensaje",
+      "quechua": "rimaynin",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra rimaynin/rimanan como mensaje."
+    },
+    {
+      "espanol": "conversación",
+      "quechua": "rimanakuy",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra rimanakuy como conversación o diálogo."
+    },
+    {
+      "espanol": "grupo",
+      "quechua": "taqa",
+      "categoria": "organización",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra taqa/t’aqa como grupo o porción; el contexto puede variar."
+    },
+    {
+      "espanol": "palabra",
+      "quechua": "simi",
+      "categoria": "lengua",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra simi como palabra."
+    },
+    {
+      "espanol": "idioma",
+      "quechua": "simi",
+      "categoria": "lengua",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra simi como lengua o idioma."
+    },
+    {
+      "espanol": "lengua",
+      "quechua": "simi",
+      "categoria": "lengua",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra simi como lengua o idioma."
+    },
+    {
+      "espanol": "diccionario",
+      "quechua": "simi qullqa",
+      "categoria": "lengua",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra simi qullqa/simi taqi como diccionario."
+    },
+    {
+      "espanol": "nombre",
+      "quechua": "suti",
+      "categoria": "identidad",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra suti como nombre o sustantivo."
+    },
+    {
+      "espanol": "documento",
+      "quechua": "qillqapu",
+      "categoria": "documentos",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qillqapu como documento."
+    },
+    {
+      "espanol": "aviso",
+      "quechua": "willana",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra willana como aviso."
+    },
+    {
+      "espanol": "noticia",
+      "quechua": "musuq willakuy",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra musuq willakuy como noticia."
+    },
+    {
+      "espanol": "imagen",
+      "quechua": "siqi",
+      "categoria": "multimedia",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra siqi/siq’i como dibujo o imagen."
+    },
+    {
+      "espanol": "compañero",
+      "quechua": "masi",
+      "categoria": "personas",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra masi como compañero."
+    },
+    {
+      "espanol": "amigo",
+      "quechua": "masi",
+      "categoria": "personas",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Equivalencia cercana al sentido compañero; no siempre equivale a contacto."
+    },
+    {
+      "espanol": "guardar",
+      "quechua": "allchay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario castellano–quechua registra allchay como guardar."
+    },
+    {
+      "espanol": "seleccionar",
+      "quechua": "akllay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra akllay como escoger o seleccionar."
+    },
+    {
+      "espanol": "abrir",
+      "quechua": "kichay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra kichay como abrir."
+    },
+    {
+      "espanol": "cerrar",
+      "quechua": "wichqay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra wichqay/wichq’ay como cerrar."
+    },
+    {
+      "espanol": "buscar",
+      "quechua": "maskhay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario incluye el uso de maskay/maskhay en la instrucción de buscar palabras en el diccionario."
+    },
+    {
+      "espanol": "leer",
+      "quechua": "ñawinchay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra ñawinchay como leer."
+    },
+    {
+      "espanol": "escribir",
+      "quechua": "qillqay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qillqay como escribir."
+    },
+    {
+      "espanol": "empezar",
+      "quechua": "qallariy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qallariy como empezar."
+    },
+    {
+      "espanol": "aprender",
+      "quechua": "yachakuy",
+      "categoria": "educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yachakuy como aprender o saber."
+    },
+    {
+      "espanol": "enseñar",
+      "quechua": "yachachiy",
+      "categoria": "educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yachachiy como enseñar."
+    },
+    {
+      "espanol": "docente",
+      "quechua": "yachachiq",
+      "categoria": "educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yachachiq como profesor/a."
+    },
+    {
+      "espanol": "estudiante",
+      "quechua": "yachakuq",
+      "categoria": "educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yachakuq como estudiante."
+    },
+    {
+      "espanol": "conocimiento",
+      "quechua": "yachay",
+      "categoria": "educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yachay como conocimiento."
+    },
+    {
+      "espanol": "ayudar",
+      "quechua": "yanapay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yanapay como facilitar/ayudar en su glosario técnico."
+    },
+    {
+      "espanol": "informar",
+      "quechua": "willay",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra willay como informar o avisar."
+    },
+    {
+      "espanol": "organizar",
+      "quechua": "wakichiy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra wakichiy como organizar o planificar."
+    },
+    {
+      "espanol": "dividir",
+      "quechua": "rakiy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra rakiy como distribuir o dividir."
+    },
+    {
+      "espanol": "arreglar",
+      "quechua": "allichay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra allichay como preparar/arreglar/solucionar según contexto."
+    },
+    {
+      "espanol": "entrar",
+      "quechua": "haykuy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma empleada en el vocabulario para ingresar/entrar."
+    },
+    {
+      "espanol": "salir",
+      "quechua": "lluqsi-y",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario recoge la forma lluqsiy; se presenta el infinitivo con guion para señalar la terminación verbal."
+    },
+    {
+      "espanol": "recibir",
+      "quechua": "chaskiy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma de uso general; revisar matiz según contexto."
+    },
+    {
+      "espanol": "solicitar",
+      "quechua": "mañakuy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra construcciones con mañakuy para pedir/solicitar."
+    },
+    {
+      "espanol": "enviar",
+      "quechua": "apachiy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario incluye apachisunchik en el ejemplo “vamos a enviar”."
+    },
+    {
+      "espanol": "hablar",
+      "quechua": "rimay",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra rimay como hablar."
+    },
+    {
+      "espanol": "comunicarse",
+      "quechua": "willanakuy",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario describe willanakuy como intercambiar información."
+    },
+    {
+      "espanol": "persona",
+      "quechua": "runa",
+      "categoria": "personas",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma básica de uso general en quechua sureño."
+    },
+    {
+      "espanol": "personas",
+      "quechua": "runakuna",
+      "categoria": "personas",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Plural con -kuna; forma documentada y productiva."
+    },
+    {
+      "espanol": "todos",
+      "quechua": "llapan",
+      "categoria": "cuantificadores",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma usada en el propio título Llapan Willanakuy del vocabulario."
+    },
+    {
+      "espanol": "muchos",
+      "quechua": "achka",
+      "categoria": "cuantificadores",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra achka como numeroso/mucho/bastante."
+    },
+    {
+      "espanol": "poco",
+      "quechua": "aslla",
+      "categoria": "cuantificadores",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra aslla/pisi como poco."
+    },
+    {
+      "espanol": "nuevo",
+      "quechua": "musuq",
+      "categoria": "tiempo",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma usada en musuq willakuy, noticia."
+    },
+    {
+      "espanol": "idea",
+      "quechua": "yuyay",
+      "categoria": "pensamiento",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yuyay como idea."
+    },
+    {
+      "espanol": "pensar",
+      "quechua": "yuyaychakuy",
+      "categoria": "pensamiento",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yuyaychakuy/yuyay como pensar."
+    },
+    {
+      "espanol": "mañana",
+      "quechua": "paqarin",
+      "categoria": "tiempo",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma quechua sureño documentada en ejemplos del vocabulario."
+    },
+    {
+      "espanol": "día",
+      "quechua": "punchaw",
+      "categoria": "tiempo",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma quechua sureño para día."
+    },
+    {
+      "espanol": "tiempo",
+      "quechua": "pacha",
+      "categoria": "tiempo",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario emplea pacha para tiempo."
+    },
+    {
+      "espanol": "pasado",
+      "quechua": "ñawpa pacha",
+      "categoria": "tiempo",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra ñawpa pacha como tiempo pasado."
+    },
+    {
+      "espanol": "presente",
+      "quechua": "kunan pacha",
+      "categoria": "tiempo",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra kunan pacha como tiempo presente."
+    },
+    {
+      "espanol": "futuro",
+      "quechua": "qhipa pacha",
+      "categoria": "tiempo",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qhipa pacha como tiempo futuro."
+    },
+    {
+      "espanol": "escuela",
+      "quechua": "yachay wasi",
+      "categoria": "educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma recogida en el vocabulario pedagógico."
+    },
+    {
+      "espanol": "cuaderno",
+      "quechua": "qillqana maytu",
+      "categoria": "educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qillqana maytu/mayt’u como cuaderno."
+    },
+    {
+      "espanol": "celular",
+      "quechua": "waqyana",
+      "categoria": "tecnología",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra waqyana/qayana como celular."
+    },
+    {
+      "espanol": "familia",
+      "quechua": "ayllu",
+      "categoria": "personas",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario incluye ayllu en términos de familia y comunidad."
+    },
+    {
+      "espanol": "vida",
+      "quechua": "kawsay",
+      "categoria": "vida",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma básica de quechua sureño."
+    },
+    {
+      "espanol": "casa",
+      "quechua": "wasi",
+      "categoria": "lugares",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma básica de quechua sureño."
+    },
+    {
+      "espanol": "agua",
+      "quechua": "yaku",
+      "categoria": "naturaleza",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma básica de quechua sureño."
+    },
+    {
+      "espanol": "sol",
+      "quechua": "inti",
+      "categoria": "naturaleza",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma básica de quechua sureño."
+    },
+    {
+      "espanol": "luna",
+      "quechua": "killa",
+      "categoria": "naturaleza",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma básica de quechua sureño."
+    },
+    {
+      "espanol": "tierra",
+      "quechua": "pacha",
+      "categoria": "naturaleza",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "El significado de pacha depende del contexto: mundo/tiempo/espacio."
+    },
+    {
+      "espanol": "niño",
+      "quechua": "wawa",
+      "categoria": "personas",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma de uso general; puede referirse a niño/a."
+    },
+    {
+      "espanol": "yo",
+      "quechua": "ñuqa",
+      "categoria": "pronombres",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Pronombre de primera persona."
+    },
+    {
+      "espanol": "tú",
+      "quechua": "qam",
+      "categoria": "pronombres",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Pronombre de segunda persona."
+    },
+    {
+      "espanol": "él",
+      "quechua": "pay",
+      "categoria": "pronombres",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Pronombre de tercera persona; sin distinción de género."
+    },
+    {
+      "espanol": "sí",
+      "quechua": "arí",
+      "categoria": "respuestas",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma documentada como afirmación."
+    },
+    {
+      "espanol": "no",
+      "quechua": "mana",
+      "categoria": "respuestas",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Partícula de negación."
+    },
+    {
+      "espanol": "bien",
+      "quechua": "allin",
+      "categoria": "adjetivos",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma de uso general."
+    },
+    {
+      "espanol": "comer",
+      "quechua": "mikhuy",
+      "categoria": "acciones",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "El vocabulario registra variantes mikhuy/mikuy."
+    },
+    {
+      "espanol": "beber",
+      "quechua": "upyay",
+      "categoria": "acciones",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma verbal básica."
+    },
+    {
+      "espanol": "venir",
+      "quechua": "hamuy",
+      "categoria": "acciones",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma verbal básica."
+    },
+    {
+      "espanol": "ir",
+      "quechua": "riy",
+      "categoria": "acciones",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma verbal básica."
+    },
+    {
+      "espanol": "escuchar",
+      "quechua": "uyariy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra uyarini/uyariy como escuchar u oír."
+    },
+    {
+      "espanol": "mirar",
+      "quechua": "qhawariy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qhaway/qaway y rikuy como mirar u observar."
+    },
+    {
+      "espanol": "encontrar",
+      "quechua": "tariy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra tariy como hallar/encontrar."
+    },
+    {
+      "espanol": "marcar",
+      "quechua": "chimpuy",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario incluye chimpuy como marcar."
+    },
+    {
+      "espanol": "reparar",
+      "quechua": "allichay",
+      "categoria": "acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Uso contextual: arreglar/solucionar."
+    },
+    {
+      "espanol": "notificación",
+      "quechua": "willana",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Equivalencia semántica aproximada: aviso."
+    },
+    {
+      "espanol": "conversaciones",
+      "quechua": "rimanakuykuna",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Plural regular con -kuna."
+    },
+    {
+      "espanol": "mensajes",
+      "quechua": "rimayninkuna",
+      "categoria": "comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Plural regular aplicado a rimaynin; revisar concordancia en frases."
+    },
+    {
+      "espanol": "comunidades",
+      "quechua": "ayllu llaqtakuna",
+      "categoria": "comunidad",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Plural regular aplicado a ayllu llaqta."
+    },
+    {
+      "espanol": "documentos",
+      "quechua": "qillqapukuna",
+      "categoria": "documentos",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Plural regular aplicado a qillqapu."
+    },
+    {
+      "espanol": "personas usuarias",
+      "quechua": "runa llamk’aqkuna",
+      "categoria": "personas",
+      "estado": "documentado",
+      "autoTraducir": false,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Adaptación descriptiva; no autoaplicar como equivalencia de usuario."
+    },
+    {
+      "espanol": "hola",
+      "quechua": "Imaynalla",
+      "categoria": "Saludos",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "buenos días",
+      "quechua": "Allin p’unchay",
+      "categoria": "Saludos",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "buenas tardes",
+      "quechua": "Allin ch’isi",
+      "categoria": "Saludos",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "buenas noches",
+      "quechua": "Allin tuta",
+      "categoria": "Saludos",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "gracias",
+      "quechua": "Añay",
+      "categoria": "Cortesía",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "muchas gracias",
+      "quechua": "Anchata riqsikullayki",
+      "categoria": "Cortesía",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "de nada",
+      "quechua": "¡Imamantapas!",
+      "categoria": "Cortesía",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "adiós",
+      "quechua": "Tupananchikkama",
+      "categoria": "Despedidas",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "hasta luego",
+      "quechua": "Ratukama",
+      "categoria": "Despedidas",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "hasta mañana",
+      "quechua": "Paqarin",
+      "categoria": "Despedidas",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "hasta otro día",
+      "quechua": "Huk punchawkama",
+      "categoria": "Despedidas",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "cómo está usted",
+      "quechua": "¿Imaynallataq kachkanki?",
+      "categoria": "Conversación",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "cómo te llamas",
+      "quechua": "¿Imataq sutiyki?",
+      "categoria": "Presentación",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "de dónde eres",
+      "quechua": "¿Maymanta kanki?",
+      "categoria": "Presentación",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "mi nombre es",
+      "quechua": "Ñuqapa sutiymi",
+      "categoria": "Presentación",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "todo bien",
+      "quechua": "Allinpacha",
+      "categoria": "Conversación",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "espere un momento",
+      "quechua": "Huk ratuchalla suyakuy",
+      "categoria": "Atención",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "siéntate aquí",
+      "quechua": "Kaypi tiyakuy",
+      "categoria": "Atención",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "tarde",
+      "quechua": "ch’isi",
+      "categoria": "Tiempo",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "noche",
+      "quechua": "tuta",
+      "categoria": "Tiempo",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Entrada heredada del glosario inicial de Wydovibe; validar con hablantes del Cusco-Collao."
+    },
+    {
+      "espanol": "contacto",
+      "quechua": "masi",
+      "categoria": "contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Masi se aproxima a compañero/amigo; el sentido de contacto de una plataforma debe validarse."
+    },
+    {
+      "espanol": "contactos",
+      "quechua": "masikuna",
+      "categoria": "contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Plural de masi; propuesta para la sección de contactos."
+    },
+    {
+      "espanol": "solicitud",
+      "quechua": "mañakuy",
+      "categoria": "contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Mañakuy expresa pedir/solicitar; el uso como sustantivo de interfaz requiere validación."
+    },
+    {
+      "espanol": "solicitudes",
+      "quechua": "mañakuykuna",
+      "categoria": "contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Plural propuesto para solicitudes de contacto o comunidad."
+    },
+    {
+      "espanol": "reunión",
+      "quechua": "huñunakuy",
+      "categoria": "meet",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna - Vocabulario pedagógico quechua sureño (2021), entrada huñunakuy = reunión.",
+      "nota": "La fuente registra huñunakuy como equivalente de reunión. El vocabulario abarca variedades Chanka y Collao; validar la preferencia de uso local Cusco-Collao."
+    },
+    {
+      "espanol": "reuniones",
+      "quechua": "huñunakuykuna",
+      "categoria": "meet",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Forma plural propuesta sobre la entrada huñunakuy del MINEDU; requiere validación morfológica con hablantes Cusco-Collao.",
+      "nota": "El plural con -kuna es una propuesta de interfaz; revisar si corresponde en este contexto."
+    },
+    {
+      "espanol": "usuario",
+      "quechua": "runa llamk’aq",
+      "categoria": "cuentas",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Adaptación aproximada a partir de “persona usuaria”; requiere validación."
+    },
+    {
+      "espanol": "usuarios",
+      "quechua": "runa llamk’aqkuna",
+      "categoria": "cuentas",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Forma plural de la adaptación “persona usuaria”; requiere validación."
+    }
+  ],
+  "frases": [
+    {
+      "espanol": "Hola",
+      "quechua": "Imaynalla",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Buenos días",
+      "quechua": "Allin p’unchay",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Buenas tardes",
+      "quechua": "Allin ch’isi",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Buenas noches",
+      "quechua": "Allin tuta",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "¿Cómo está usted?",
+      "quechua": "¿Imaynallataq kachkanki?",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Bien",
+      "quechua": "Allin",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Todo bien",
+      "quechua": "Allinpacha",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Mi nombre es…",
+      "quechua": "Ñuqapa sutiymi …",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "¿Cómo te llamas?",
+      "quechua": "¿Imataq sutiyki?",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "¿De dónde eres?",
+      "quechua": "¿Maymanta kanki?",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Gracias",
+      "quechua": "Añay",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Muchas gracias",
+      "quechua": "Anchata riqsikullayki",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "¡No hay de qué!",
+      "quechua": "¡Imamantapas!",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Sí",
+      "quechua": "Arí",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "No",
+      "quechua": "Mana",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Adiós / hasta la próxima",
+      "quechua": "Tupananchikkama",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Hasta luego / hasta más rato",
+      "quechua": "Ratukama",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Hasta mañana",
+      "quechua": "Paqarin",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Hasta otro día",
+      "quechua": "Huk punchawkama",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Espere un momento",
+      "quechua": "Huk ratuchalla suyakuy",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Siéntate aquí",
+      "quechua": "Kaypi tiyakuy",
+      "categoria": "glosario general",
+      "estado": "base_por_validar",
+      "autoTraducir": true,
+      "fuente": "Glosario inicial del proyecto Wydovibe; requiere validación con hablantes del Cusco-Collao.",
+      "nota": "Forma heredada del diccionario inicial del proyecto; revisión lingüística pendiente."
+    },
+    {
+      "espanol": "Buscar",
+      "quechua": "Maskhay",
+      "categoria": "Acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma documentada en el material de búsqueda del vocabulario pedagógico."
+    },
+    {
+      "espanol": "Guardar",
+      "quechua": "Allchay",
+      "categoria": "Acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra allchay como guardar."
+    },
+    {
+      "espanol": "Seleccionar",
+      "quechua": "Akllay",
+      "categoria": "Acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra akllay como escoger/seleccionar."
+    },
+    {
+      "espanol": "Abrir",
+      "quechua": "Kichay",
+      "categoria": "Acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra kichay como abrir."
+    },
+    {
+      "espanol": "Cerrar",
+      "quechua": "Wichqay",
+      "categoria": "Acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra wichqay/wichq’ay como cerrar."
+    },
+    {
+      "espanol": "Anterior",
+      "quechua": "Ñawpaq",
+      "categoria": "Navegación",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación del término temporal anterior/previo."
+    },
+    {
+      "espanol": "Siguiente",
+      "quechua": "Qatiq",
+      "categoria": "Navegación",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación de siguiente; revisar en el Cusco-Collao."
+    },
+    {
+      "espanol": "Inicio",
+      "quechua": "Qallariy",
+      "categoria": "Navegación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qallariy como empezar."
+    },
+    {
+      "espanol": "Nombre",
+      "quechua": "Suti",
+      "categoria": "Identidad",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra suti como nombre."
+    },
+    {
+      "espanol": "Personas",
+      "quechua": "Runakuna",
+      "categoria": "Personas",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Plural regular de runa."
+    },
+    {
+      "espanol": "Persona",
+      "quechua": "Runa",
+      "categoria": "Personas",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma básica."
+    },
+    {
+      "espanol": "Comunidad",
+      "quechua": "Ayllu llaqta",
+      "categoria": "Comunidad",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra ayllu llaqta como comunidad/pueblo."
+    },
+    {
+      "espanol": "Comunidades",
+      "quechua": "Ayllu llaqtakuna",
+      "categoria": "Comunidad",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Plural regular de ayllu llaqta."
+    },
+    {
+      "espanol": "Mensaje",
+      "quechua": "Rimaynin",
+      "categoria": "Comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra rimaynin/rimanan como mensaje."
+    },
+    {
+      "espanol": "Mensajes",
+      "quechua": "Rimayninkuna",
+      "categoria": "Comunicación",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Plural regular propuesto; revisar concordancia local."
+    },
+    {
+      "espanol": "Conversación",
+      "quechua": "Rimanakuy",
+      "categoria": "Comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra rimanakuy como conversación/diálogo."
+    },
+    {
+      "espanol": "Conversaciones",
+      "quechua": "Rimanakuykuna",
+      "categoria": "Comunicación",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Plural regular de rimanakuy."
+    },
+    {
+      "espanol": "Chats",
+      "quechua": "Rimanakuykuna",
+      "categoria": "Comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Adaptación de chat como conversación."
+    },
+    {
+      "espanol": "Notificación",
+      "quechua": "Willana",
+      "categoria": "Comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra willana como aviso."
+    },
+    {
+      "espanol": "Notificaciones",
+      "quechua": "Willanakuna",
+      "categoria": "Comunicación",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Plural regular de willana."
+    },
+    {
+      "espanol": "Documento",
+      "quechua": "Qillqapu",
+      "categoria": "Documentos",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qillqapu como documento."
+    },
+    {
+      "espanol": "Documentos",
+      "quechua": "Qillqapukuna",
+      "categoria": "Documentos",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Plural regular de qillqapu."
+    },
+    {
+      "espanol": "Imagen",
+      "quechua": "Siqi",
+      "categoria": "Multimedia",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra siqi/siq’i como dibujo/imagen."
+    },
+    {
+      "espanol": "Grupo",
+      "quechua": "Taqa",
+      "categoria": "Organización",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra taqa/t’aqa como grupo/porción."
+    },
+    {
+      "espanol": "Idioma",
+      "quechua": "Simi",
+      "categoria": "Idioma",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra simi como idioma/lengua."
+    },
+    {
+      "espanol": "Palabra",
+      "quechua": "Simi",
+      "categoria": "Idioma",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra simi como palabra."
+    },
+    {
+      "espanol": "Ayuda",
+      "quechua": "Yanapay",
+      "categoria": "Asistencia",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yanapay como facilitar/ayudar."
+    },
+    {
+      "espanol": "Aviso",
+      "quechua": "Willana",
+      "categoria": "Comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra willana como aviso."
+    },
+    {
+      "espanol": "Noticia",
+      "quechua": "Musuq willakuy",
+      "categoria": "Comunicación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra musuq willakuy como noticia."
+    },
+    {
+      "espanol": "Aprender",
+      "quechua": "Yachakuy",
+      "categoria": "Educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra yachakuy como aprender/saber."
+    },
+    {
+      "espanol": "Leer",
+      "quechua": "Ñawinchay",
+      "categoria": "Educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra ñawinchay como leer."
+    },
+    {
+      "espanol": "Escribir",
+      "quechua": "Qillqay",
+      "categoria": "Educación",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "El vocabulario registra qillqay como escribir."
+    },
+    {
+      "espanol": "Enviar",
+      "quechua": "Apachiy",
+      "categoria": "Acciones",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma verbal ilustrada en el ejemplo apachisunchik: vamos a enviar."
+    },
+    {
+      "espanol": "Crear",
+      "quechua": "Paqarichiy",
+      "categoria": "Acciones",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación de producir/crear; revisar según el objeto."
+    },
+    {
+      "espanol": "Actualizar",
+      "quechua": "Musuqyachiy",
+      "categoria": "Acciones",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación composicional de renovar/hacer nuevo; revisión necesaria."
+    },
+    {
+      "espanol": "Mis contactos",
+      "quechua": "Ñuqap masiykuna",
+      "categoria": "Contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación aproximada: mis compañeros/personas conocidas; no es una equivalencia exacta de contacto."
+    },
+    {
+      "espanol": "Buscar personas",
+      "quechua": "Runakunata maskhay",
+      "categoria": "Contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Construcción con runakuna + acusativo -ta + maskhay."
+    },
+    {
+      "espanol": "Buscar contactos",
+      "quechua": "Masikunata maskhay",
+      "categoria": "Contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación aproximada: buscar compañeros/personas conocidas."
+    },
+    {
+      "espanol": "Buscar comunidades",
+      "quechua": "Ayllu llaqtakunata maskhay",
+      "categoria": "Comunidades",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Construcción de plural y acusativo; revisar con hablante."
+    },
+    {
+      "espanol": "Crear comunidad",
+      "quechua": "Ayllu llaqtata paqarichiy",
+      "categoria": "Comunidades",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Construcción composicional; revisar con hablante."
+    },
+    {
+      "espanol": "Guardar cambios",
+      "quechua": "Tikraykunata allchay",
+      "categoria": "Acciones",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Construcción composicional aproximada: guardar modificaciones."
+    },
+    {
+      "espanol": "Nuevo chat",
+      "quechua": "Musuq rimanakuy",
+      "categoria": "Mensajes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación de chat como conversación nueva."
+    },
+    {
+      "espanol": "Solicitudes recibidas",
+      "quechua": "Chaskisqa mañakuykuna",
+      "categoria": "Solicitudes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación: solicitudes recibidas; revisar morfología local."
+    },
+    {
+      "espanol": "Solicitudes enviadas",
+      "quechua": "Apachisqa mañakuykuna",
+      "categoria": "Solicitudes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación: solicitudes enviadas; revisar morfología local."
+    },
+    {
+      "espanol": "Iniciar sesión",
+      "quechua": "Yaykuy",
+      "categoria": "Autenticación",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación breve: ingresar/entrar."
+    },
+    {
+      "espanol": "Cerrar sesión",
+      "quechua": "Lluqsiy",
+      "categoria": "Autenticación",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación breve: salir."
+    },
+    {
+      "espanol": "Unirme a esta comunidad",
+      "quechua": "Kay ayllu llaqtaman yaykuy",
+      "categoria": "Comunidades",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación composicional: entrar a esta comunidad."
+    },
+    {
+      "espanol": "Crear un grupo",
+      "quechua": "Huk taqata paqarichiy",
+      "categoria": "Mensajes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación composicional; revisar con hablante."
+    },
+    {
+      "espanol": "Mi nombre",
+      "quechua": "Sutiy",
+      "categoria": "Identidad",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Forma posesiva básica; revisar escritura según contexto."
+    },
+    {
+      "espanol": "Todo",
+      "quechua": "Llapan",
+      "categoria": "Cuantificadores",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma usada por el vocabulario pedagógico."
+    },
+    {
+      "espanol": "Todos",
+      "quechua": "Llapan",
+      "categoria": "Cuantificadores",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma usada por el vocabulario pedagógico."
+    },
+    {
+      "espanol": "Muchas",
+      "quechua": "Achka",
+      "categoria": "Cuantificadores",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma del vocabulario: mucho/numeroso."
+    },
+    {
+      "espanol": "Poco",
+      "quechua": "Aslla",
+      "categoria": "Cuantificadores",
+      "estado": "documentado",
+      "autoTraducir": true,
+      "fuente": "MINEDU, Yachachinapaq simikuna – Vocabulario pedagógico quechua sureño (2021; edición impresa 2022), Parte I y Parte II.",
+      "nota": "Forma del vocabulario: poco."
+    },
+    {
+      "espanol": "Leídas",
+      "quechua": "Ñawinchisqa",
+      "categoria": "Estados",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación participial de leer; revisar con hablante."
+    },
+    {
+      "espanol": "Sin leer",
+      "quechua": "Manaraq ñawinchisqa",
+      "categoria": "Estados",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación composicional para etiquetas de interfaz; requiere validación por hablantes nativos del Cusco-Collao.",
+      "nota": "Adaptación composicional; revisar con hablante."
+    },
+    {
+      "espanol": "Mis comunidades",
+      "quechua": "Ñuqap ayllu llaqtaykuna",
+      "categoria": "comunidades",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Explorar comunidades",
+      "quechua": "Ayllu llaqtakunata qhaway",
+      "categoria": "comunidades",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Comunidad pública",
+      "quechua": "Llapanpaq ayllu llaqta",
+      "categoria": "comunidades",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Comunidad privada",
+      "quechua": "Pakasqa ayllu llaqta",
+      "categoria": "comunidades",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Conversación general",
+      "quechua": "Llapanpaq rimanakuy",
+      "categoria": "mensajes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Nuevo mensaje",
+      "quechua": "Musuq rimaynin",
+      "categoria": "mensajes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Mensajes anteriores",
+      "quechua": "Ñawpaq rimayninkuna",
+      "categoria": "mensajes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Nueva reunión",
+      "quechua": "Musuq huñunakuy",
+      "categoria": "meet",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación de interfaz construida con musuq (nuevo) y huñunakuy (reunión, MINEDU 2021); requiere validación sintáctica Cusco-Collao.",
+      "nota": "Propuesta composicional; no se presenta como frase oficialmente validada."
+    },
+    {
+      "espanol": "Cargar mensajes anteriores",
+      "quechua": "Ñawpaq rimayninkunata apamuy",
+      "categoria": "mensajes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Buscar contacto",
+      "quechua": "Masita maskhay",
+      "categoria": "contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Buscar comunidad",
+      "quechua": "Ayllu llaqtata maskhay",
+      "categoria": "comunidades",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Guardar información",
+      "quechua": "Willayta allchay",
+      "categoria": "general",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Actualizar datos",
+      "quechua": "Willaykunata musuqyachiy",
+      "categoria": "general",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Enviar reporte",
+      "quechua": "Willanata apachiy",
+      "categoria": "administración",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Crear grupo privado",
+      "quechua": "Pakasqa taqata paqarichiy",
+      "categoria": "mensajes",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Seleccionar personas",
+      "quechua": "Runakunata akllay",
+      "categoria": "contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Explorar",
+      "quechua": "Qhaway",
+      "categoria": "navegación",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    },
+    {
+      "espanol": "Solicitudes",
+      "quechua": "Mañakuykuna",
+      "categoria": "contactos",
+      "estado": "adaptacion_por_validar",
+      "autoTraducir": true,
+      "fuente": "Adaptación terminológica para la interfaz de Wydovibe a partir de vocabulario quechua sureño; requiere validación de gramática y uso con hablantes Cusco-Collao.",
+      "nota": "Propuesta de interfaz. Se usa como equivalencia aproximada y requiere revisión por una persona hablante de quechua Cusco-Collao."
+    }
+  ]
+}
