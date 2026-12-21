@@ -24,11 +24,12 @@ test('la migración no elimina datos y define controles de integridad y rate lim
   assert.doesNotMatch(sql, /\bDELETE\s+FROM\s+(mensajes|reportes|usuarios)\b/i);
 });
 
-test('el rate limiting del backend usa el contador SQL y no un Map local', async () => {
+test('el rate limiting prefiere SQL y dispone de respaldo local acotado', async () => {
   const servicio = await readFile(resolve(root, 'backend/src/traduccion/traduccion.service.ts'), 'utf8');
   assert.match(servicio, /INSERT INTO rate_limits_traduccion/);
   assert.match(servicio, /createHmac\('sha256'/);
-  assert.doesNotMatch(servicio, /new Map<string,\s*\{\s*inicio:/);
+  assert.match(servicio, /limitesEnMemoria/);
+  assert.match(servicio, /maxSolicitudesPorVentana/);
 });
 
 
@@ -40,9 +41,13 @@ test('los paneles administrativos y de configuración excluyen datos personales 
   const admin = await readFile(resolve(root, 'Frontend/src/pages/app/administracion/index.astro'), 'utf8');
   assert.match(admin, /id="users-table" data-user-content/);
   assert.match(admin, /id="reports-list" data-user-content/);
-  assert.match(admin, /id="activity-table" data-user-content/);
+  assert.match(admin, /tbody id="activity-table" data-ux-state="loading"/);
+  assert.match(admin, /td data-label="Detalle" class="activity-detail"><span data-user-content>/);
+  assert.doesNotMatch(admin, /id="activity-table" data-user-content/);
   const meet = await readFile(resolve(root, 'Frontend/src/pages/app/meet/index.astro'), 'utf8');
-  assert.match(meet, /id="meet-contacts-list" data-user-content/);
+  assert.match(meet, /id="meet-contacts-list" class="meet-contacts-list"/);
+  assert.match(meet, /strong\.setAttribute\('data-user-content'/);
+  assert.doesNotMatch(meet, /id="meet-contacts-list" data-user-content/);
 });
 
 

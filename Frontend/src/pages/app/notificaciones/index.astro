@@ -31,7 +31,13 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         <button id="actualizar-notificaciones" type="button" class="rounded-lg px-3 py-2 text-xs font-bold text-violet-600 hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-500/10">↻ Actualizar</button>
       </div>
       <div id="lista-notificaciones" class="divide-y divide-slate-100 dark:divide-slate-800">
-        <p class="p-8 text-center text-sm text-slate-400">Cargando notificaciones…</p>
+        <div class="p-4" data-ux-feedback="true"><div class="skeleton-stack" role="status">
+          <span class="sr-only">Cargando notificaciones…</span>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+        </div></div>
       </div>
     </section>
   </section>
@@ -40,7 +46,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 <script>
   import { confirmarAccion, mostrarMensajeUI } from '../../../services/ui-feedback.service';
   import { notificacionesService } from '../../../services/api/notificaciones.service';
+  import { mensajesService } from '../../../services/api/mensajes.service';
   import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import { establecerEstadoUX } from '../../../services/ux-state.service';
   import type { Notificacion } from '../../../types/usuario.types';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -70,12 +78,13 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       contenedor.innerHTML = `<div class="p-10 text-center"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl dark:bg-slate-800">🔔</div><h2 class="mt-4 font-bold text-slate-800 dark:text-white">${filtro === 'no-leidas' ? 'Todo está al día' : filtro === 'leidas' ? 'No hay notificaciones leídas' : 'Todavía no tienes notificaciones'}</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Cuando ocurra algo importante en tu cuenta, aparecerá aquí.</p></div>`;
       return;
     }
-    contenedor.innerHTML = lista.map(n => `<article class="flex items-start gap-3 p-4 transition ${n.leida ? '' : 'bg-violet-50/50 dark:bg-violet-500/5'}"><div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${n.leida ? 'bg-slate-100 dark:bg-slate-800' : 'bg-violet-100 dark:bg-violet-500/15'} text-xl" aria-hidden="true">${iconos[n.tipo] || '🔔'}</div><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h2 data-user-content class="font-bold text-slate-900 dark:text-white">${seguro(n.titulo)}</h2>${n.leida ? '<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-500 dark:bg-slate-800">Leída</span>' : '<span class="h-2 w-2 rounded-full bg-violet-600" aria-label="Sin leer"></span>'}</div>${n.contenido ? `<p data-user-content class="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">${seguro(n.contenido)}</p>` : '<p class="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">Tienes una actualización en Wydovibe.</p>'}<p data-user-content class="mt-2 text-xs text-slate-400">${seguro(fecha(n.creadoEn))}</p><div class="mt-3 flex flex-wrap gap-2">${!n.leida ? `<button type="button" data-action="leer" data-id="${seguro(n.id)}" class="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700">Marcar como leída</button>` : ''}<button data-action="abrir" data-id="${seguro(n.id)}" data-type="${seguro(n.tipo)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:text-slate-300">Abrir sección</button><button type="button" data-action="eliminar" data-id="${seguro(n.id)}" class="rounded-lg px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">Eliminar</button></div></div></article>`).join('');
+    contenedor.innerHTML = lista.map(n => `<article class="flex items-start gap-3 p-4 transition ${n.leida ? '' : 'bg-violet-50/50 dark:bg-violet-500/5'}"><div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${n.leida ? 'bg-slate-100 dark:bg-slate-800' : 'bg-violet-100 dark:bg-violet-500/15'} text-xl" aria-hidden="true">${iconos[n.tipo] || '🔔'}</div><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h2 data-user-content class="font-bold text-slate-900 dark:text-white">${seguro(n.titulo)}</h2>${n.leida ? '<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-500 dark:bg-slate-800">Leída</span>' : '<span class="h-2 w-2 rounded-full bg-violet-600" aria-label="Sin leer"></span>'}</div>${n.contenido ? `<p data-user-content class="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">${seguro(n.contenido)}</p>` : '<p class="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">Tienes una actualización en Wydovibe.</p>'}<p data-user-content class="mt-2 text-xs text-slate-400">${seguro(fecha(n.creadoEn))}</p><div class="mt-3 flex flex-wrap gap-2">${!n.leida ? `<button type="button" data-action="leer" data-id="${seguro(n.id)}" class="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700">Marcar como leída</button>` : ''}<button data-action="abrir" data-id="${seguro(n.id)}" data-type="${seguro(n.tipo)}" data-reference="${seguro(n.referenciaId ?? '')}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:text-slate-300">Abrir sección</button><button type="button" data-action="eliminar" data-id="${seguro(n.id)}" class="rounded-lg px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">Eliminar</button></div></div></article>`).join('');
   }
 
   async function cargar() {
     const contenedor = $('lista-notificaciones');
-    contenedor.innerHTML = '<p class="p-8 text-center text-sm text-slate-400">Cargando notificaciones…</p>';
+    const habiaDatos = notificaciones.length > 0;
+    establecerEstadoUX(contenedor, 'loading', 'Cargando notificaciones…', { skeletonRows: 3 });
     try {
       await multimodalFeedback.progresoIniciar();
       notificaciones = await notificacionesService.listar();
@@ -83,7 +92,13 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       await actualizarContadorCabecera();
       await multimodalFeedback.exito();
     } catch (error) {
-      contenedor.innerHTML = `<p class="p-8 text-center text-sm text-red-600">${seguro(error instanceof Error ? error.message : 'No se pudieron cargar las notificaciones.')}</p>`;
+      const mensaje = error instanceof Error ? error.message : 'No se pudieron cargar las notificaciones.';
+      establecerEstadoUX(
+        contenedor,
+        habiaDatos ? 'partial' : 'error',
+        habiaDatos ? `No se pudieron actualizar las notificaciones. Se conserva la lista anterior. ${mensaje}` : mensaje,
+        { preserveContent: true, retry: () => cargar() },
+      );
       await multimodalFeedback.error();
     } finally { multimodalFeedback.detenerProgreso(); }
   }
@@ -154,7 +169,28 @@ import AppLayout from '../../../layouts/AppLayout.astro';
           mensaje: '/app/mensajes/', solicitud_contacto: '/app/contactos/', solicitud_comunidad: '/app/comunidades/',
           nuevo_miembro: '/app/comunidades/', mencion: '/app/comunidades/', sistema: '/app/configuracion/',
         };
-        window.location.href = destino[boton.dataset.type || ''] || '/app/mensajes/';
+        const tipo = boton.dataset.type || '';
+        const referencia = boton.dataset.reference || '';
+        if (['solicitud_comunidad', 'nuevo_miembro', 'mencion'].includes(tipo) && referencia) {
+          const parametros = new URLSearchParams({ comunidadId: referencia });
+          if (tipo === 'solicitud_comunidad') parametros.set('abrirSolicitudes', '1');
+          window.location.href = `/app/comunidades/?${parametros.toString()}`;
+        } else if (tipo === 'mensaje' && referencia) {
+          const destino = await mensajesService.obtenerConversacionPorMensaje(referencia);
+          window.location.href = `/app/mensajes/?conversacionId=${encodeURIComponent(destino.conversacionId)}`;
+        } else if (tipo === 'solicitud_contacto') {
+          const aceptada = (notificacion?.titulo || '').toLocaleLowerCase('es').includes('aceptada');
+          const parametros = new URLSearchParams({ tab: aceptada ? 'contactos' : 'recibidas' });
+          if (!aceptada && referencia) parametros.set('solicitudId', referencia);
+          window.location.href = `/app/contactos/?${parametros.toString()}`;
+        } else if (tipo === 'sistema' && referencia && (notificacion?.titulo || '').toLocaleLowerCase('es').includes('reporte')) {
+          const esAdministrador = (notificacion?.titulo || '').toLocaleLowerCase('es').includes('nuevo reporte');
+          const destino = esAdministrador ? '/app/administracion/' : '/app/configuracion/';
+          const parametros = new URLSearchParams({ tab: 'reportes', reporteId: referencia });
+          window.location.href = `${destino}?${parametros.toString()}`;
+        } else {
+          window.location.href = destino[tipo] || '/app/mensajes/';
+        }
       }
     } catch (error) {
       aviso(error instanceof Error ? error.message : 'No se pudo completar la acción.', true);

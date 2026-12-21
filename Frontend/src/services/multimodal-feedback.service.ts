@@ -242,6 +242,39 @@ class MultimodalFeedbackService {
     }
   }
 
+  // TOQUE: señal corta para cualquier pulsación o selección.
+  private ultimoToqueEn = 0;
+  private sonidoDeAccionesActivo = false;
+
+  async toque(): Promise<void> {
+    const ahora = Date.now();
+    if (ahora - this.ultimoToqueEn < 150) return;
+    this.ultimoToqueEn = ahora;
+    // Mientras se dicta no se emite, para no entrar en el micrófono.
+    if (document.documentElement.dataset.dictating === 'true') return;
+
+    const contexto = await this.iniciarAudio();
+    if (!contexto) return;
+    this.reproducirTono(720, contexto.currentTime + 0.005, 0.06, 0.25, 'triangle');
+  }
+
+  // Un solo escucha en el documento cubre los controles actuales y los que se creen después.
+  activarSonidoDeAcciones(): void {
+    if (typeof document === 'undefined' || this.sonidoDeAccionesActivo) return;
+    this.sonidoDeAccionesActivo = true;
+
+    const accionables = 'button, a[href], summary, input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], [role="button"], [role="tab"], [role="menuitem"]';
+    document.addEventListener('click', (evento) => {
+      const control = evento.target instanceof Element ? evento.target.closest(accionables) : null;
+      if (control && control.getAttribute('aria-disabled') !== 'true') void this.toque();
+    }, true);
+    document.addEventListener('change', (evento) => {
+      if (evento.target instanceof Element && evento.target.matches('select, input[type="file"], input[type="range"]')) void this.toque();
+    }, true);
+    // Envíos con la tecla Enter, que no pasan por un clic.
+    document.addEventListener('submit', () => void this.toque(), true);
+  }
+
   // ÉXITO
   async exito(): Promise<void> {
     if (!this.debeEmitirFirma('success')) return;

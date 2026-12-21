@@ -1,46 +1,52 @@
 ---
 ---
 
+    <!-- Acceso plegable a las herramientas en teléfonos y tabletas. -->
+    <button id="right-sidebar-toggle" class="right-sidebar-toggle" type="button" aria-controls="right-sidebar" aria-expanded="false" aria-label="Abrir herramientas de accesibilidad" title="Abrir herramientas de accesibilidad">
+      <span aria-hidden="true">♿</span>
+      <span class="right-sidebar-toggle-label">Accesibilidad</span>
+    </button>
+
     <!-- BARRA LATERAL DERECHA: herramientas globales de interacción y accesibilidad -->
     <aside id="right-sidebar" class="right-sidebar" aria-label="Herramientas rápidas y accesibilidad">
       <p class="right-sidebar-heading">HERRAMIENTAS</p>
-      <button id="wydovibe-theme-toggle" class="right-tool-button" type="button" aria-label="Cambiar a modo oscuro" aria-pressed="false" title="Cambiar tema claro u oscuro · Alt + Shift + T">
+      <button id="wydovibe-theme-toggle" class="right-tool-button" type="button" aria-label="Cambiar a modo oscuro" aria-pressed="false" data-tooltip="Cambiar tema claro u oscuro · Alt + Shift + T">
         <span id="wydovibe-theme-icon" class="right-tool-icon" aria-hidden="true">🌙</span>
         <span class="right-tool-label">Tema</span>
       </button>
-      <button id="wydovibe-contrast-toggle" class="right-tool-button" type="button" aria-label="Activar contraste alto" aria-pressed="false" title="Activar contraste alto · Alt + Shift + C">
+      <button id="wydovibe-contrast-toggle" class="right-tool-button" type="button" aria-label="Activar contraste alto" aria-pressed="false" data-tooltip="Activar contraste alto · Alt + Shift + C">
         <span id="wydovibe-contrast-icon" class="right-tool-icon" aria-hidden="true">◐</span>
         <span class="right-tool-label">Contraste</span>
       </button>
-      <button id="wydovibe-suggestions-toggle" class="right-tool-button" type="button" aria-label="Desactivar sugerencias de datos previos" aria-pressed="true" title="Activar o desactivar sugerencias">
+      <button id="wydovibe-suggestions-toggle" class="right-tool-button" type="button" aria-label="Desactivar sugerencias de datos previos" aria-pressed="true" data-tooltip="Activar o desactivar sugerencias">
         <span class="right-tool-icon" aria-hidden="true">✦</span>
         <span class="right-tool-label">Sugerencias</span>
       </button>
-      <button id="wydovibe-dictation-toggle" class="right-tool-button" type="button" aria-label="Iniciar dictado por voz" aria-pressed="false" title="Dictar en el campo seleccionado · Alt + Shift + V">
+      <button id="wydovibe-dictation-toggle" class="right-tool-button" type="button" aria-label="Iniciar dictado por voz" aria-pressed="false" data-tooltip="Dictar en el campo seleccionado · Alt + Shift + V">
         <span id="wydovibe-dictation-icon" class="right-tool-icon" aria-hidden="true">🎙️</span>
         <span id="wydovibe-dictation-label" class="right-tool-label">Dictar</span>
       </button>
-      <button id="wydovibe-translate-page-toggle" class="right-tool-button right-tool-language" type="button" aria-label="Traducir toda la pantalla al quechua" aria-pressed="false" title="Traducir toda la pantalla al quechua · Alt + Shift + Q" data-no-translate>
+      <button id="wydovibe-translate-page-toggle" class="right-tool-button right-tool-language" type="button" aria-label="Traducir toda la pantalla al quechua" aria-pressed="false" data-tooltip="Traducir toda la pantalla al quechua · Alt + Shift + Q" data-no-translate>
         <span id="wydovibe-translate-page-icon" class="right-tool-icon" aria-hidden="true">QU</span>
         <span id="wydovibe-translate-page-label" class="right-tool-label">Traducir</span>
       </button>
-      <button id="wydovibe-quechua-open" class="right-tool-button" type="button" aria-label="Abrir diccionario de quechua" title="Diccionario de quechua · Alt + Shift + D">
+      <button id="wydovibe-quechua-open" class="right-tool-button" type="button" aria-label="Abrir diccionario de quechua" data-tooltip="Diccionario de quechua · Alt + Shift + D">
         <span class="right-tool-icon" aria-hidden="true">📖</span>
         <span class="right-tool-label">Diccionario</span>
       </button>
-      <button id="wydovibe-sound-toggle" class="right-tool-button" type="button" aria-label="Desactivar sonidos de respuesta" aria-pressed="true" title="Activar o desactivar sonidos">
+      <button id="wydovibe-sound-toggle" class="right-tool-button" type="button" aria-label="Desactivar sonidos de respuesta" aria-pressed="true" data-tooltip="Activar o desactivar sonidos">
         <span id="wydovibe-sound-icon" class="right-tool-icon" aria-hidden="true">🔊</span>
         <span class="right-tool-label">Sonido</span>
       </button>
-      <button id="wydovibe-haptic-toggle" class="right-tool-button" type="button" aria-label="Desactivar vibración" aria-pressed="true" title="Activar o desactivar vibración">
+      <button id="wydovibe-haptic-toggle" class="right-tool-button" type="button" aria-label="Desactivar vibración" aria-pressed="true" data-tooltip="Activar o desactivar vibración">
         <span id="wydovibe-haptic-icon" class="right-tool-icon" aria-hidden="true">〰️</span>
         <span class="right-tool-label">Vibración</span>
       </button>
-      <button id="wydovibe-spoken-toggle" class="right-tool-button" type="button" aria-label="Activar respuestas habladas" aria-pressed="false" title="Activar o desactivar respuestas habladas">
+      <button id="wydovibe-spoken-toggle" class="right-tool-button" type="button" aria-label="Activar respuestas habladas" aria-pressed="false" data-tooltip="Activar o desactivar respuestas habladas">
         <span id="wydovibe-spoken-icon" class="right-tool-icon" aria-hidden="true">🗣️</span>
         <span class="right-tool-label">Voz</span>
       </button>
-      <button id="wydovibe-shortcuts-open" class="right-tool-button" type="button" aria-label="Ver atajos de teclado" title="Consultar atajos de teclado · Alt + Shift + K">
+      <button id="wydovibe-shortcuts-open" class="right-tool-button" type="button" aria-label="Ver atajos de teclado" data-tooltip="Consultar atajos de teclado · Alt + Shift + K">
         <span class="right-tool-icon" aria-hidden="true">⌨️</span>
         <span class="right-tool-label">Atajos</span>
       </button>
@@ -109,8 +115,7 @@
   import { multimodalFeedback } from '../../services/multimodal-feedback.service';
   import { mostrarMensajeUI } from '../../services/ui-feedback.service';
   import { buscarEntradasQuechua } from '../../services/quechua-dictionary';
-  import { traducirTextosQuechua } from '../../services/traduccion.service';
-  import { SELECTOR_ESTRUCTURAL_NO_TRADUCIBLE } from '../../utils/translation-privacy.mjs';
+  import { reiniciarServicioTraduccion, traducirTextosQuechua } from '../../services/traduccion.service';
 
 
   // ==========================================
@@ -129,7 +134,7 @@
       iconoTema.textContent = oscuro ? '☀️' : '🌙';
       botonTema.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
       botonTema.setAttribute('aria-pressed', String(oscuro));
-      botonTema.setAttribute('title', oscuro ? 'Activar modo claro' : 'Activar modo oscuro');
+      botonTema.setAttribute('data-tooltip', oscuro ? 'Activar modo claro' : 'Activar modo oscuro');
       try { localStorage.setItem('chatmod_tema', tema); } catch { /* Preferencia solo durante esta sesión. */ }
     };
 
@@ -152,7 +157,7 @@
       document.documentElement.classList.toggle('high-contrast', activo);
       boton.setAttribute('aria-pressed', String(activo));
       boton.setAttribute('aria-label', activo ? 'Desactivar contraste alto' : 'Activar contraste alto');
-      boton.title = activo ? 'Desactivar contraste alto · Alt + Shift + C' : 'Activar contraste alto · Alt + Shift + C';
+      boton.setAttribute('data-tooltip', activo ? 'Desactivar contraste alto · Alt + Shift + C' : 'Activar contraste alto · Alt + Shift + C');
       if (icono) icono.textContent = activo ? '◑' : '◐';
       try { localStorage.setItem('wydovibe_contraste_alto', String(activo)); } catch { /* Preferencia temporal. */ }
       if (anunciar) anunciarHerramienta(activo ? 'Contraste alto activado.' : 'Contraste alto desactivado.');
@@ -257,7 +262,7 @@
     document.documentElement.dataset.dictating = String(activo);
     boton?.setAttribute('aria-pressed', String(activo));
     boton?.setAttribute('aria-label', activo ? 'Detener dictado por voz' : 'Iniciar dictado por voz');
-    boton?.setAttribute('title', activo ? 'Detener dictado · Escape' : 'Dictar en el campo seleccionado · Alt + Shift + V');
+    boton?.setAttribute('data-tooltip', activo ? 'Detener dictado · Escape' : 'Dictar en el campo seleccionado · Alt + Shift + V');
     if (icono) icono.textContent = activo ? '⏹️' : '🎙️';
     if (etiqueta) etiqueta.textContent = activo ? 'Detener' : 'Dictar';
     anunciarHerramienta(mensaje);
@@ -404,7 +409,7 @@
     const boton = elemento<HTMLButtonElement>('wydovibe-suggestions-toggle');
     boton?.setAttribute('aria-pressed', String(sugerenciasActivas));
     boton?.setAttribute('aria-label', sugerenciasActivas ? 'Desactivar sugerencias de datos previos' : 'Activar sugerencias de datos previos');
-    boton?.setAttribute('title', sugerenciasActivas ? 'Sugerencias activadas en este dispositivo' : 'Sugerencias desactivadas');
+    boton?.setAttribute('data-tooltip', sugerenciasActivas ? 'Sugerencias activadas en este dispositivo' : 'Sugerencias desactivadas');
     const campos = document.querySelectorAll<HTMLInputElement>('input[type="search"], input[data-wydovibe-suggest]');
     campos.forEach((campo, indice) => configurarCampoSugerencias(campo, indice));
   }
@@ -431,6 +436,7 @@
     const coberturaTraduccion = elemento<HTMLElement>('wydovibe-translate-coverage');
     const botonTraducir = elemento<HTMLButtonElement>('wydovibe-translate-button');
     const botonInsertarTraduccion = elemento<HTMLButtonElement>('wydovibe-translate-insert');
+    const panel = dialogo.querySelector<HTMLElement>('.wydovibe-dictionary-panel');
     let ultimaTraduccion = '';
     if (!dialogo || !busqueda || !resultados || !estado) return;
 
@@ -553,12 +559,40 @@
       estado.textContent = `${entradas.length} expresiones disponibles.`;
     };
 
+    // El teclado virtual reduce el viewport visual sin cambiar siempre el alto
+    // de layout. Ajustamos el diálogo para mantener visibles búsqueda y acciones.
+    const ajustarAlturaVisible = () => {
+      const altoViewport = window.visualViewport?.height ?? window.innerHeight;
+      const altoDisponible = `${Math.max(220, Math.floor(altoViewport - 16))}px`;
+      dialogo.style.maxHeight = altoDisponible;
+      if (panel) panel.style.maxHeight = altoDisponible;
+    };
+    const restaurarAltura = () => {
+      dialogo.style.removeProperty('max-height');
+      panel?.style.removeProperty('max-height');
+    };
+    window.visualViewport?.addEventListener('resize', ajustarAlturaVisible);
+    window.visualViewport?.addEventListener('scroll', ajustarAlturaVisible);
+    dialogo.addEventListener('focusin', () => {
+      window.setTimeout(() => {
+        ajustarAlturaVisible();
+        const activo = document.activeElement;
+        if (activo instanceof HTMLElement && dialogo.contains(activo)) {
+          activo.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }, 120);
+    });
+    dialogo.addEventListener('close', restaurarAltura);
+
     busqueda.addEventListener('input', renderizar);
     elemento<HTMLButtonElement>('wydovibe-quechua-open')?.addEventListener('click', () => {
       if (reconocimiento) detenerDictado();
       renderizar();
       if (!dialogo.open) dialogo.showModal();
-      window.setTimeout(() => busqueda.focus(), 40);
+      window.setTimeout(() => {
+        ajustarAlturaVisible();
+        busqueda.focus();
+      }, 40);
     });
     elemento<HTMLButtonElement>('wydovibe-dictionary-close')?.addEventListener('click', () => dialogo.close());
     dialogo.addEventListener('click', (event) => { if (event.target === dialogo) dialogo.close(); });
@@ -579,9 +613,13 @@
     const estadosTexto = new Map<Text, EstadoTexto>();
     const estadosAtributos = new Map<HTMLElement, Map<string, EstadoTexto>>();
     const pendientes = new Map<Node, Map<string, ObjetivoTraduccion>>();
-    const atributosTraducibles = ['placeholder', 'title', 'aria-label', 'alt', 'value'];
-    const atributosDeVisibilidad = [...atributosTraducibles, 'class', 'style', 'hidden', 'aria-hidden', 'open'];
-    const excluir = `input, textarea, ${SELECTOR_ESTRUCTURAL_NO_TRADUCIBLE}`;
+    const atributosTraducibles = ['placeholder', 'title', 'aria-label', 'aria-description', 'aria-placeholder', 'aria-valuetext', 'aria-roledescription', 'alt', 'value', 'data-tooltip', 'data-label'];
+    const atributosDeVisibilidad = [...atributosTraducibles, 'class', 'style', 'hidden', 'aria-hidden', 'aria-expanded', 'open'];
+    // Se traduce todo el texto de la pantalla, incluidos nombres y mensajes. Solo quedan fuera
+    // lo que no es idioma (código, gráficos) y los paneles que ya muestran quechua.
+    const excluirAtributos = 'script, style, noscript, svg, canvas, iframe, object, pre, code, samp, [data-no-translate]';
+    // Lo que la persona escribe en un campo nunca se modifica.
+    const excluir = `input, textarea, [contenteditable="true"], ${excluirAtributos}`;
     const CLAVE_PREFERENCIA_IDIOMA = 'wydovibe_idioma_interfaz';
     let activa = false;
     let procesando = false;
@@ -589,16 +627,12 @@
     let temporizador = 0;
 
     const estaExcluido = (elementoHtml: Element | null): boolean =>
-      Boolean(elementoHtml?.closest(excluir));
+      !elementoHtml || Boolean(elementoHtml.closest(excluir));
 
     const estaExcluidoParaAtributo = (nodo: HTMLElement, atributo: string): boolean => {
-      const exclusionesEstructurales = SELECTOR_ESTRUCTURAL_NO_TRADUCIBLE;
-      if (nodo.closest(exclusionesEstructurales)) return true;
+      if (nodo.closest(excluirAtributos)) return true;
       if (atributo === 'value') {
         return !(nodo instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(nodo.type));
-      }
-      if (nodo instanceof HTMLInputElement || nodo.matches('textarea, select')) {
-        return !['placeholder', 'title', 'aria-label'].includes(atributo);
       }
       return false;
     };
@@ -705,7 +739,7 @@
     const sincronizarBoton = (valor: boolean) => {
       boton.setAttribute('aria-pressed', String(valor));
       boton.setAttribute('aria-label', valor ? 'Volver a mostrar la pantalla en español' : 'Traducir toda la pantalla al quechua');
-      boton.title = valor ? 'Volver al español · Alt + Shift + Q' : 'Traducir toda la pantalla al quechua · Alt + Shift + Q';
+      boton.setAttribute('data-tooltip', valor ? 'Volver al español · Alt + Shift + Q' : 'Traducir toda la pantalla al quechua · Alt + Shift + Q');
       if (icono) icono.textContent = valor ? 'ES' : 'QU';
       if (etiqueta) etiqueta.textContent = valor ? 'Español' : 'Traducir';
     };
@@ -746,6 +780,8 @@
       document.documentElement.lang = 'es';
       document.documentElement.classList.remove('quechua-page-active');
       sincronizarBoton(false);
+      boton.setAttribute('aria-busy', 'false');
+      boton.classList.remove('is-translating');
       anunciarHerramienta('La pantalla volvió al español.');
       if (anunciar) mostrarMensajeUI('La pantalla volvió al español.', 'success');
     };
@@ -755,6 +791,7 @@
       procesando = true;
       let totalTraducido = 0;
       let totalOmitidos = 0;
+      const advertenciasServicio: string[] = [];
       try {
         while (activa && pendientes.size > 0) {
           const objetivos: ObjetivoTraduccion[] = [];
@@ -768,6 +805,9 @@
             const lote = objetivos.slice(inicio, inicio + 40);
             const textos = lote.map((objetivo) => objetivo.original);
             const resultadoLote = await traducirTextosQuechua(textos);
+            if (resultadoLote.advertencia && !advertenciasServicio.includes(resultadoLote.advertencia)) {
+              advertenciasServicio.push(resultadoLote.advertencia);
+            }
             if (!activa) break;
 
             // Desconectar durante la escritura evita que el observador vuelva a traducir
@@ -809,8 +849,11 @@
               `Traducción parcial: ${totalTraducido} textos se tradujeron y ${totalOmitidos} se conservaron en español porque no se obtuvo una salida fiable.`;
 
             anunciarHerramienta(mensaje);
+            const detalleServicio = advertenciasServicio.length
+              ? ` Detalle del servicio: ${advertenciasServicio.join(' ')}`
+              : '';
             mostrarMensajeUI(
-              'La traducción fue parcial. Algunos textos permanecen en español porque el diccionario y Apertium no produjeron resultados fiables.',
+              `La traducción fue parcial. Se tradujeron ${totalTraducido} textos y ${totalOmitidos} se conservaron en español. Revisa la configuración local de Apertium si el problema continúa.${detalleServicio}`,
               'warning',
             );
           } else {
@@ -829,7 +872,14 @@
         mostrarMensajeUI(`No se pudo traducir la pantalla: ${mensaje}`, 'error');
       } finally {
         procesando = false;
-        if (activa && pendientes.size > 0) programarProcesamiento(false);
+        if (activa && pendientes.size > 0) {
+          boton.setAttribute('aria-busy', 'true');
+          boton.classList.add('is-translating');
+          programarProcesamiento(false);
+        } else {
+          boton.setAttribute('aria-busy', 'false');
+          boton.classList.remove('is-translating');
+        }
       }
     };
 
@@ -845,6 +895,8 @@
       document.documentElement.lang = 'quz';
       document.documentElement.classList.add('quechua-page-active');
       sincronizarBoton(true);
+      boton.setAttribute('aria-busy', 'true');
+      boton.classList.add('is-translating');
       if (!observador) {
         observador = new MutationObserver((mutaciones) => {
           if (!activa) return;
@@ -873,7 +925,10 @@
 
     boton.addEventListener('click', () => {
       if (activa) desactivar(true);
-      else activar(true);
+      else {
+        reiniciarServicioTraduccion();
+        activar(true);
+      }
     });
 
     // En diseños responsivos, una sección puede aparecer u ocultarse sin cambiar
@@ -891,6 +946,31 @@
   }
 
   function inicializarBarraHerramientas() {
+    const toggleHerramientas = elemento<HTMLButtonElement>('right-sidebar-toggle');
+    const panelHerramientas = elemento<HTMLElement>('right-sidebar');
+    const cerrarHerramientas = () => {
+      panelHerramientas?.classList.remove('is-open');
+      toggleHerramientas?.setAttribute('aria-expanded', 'false');
+      toggleHerramientas?.setAttribute('aria-label', 'Abrir herramientas de accesibilidad');
+      if (toggleHerramientas) toggleHerramientas.title = 'Abrir herramientas de accesibilidad';
+    };
+    toggleHerramientas?.addEventListener('click', () => {
+      const abierto = panelHerramientas?.classList.toggle('is-open') ?? false;
+      toggleHerramientas.setAttribute('aria-expanded', String(abierto));
+      toggleHerramientas.setAttribute('aria-label', abierto ? 'Cerrar herramientas de accesibilidad' : 'Abrir herramientas de accesibilidad');
+      toggleHerramientas.title = abierto ? 'Cerrar herramientas de accesibilidad' : 'Abrir herramientas de accesibilidad';
+      if (abierto) panelHerramientas?.querySelector<HTMLButtonElement>('.right-tool-button')?.focus();
+    });
+    panelHerramientas?.querySelectorAll<HTMLButtonElement>('.right-tool-button').forEach((boton) => {
+      boton.addEventListener('click', () => {
+        if (window.matchMedia('(max-width: 899px)').matches) cerrarHerramientas();
+      });
+    });
+    document.addEventListener('keydown', (evento) => { if (evento.key === 'Escape') cerrarHerramientas(); });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 900) cerrarHerramientas(); }, { passive: true });
+
+    multimodalFeedback.activarSonidoDeAcciones();
+
     const preferencias = multimodalFeedback.obtenerConfiguracion();
     const sonido = elemento<HTMLButtonElement>('wydovibe-sound-toggle');
     const vibracion = elemento<HTMLButtonElement>('wydovibe-haptic-toggle');
@@ -899,7 +979,7 @@
       if (!boton) return;
       boton.setAttribute('aria-pressed', String(activo));
       boton.setAttribute('aria-label', activo ? apagadoLabel : activoLabel);
-      boton.setAttribute('title', activo ? apagadoLabel : activoLabel);
+      boton.setAttribute('data-tooltip', activo ? apagadoLabel : activoLabel);
     };
 
     const iconoSonido = elemento<HTMLElement>('wydovibe-sound-icon');

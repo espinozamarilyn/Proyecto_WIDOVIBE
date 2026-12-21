@@ -10,7 +10,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         <h1 id="meet-title">Meet</h1>
         <p class="meet-subtitle">Crea una sala, invita a tus contactos y conversa cara a cara.</p>
       </div>
-      <button id="meet-new" class="meet-secondary-button" type="button">＋ Nueva reunión</button>
+      <button id="meet-new" class="meet-secondary-button" type="button" title="Descartar el borrador actual y preparar una nueva reunión">＋ Nueva reunión</button>
     </div>
 
     <label class="meet-search-wrap" for="meet-search">
@@ -21,7 +21,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
     <section class="meet-hero" aria-label="Presentación de Meet">
       <div>
-        <p class="meet-eyebrow">LAZO MEET</p>
+        <p class="meet-eyebrow">WYDOVIBE MEET</p>
         <h2>Las mejores conversaciones empiezan juntas.</h2>
         <p>Crea una sala de reunión, invita a tus contactos y entra cuando todo esté listo.</p>
         <p class="meet-hero-note">Audio y video en tiempo real, con controles que puedes administrar durante la llamada.</p>
@@ -37,14 +37,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         </div>
 
         <label class="meet-field-label" for="meet-room-name">Nombre de la reunión</label>
-        <input id="meet-room-name" data-wydovibe-suggest class="meet-text-input" type="text" maxlength="100" value="Reunión de Lazo" placeholder="Ej. Reunión de equipo" />
+        <input id="meet-room-name" data-wydovibe-suggest class="meet-text-input" type="text" maxlength="100" value="Reunión de Wydovibe" placeholder="Ej. Reunión de equipo" />
 
         <div class="meet-contact-heading">
           <span>Contactos</span>
           <span id="meet-selected-count" class="meet-selected-count">0 seleccionados</span>
         </div>
-        <div id="meet-contacts-list" data-user-content class="meet-contacts-list" aria-live="polite" aria-busy="true">
-          <div class="meet-loading"><span class="meet-spinner" aria-hidden="true"></span> Cargando tus contactos...</div>
+        <div id="meet-contacts-list" class="meet-contacts-list" aria-live="polite" aria-busy="true">
+          <div class="meet-loading" data-ux-feedback="true"><span class="meet-spinner" aria-hidden="true"></span> Cargando tus contactos...</div>
         </div>
 
         <p id="meet-feedback" class="meet-feedback" role="status" aria-live="polite"></p>
@@ -58,7 +58,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
           <div class="meet-join-heading"><span class="meet-join-icon" aria-hidden="true">↗</span><div><h2 id="meet-join-title">Unirme con un enlace</h2><p class="meet-card-description">Pega el enlace de una reunión o su código para entrar directamente.</p></div></div>
           <form id="meet-join-form" class="meet-join-form">
             <label class="meet-field-label" for="meet-join-link">Enlace o código de reunión</label>
-            <input id="meet-join-link" class="meet-text-input" type="text" inputmode="url" autocomplete="url" maxlength="500" placeholder="https://.../app/meet/sala/?codigo=..." required />
+            <input id="meet-join-link" class="meet-text-input" type="text" inputmode="url" autocomplete="url" maxlength="500" placeholder="Pega un enlace o código de reunión" aria-describedby="meet-join-format-help" required />
+            <p id="meet-join-format-help" class="meet-card-description">Formato de ejemplo: https://tu-dominio/app/meet/sala/?codigo=CODIGO_DE_REUNION. También puedes pegar únicamente el código de 20 a 80 caracteres.</p>
             <button id="meet-join-submit" class="meet-primary-button" type="submit">Validar y entrar <span aria-hidden="true">→</span></button>
             <p id="meet-join-feedback" class="meet-join-feedback" role="status" aria-live="polite"></p>
           </form>
@@ -84,7 +85,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       </aside>
     </div>
 
-    <section id="meet-recent-section" class="meet-recent-section" hidden aria-labelledby="meet-recent-title">
+    <section id="meet-recent-section" class="meet-recent-section" aria-labelledby="meet-recent-title">
       <header class="meet-recent-header">
         <div class="meet-recent-heading-copy">
           <p class="meet-recent-eyebrow">TU ACTIVIDAD</p>
@@ -93,7 +94,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         </div>
         <span class="meet-recent-count" aria-label="Se muestran hasta seis reuniones">Últimas reuniones</span>
       </header>
-      <div id="meet-recent-list" data-user-content class="meet-recent-list"></div>
+      <div id="meet-recent-list" class="meet-recent-list" data-ux-state="loading" aria-busy="true"><div class="meet-loading" data-ux-feedback="true"><span class="meet-spinner" aria-hidden="true"></span> Cargando reuniones recientes…</div></div>
     </section>
   </section>
 </AppLayout>
@@ -111,6 +112,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { meetService } from '../../../services/api/meet.service';
   import { meetSocketService } from '../../../services/api/meet-socket.service';
   import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import { establecerEstadoUX } from '../../../services/ux-state.service';
   import type { MeetContact, MeetRoom } from '../../../types/meet.types';
 
   const STORAGE_KEY = 'chatmod_meet_room_draft';
@@ -155,10 +157,10 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       `${contacto.nombre_completo} ${contacto.nombre_usuario}`.toLocaleLowerCase().includes(q),
     );
     if (!filtrados.length) {
-      const empty = document.createElement('p');
-      empty.className = 'meet-empty';
-      empty.textContent = contactos.length ? 'No hay contactos que coincidan con tu búsqueda.' : 'Aún no tienes contactos aceptados. Ve a Contactos para conectar con otras personas.';
-      list.append(empty);
+      const mensaje = contactos.length
+        ? 'No hay contactos que coincidan con tu búsqueda.'
+        : 'Aún no tienes contactos aceptados. Ve a Contactos para conectar con otras personas.';
+      establecerEstadoUX(list, 'empty', mensaje);
       return;
     }
     for (const contacto of filtrados) {
@@ -166,6 +168,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       label.className = 'meet-contact-row';
       const avatar = document.createElement('span');
       avatar.className = 'meet-contact-avatar';
+      avatar.setAttribute('data-user-content', '');
       if (contacto.foto_perfil) {
         const image = document.createElement('img');
         image.src = contacto.foto_perfil;
@@ -177,12 +180,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       meta.className = 'meet-contact-meta';
       const strong = document.createElement('strong');
       strong.textContent = contacto.nombre_completo;
+      strong.setAttribute('data-user-content', '');
       const small = document.createElement('small');
       small.textContent = `@${contacto.nombre_usuario}`;
+      small.setAttribute('data-user-content', '');
       const presence = document.createElement('em');
       const lastSeen = contacto.ultimo_acceso ? new Date(contacto.ultimo_acceso).getTime() : 0;
       const online = lastSeen > 0 && Date.now() - lastSeen <= 5 * 60 * 1000;
       presence.className = `meet-contact-presence${online ? ' is-online' : ''}`;
+      presence.setAttribute('data-translate-ui', '');
       presence.textContent = online ? 'En línea' : contacto.ultimo_acceso ? 'Disponible' : 'Presencia oculta';
       meta.append(strong, small, presence);
       const checkbox = document.createElement('input');
@@ -202,6 +208,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       list.append(label);
     }
     actualizarSeleccion();
+    establecerEstadoUX(list, 'ideal');
   }
 
   function extraerCodigoMeet(valor: string): string {
@@ -237,7 +244,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       void multimodalFeedback.detenerProgreso();
       await multimodalFeedback.exito();
       status.textContent = 'Enlace válido. Entrando a la reunión…';
-      window.location.assign(room.enlace);
+      window.location.assign(meetService.enlaceSala(room.codigo));
     } catch (error) {
       void multimodalFeedback.detenerProgreso();
       await multimodalFeedback.error();
@@ -247,17 +254,18 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     }
   }
 
-  function guardarSala(sala: MeetRoom): void {
+  function guardarSala(respuesta: MeetRoom): void {
+    const sala = meetService.normalizarSala(respuesta);
     salaActual = sala;
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(sala)); } catch { /* La sala sigue disponible en memoria. */ }
     const texto = $('#meet-link-text');
-    if (texto) texto.textContent = `${window.location.origin}${sala.enlace}`;
+    if (texto) texto.textContent = `${window.location.origin}${meetService.enlaceSala(sala.codigo)}`;
     if (copyButton) { copyButton.disabled = false; copyButton.textContent = '▢ Copiar'; }
   }
 
   async function asegurarSala(): Promise<MeetRoom> {
     if (salaActual) return salaActual;
-    const nombre = nameInput?.value.trim() || 'Reunión de Lazo';
+    const nombre = nameInput?.value.trim() || 'Reunión de Wydovibe';
     if (nombre.length < 2) throw new Error('Escribe un nombre de al menos 2 caracteres.');
     const sala = await meetService.crear({ nombre, invitadosIds: [] });
     guardarSala(sala);
@@ -267,7 +275,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   async function copiarEnlace(): Promise<void> {
     try {
       const sala = await asegurarSala();
-      const url = `${window.location.origin}${sala.enlace}`;
+      const url = `${window.location.origin}${meetService.enlaceSala(sala.codigo)}`;
       await navigator.clipboard.writeText(url);
       mostrarFeedback('Enlace de invitación copiado.');
       void multimodalFeedback.exito();
@@ -285,12 +293,23 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     void multimodalFeedback.progresoIniciar();
     try {
       const sala = await asegurarSala();
+      const codigo = typeof sala.codigo === 'string' ? sala.codigo.trim() : '';
+      if (!/^[A-Za-z0-9_-]{20,80}$/.test(codigo)) {
+        throw new Error('La reunión se creó, pero el servidor no entregó un código de acceso válido. Vuelve a crearla y revisa la conexión con el backend.');
+      }
+      // Persistir el registro normalizado y llevar el código explícito en la URL.
+      guardarSala({ ...sala, codigo });
       const ids = seleccionados();
-      if (ids.length) await meetService.invitar(sala.codigo, ids);
+      if (ids.length) await meetService.invitar(codigo, ids);
+      const destino = new URL(meetService.enlaceSala(codigo), window.location.origin);
+      destino.searchParams.set('codigo', codigo);
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...sala, codigo, enlace: destino.toString() }));
+      } catch { /* El parámetro de URL sigue siendo la fuente principal. */ }
       mostrarFeedback('Abriendo la sala de reunión…');
       void multimodalFeedback.detenerProgreso();
       void multimodalFeedback.exito();
-      window.location.assign(sala.enlace);
+      window.location.assign(destino.toString());
     } catch (error) {
       void multimodalFeedback.detenerProgreso();
       void multimodalFeedback.error();
@@ -303,22 +322,26 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
   async function cargarContactos(): Promise<void> {
     if (!list) return;
+    establecerEstadoUX(list, 'loading', 'Cargando tus contactos…');
     try {
-      list.setAttribute('aria-busy', 'true');
       contactos = await meetService.contactos();
       renderContactos(search?.value ?? '');
     } catch (error) {
-      list.replaceChildren();
-      const message = document.createElement('p');
-      message.className = 'meet-empty';
-      message.textContent = error instanceof Error ? error.message : 'No se pudieron cargar tus contactos.';
-      list.append(message);
-    } finally {
-      list.setAttribute('aria-busy', 'false');
+      establecerEstadoUX(
+        list,
+        contactos.length ? 'partial' : 'error',
+        error instanceof Error ? error.message : 'No se pudieron cargar tus contactos.',
+        { preserveContent: contactos.length > 0, retry: () => cargarContactos() },
+      );
     }
   }
 
   async function cargarReunionesRecientes(): Promise<void> {
+    const section = $('#meet-recent-section');
+    const container = $('#meet-recent-list');
+    if (!section || !container) return;
+    section.removeAttribute('hidden');
+    establecerEstadoUX(container, 'loading', 'Cargando reuniones recientes…');
     try {
       const reuniones = await meetService.listar();
       const recientes = [...reuniones].sort((a, b) => {
@@ -326,12 +349,11 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         const tb = b.creado_en ? new Date(b.creado_en).getTime() : 0;
         return tb - ta;
       }).slice(0, 6);
-      const section = $('#meet-recent-section');
-      const container = $('#meet-recent-list');
-      if (!section || !container) return;
       container.replaceChildren();
-      if (!recientes.length) { section.setAttribute('hidden', ''); return; }
-      section.removeAttribute('hidden');
+      if (!recientes.length) {
+        establecerEstadoUX(container, 'empty', 'Todavía no tienes reuniones recientes. Crea una reunión o acepta una invitación para verla aquí.');
+        return;
+      }
       for (const room of recientes) {
         const article = document.createElement('article');
         article.className = 'meet-recent-item';
@@ -343,10 +365,16 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         main.className = 'meet-recent-main';
         const title = document.createElement('strong');
         title.textContent = room.nombre;
+        title.setAttribute('data-user-content', '');
         const small = document.createElement('small');
         const date = room.creado_en ? new Date(room.creado_en).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) : 'Fecha no disponible';
         const participantCount = room.participantes.filter((p) => p.estado === 'participando' || p.estado === 'invitado').length;
-        small.textContent = `${date} · ${participantCount} participante(s) · ${room.es_anfitrion ? 'Anfitrión' : 'Invitado'}`;
+        const dateLabel = document.createElement('span');
+        dateLabel.textContent = date;
+        dateLabel.setAttribute('data-private-content', '');
+        const participantsLabel = document.createElement('span');
+        participantsLabel.textContent = ` · ${participantCount} participante(s) · ${room.es_anfitrion ? 'Anfitrión' : 'Invitado'}`;
+        small.append(dateLabel, participantsLabel);
         const state = document.createElement('span');
         state.className = `meet-recent-state${room.estado === 'activa' ? ' is-active' : ''}`;
         state.textContent = room.estado === 'activa' ? 'Activa' : 'Finalizada';
@@ -362,7 +390,22 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         article.append(icon, main, link);
         container.append(article);
       }
-    } catch { /* La lista principal sigue siendo funcional si no se recupera el historial. */ }
+      const hayDatosIncompletos = recientes.some((item) => !item.creado_en || !Array.isArray(item.participantes));
+      establecerEstadoUX(
+        container,
+        hayDatosIncompletos ? 'partial' : 'ideal',
+        hayDatosIncompletos ? 'Algunas reuniones no incluyen todos los datos de resumen.' : '',
+        { preserveContent: true },
+      );
+    } catch (error) {
+      const tieneContenido = Boolean(container.children.length && !container.querySelector('[data-ux-feedback]'));
+      establecerEstadoUX(
+        container,
+        tieneContenido ? 'partial' : 'error',
+        error instanceof Error ? `No se pudo actualizar el historial: ${error.message}` : 'No se pudieron cargar las reuniones recientes.',
+        { preserveContent: tieneContenido, retry: () => cargarReunionesRecientes() },
+      );
+    }
   }
 
   function inicializar(): void {
@@ -373,8 +416,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     try {
       const guardada = sessionStorage.getItem(STORAGE_KEY);
       if (guardada) {
-        const parsed = JSON.parse(guardada) as MeetRoom;
-        if (parsed?.codigo && parsed.estado === 'activa') guardarSala(parsed);
+        const parsed = JSON.parse(guardada) as unknown;
+        const normalizada = meetService.normalizarSala(parsed);
+        if (normalizada.estado === 'activa') guardarSala(normalizada);
         else sessionStorage.removeItem(STORAGE_KEY);
       }
     } catch { sessionStorage.removeItem(STORAGE_KEY); }

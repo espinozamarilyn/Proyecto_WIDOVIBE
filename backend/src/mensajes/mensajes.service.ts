@@ -49,6 +49,38 @@ export class MensajesService {
     return participante;
   }
 
+  /**
+   * Resuelve la conversación de un mensaje solo para participantes activos.
+   * Se usa desde los enlaces de notificación; no permite enumerar conversaciones
+   * a partir de un ID de mensaje ajeno.
+   */
+  async obtenerConversacionDeMensaje(
+    usuarioIdString: string,
+    mensajeIdString: string,
+  ): Promise<{ conversacionId: string }> {
+    const usuarioId = this.convertirId(usuarioIdString);
+    const mensajeId = this.convertirId(mensajeIdString);
+    const mensaje = await this.prisma.mensajes.findUnique({
+      where: { id: mensajeId },
+      select: { conversacion_id: true },
+    });
+
+    if (!mensaje?.conversacion_id) {
+      throw new NotFoundException('No se encontró el mensaje solicitado.');
+    }
+
+    try {
+      await this.comprobarParticipacion(usuarioId, mensaje.conversacion_id);
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        throw new NotFoundException('No se encontró el mensaje solicitado.');
+      }
+      throw error;
+    }
+
+    return { conversacionId: mensaje.conversacion_id.toString() };
+  }
+
   async enviarMensaje(
     usuarioIdString: string,
     conversacionIdString: string,
@@ -123,9 +155,13 @@ export class MensajesService {
       });
 
       if (mensajeExistente) {
-        if (mensajeExistente.conversacion_id !== conversacionId) {
+        if (
+          mensajeExistente.conversacion_id !== conversacionId ||
+          mensajeExistente.contenido !== contenido ||
+          mensajeExistente.tipo !== (datos.tipo ?? 'texto')
+        ) {
           throw new BadRequestException(
-            'La clave de idempotencia ya fue utilizada',
+            'La clave de idempotencia ya fue utilizada con otro contenido',
           );
         }
 
@@ -135,7 +171,19 @@ export class MensajesService {
 
     await this.configuracionSistema.comprobarLimiteMensajes(usuarioId, contenido.length);
 
-    const resultado = await this.prisma.$transaction(async (tx) => {
+    let resultado: {
+      mensaje: {
+        id: bigint;
+        conversacion_id: bigint | null;
+        remitente_id: bigint;
+        contenido: string | null;
+        tipo: string;
+        creado_en: Date | null;
+      };
+      totalDestinatarios: number;
+    };
+    try {
+      resultado = await this.prisma.$transaction(async (tx) => {
       const nuevoMensaje = await tx.mensajes.create({
         data: {
           conversacion_id: conversacionId,
@@ -201,8 +249,53 @@ export class MensajesService {
         data: { actualizado_en: new Date() },
       });
 
-      return { mensaje: nuevoMensaje, totalDestinatarios: participantes.length };
-    });
+        return { mensaje: nuevoMensaje, totalDestinatarios: participantes.length };
+      });
+    } catch (error) {
+      const esConflictoIdempotencia = Boolean(
+        datos.claveIdempotencia &&
+        error && typeof error === 'object' &&
+        'code' in error && error.code === 'P2002',
+      );
+      if (esConflictoIdempotencia && datos.claveIdempotencia) {
+        // Dos reintentos simultáneos pueden superar la consulta previa. El
+        // índice único evita duplicados; en ese caso devolvemos el mensaje ya
+        // persistido en lugar de convertir un reintento válido en un error.
+        const existente = await this.prisma.mensajes.findFirst({
+          where: {
+            remitente_id: usuarioId,
+            clave_idempotencia: datos.claveIdempotencia,
+          },
+          select: {
+            id: true,
+            conversacion_id: true,
+            canal_id: true,
+            remitente_id: true,
+            contenido: true,
+            tipo: true,
+            creado_en: true,
+          },
+        });
+        if (existente) {
+          if (
+            existente.conversacion_id !== conversacionId ||
+            existente.contenido !== contenido ||
+            existente.tipo !== (datos.tipo ?? 'texto')
+          ) {
+            throw new BadRequestException(
+              'La clave de idempotencia ya fue utilizada con otro contenido',
+            );
+          }
+          return {
+            ...this.serializarMensaje(existente),
+            totalDestinatarios: 0,
+            totalEntregados: 0,
+            totalLeidos: 0,
+          };
+        }
+      }
+      throw error;
+    }
 
     return {
       ...this.serializarMensaje(resultado.mensaje),
@@ -390,10 +483,12 @@ export class MensajesService {
       if (existente) {
         if (
           existente.canal_id !== canalId ||
-          existente.conversacion_id !== null
+          existente.conversacion_id !== null ||
+          existente.contenido !== contenido ||
+          existente.tipo !== 'texto'
         ) {
           throw new BadRequestException(
-            'La clave de idempotencia ya fue utilizada',
+            'La clave de idempotencia ya fue utilizada con otro contenido',
           );
         }
 
@@ -403,26 +498,46 @@ export class MensajesService {
 
     await this.configuracionSistema.comprobarLimiteMensajes(usuarioId, contenido.length);
 
-    const mensaje = await this.prisma.mensajes.create({
-      data: {
-        canal_id: canalId,
-        remitente_id: usuarioId,
-        contenido,
-        tipo: 'texto',
-        clave_idempotencia: datos.claveIdempotencia ?? null,
-      },
-      select: {
-        id: true,
-        conversacion_id: true,
-        canal_id: true,
-        remitente_id: true,
-        contenido: true,
-        tipo: true,
-        creado_en: true,
-      },
-    });
-
-    return this.serializarMensaje(mensaje);
+    try {
+      const mensaje = await this.prisma.mensajes.create({
+        data: {
+          canal_id: canalId,
+          remitente_id: usuarioId,
+          contenido,
+          tipo: 'texto',
+          clave_idempotencia: datos.claveIdempotencia ?? null,
+        },
+        select: {
+          id: true,
+          conversacion_id: true,
+          canal_id: true,
+          remitente_id: true,
+          contenido: true,
+          tipo: true,
+          creado_en: true,
+        },
+      });
+      return this.serializarMensaje(mensaje);
+    } catch (error) {
+      const esConflictoIdempotencia = Boolean(
+        datos.claveIdempotencia && error && typeof error === 'object' &&
+        'code' in error && error.code === 'P2002',
+      );
+      if (esConflictoIdempotencia && datos.claveIdempotencia) {
+        const existente = await this.prisma.mensajes.findFirst({
+          where: { remitente_id: usuarioId, clave_idempotencia: datos.claveIdempotencia },
+          select: {
+            id: true, conversacion_id: true, canal_id: true,
+            remitente_id: true, contenido: true, tipo: true, creado_en: true,
+          },
+        });
+        if (existente && existente.canal_id === canalId && existente.conversacion_id === null &&
+            existente.contenido === contenido && existente.tipo === 'texto') {
+          return this.serializarMensaje(existente);
+        }
+      }
+      throw error;
+    }
   }
 
   // Consultar mensajes de un canal.

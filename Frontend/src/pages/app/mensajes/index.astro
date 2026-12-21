@@ -44,7 +44,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         </label>
 
         <div id="lista-conversaciones" data-user-content class="conversation-list" aria-live="polite">
-          <p class="state-message">Cargando conversaciones…</p>
+          <div class="skeleton-stack" role="status" data-ux-feedback="true">
+            <span class="sr-only">Cargando conversaciones…</span>
+            <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+            <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+            <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+            <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+            <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          </div>
         </div>
 
         <div class="sidebar-actions">
@@ -54,7 +61,19 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       </aside>
 
       <section class="chat-main">
-        <section id="chat-vacio" class="chat-empty" aria-live="polite">
+        <section id="chat-cargando" class="chat-loading" role="status">
+          <div class="chat-loading-header" aria-hidden="true"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="chat-loading-body">
+            <p class="chat-loading-status"><span class="ux-state-spinner" aria-hidden="true"></span>Cargando tus conversaciones…</p>
+            <div class="chat-loading-bubble" aria-hidden="true"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></div>
+            <div class="chat-loading-bubble is-own" aria-hidden="true"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></div>
+            <div class="chat-loading-bubble" aria-hidden="true"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></div>
+            <div class="chat-loading-bubble is-own" aria-hidden="true"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></div>
+          </div>
+          <p class="chat-loading-footer">🔒 Podrás escribir cuando termine la carga.</p>
+        </section>
+
+        <section id="chat-vacio" class="chat-empty hidden" aria-live="polite">
           <div class="empty-illustration" aria-hidden="true">✉</div>
           <h2>Tu espacio de conversación</h2>
           <p>Selecciona un chat de la lista o inicia una conversación con uno de tus contactos.</p>
@@ -63,6 +82,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
         <section id="chat-activo" class="active-chat hidden" aria-label="Conversación activa">
           <header class="active-chat-header">
+            <button id="btn-volver-conversaciones" class="chat-back-button" type="button" aria-label="Volver a la lista de conversaciones" title="Volver a conversaciones">←</button>
             <div class="chat-identity">
               <div id="chat-avatar" class="avatar avatar-large" aria-hidden="true">C</div>
               <div class="chat-identity-copy">
@@ -112,7 +132,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
                 accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.webm,.ogg,.mp3,.wav,.m4a"
               />
               <button id="btn-adjuntar" class="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar archivo" data-feedback-managed="true">📎</button>
-              <button id="btn-grabar-audio" class="attach-button audio-record-button" type="button" aria-label="Grabar audio" title="Grabar audio" data-feedback-managed="true">🎙️</button>
+              <button id="btn-grabar-audio" class="attach-button audio-record-button" type="button" aria-label="Grabar nota de voz" title="Grabar nota de voz · se enviará cuando pulses Enviar" aria-pressed="false" data-feedback-managed="true">🎙️</button>
+              <button id="btn-cancelar-grabacion-audio" class="attach-button cancel-record-button hidden" type="button" aria-label="Cancelar grabación" title="Descartar grabación" data-feedback-managed="true">×</button>
               <span id="estado-grabacion-audio" class="recording-status hidden" role="status">Grabando…</span>
               <textarea
                 id="input-mensaje"
@@ -192,9 +213,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     </div>
   </dialog>
 
-  <dialog id="dialog-reportar-mensaje" class="chat-dialog">
+  <dialog id="dialog-reportar-mensaje" class="chat-dialog" aria-labelledby="titulo-reportar-mensaje" aria-describedby="ayuda-reportar-mensaje">
     <form id="form-reportar-mensaje" method="dialog">
-      <div class="dialog-heading"><div><p class="chat-eyebrow">SEGURIDAD</p><h2>Reportar mensaje</h2></div><button class="dialog-close" type="button" id="cerrar-reportar-mensaje" aria-label="Cerrar" data-feedback-managed="true">×</button></div>
+      <div class="dialog-heading"><div><p class="chat-eyebrow">SEGURIDAD</p><h2 id="titulo-reportar-mensaje">Reportar mensaje</h2><p id="ayuda-reportar-mensaje" class="sr-only">Describe el motivo del reporte. El reporte no eliminará ni modificará el mensaje original.</p></div><button class="dialog-close" type="button" id="cerrar-reportar-mensaje" aria-label="Cerrar" data-feedback-managed="true">×</button></div>
       <input id="mensaje-reportado-id" type="hidden" />
       <label class="field-label" for="motivo-reporte-mensaje">Motivo</label>
       <select id="motivo-reporte-mensaje" class="dialog-input" required><option value="spam">Spam</option><option value="acoso">Acoso</option><option value="contenido_inapropiado">Contenido inapropiado</option><option value="suplantacion">Suplantación de identidad</option><option value="otro">Otro</option></select>
@@ -263,6 +284,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   .chat-empty p { max-width:360px; margin:0 0 17px; color:#94a3b8; font-size: 15px; line-height:1.6; }
   .active-chat { display:flex; height:100%; min-height:0; flex-direction:column; }
   .active-chat-header { display:flex; min-height:73px; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid #edf1f6; padding:12px 18px; }
+  .chat-back-button { display:none; }
   .chat-identity { display:flex; min-width:0; align-items:center; gap:11px; }
   .chat-identity-copy { min-width:0; }
   .chat-identity h2 { overflow:hidden; margin:0; color:#172554; font-size: 15px; font-weight:850; text-overflow:ellipsis; white-space:nowrap; }
@@ -371,27 +393,31 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   @media (max-width:650px) {
     .chat-page-heading { align-items:flex-start; flex-direction:column; }
     .heading-actions { width:100%; justify-content:space-between; }
-    .chat-shell { grid-template-columns:105px minmax(0,1fr); height:calc(100vh - 300px); min-height:500px; }
-    .conversation-sidebar { padding:9px 6px; }
-    .sidebar-heading { justify-content:center; margin:0 0 10px; }
-    .sidebar-heading > div { display:none; }
+    .chat-shell { display:block; height:calc(100dvh - 235px); min-height:480px; }
+    .chat-shell:not(.has-active-chat) .chat-main { display:none; }
+    .chat-shell:not(.has-active-chat) .conversation-sidebar { display:flex; height:100%; border-right:0; }
+    .chat-shell.has-active-chat .conversation-sidebar { display:none; }
+    .chat-shell.has-active-chat .chat-main { display:flex; width:100%; height:100%; }
+    .conversation-sidebar { padding:12px 10px; }
+    .chat-back-button { display:inline-flex; }
+    .conversation-item { gap:9px; padding:10px 8px; text-align:left; }
+    .conversation-item-header { flex-direction:row; gap:5px; }
+    .conversation-name { max-width:none; font-size:14px; }
+    .conversation-date,.conversation-preview { display:block; }
+    .conversation-bottom { justify-content:flex-start; }
+    .sidebar-heading { justify-content:space-between; margin:0 0 10px; }
+    .sidebar-heading > div { display:block; }
     .search-wrapper { height:35px; gap:2px; padding:0 4px; }
     .search-wrapper input { min-width:0; font-size: 15px; }
     .search-wrapper > span { font-size:16px; }
     .search-wrapper button { font-size: 15px; }
-    .conversation-item { flex-direction:column; gap:4px; padding:7px 2px; text-align:center; }
-    .conversation-item-header { flex-direction:column; gap:2px; }
-    .conversation-name { max-width:88px; font-size: 15px; }
-    .conversation-date,.conversation-preview { display:none; }
-    .conversation-bottom { justify-content:center; }
     .unread-count { min-width:16px; height:16px; font-size: 15px; }
     .sidebar-actions { grid-template-columns:1fr; }
-    .sidebar-actions .primary-button,.sidebar-actions .secondary-button { min-height:35px; overflow:hidden; padding:0 2px; font-size:0; }
-    .sidebar-actions .primary-button span { font-size:18px; }
+    .sidebar-actions .primary-button,.sidebar-actions .secondary-button { min-height:40px; overflow:visible; padding:0 8px; font-size:12px; }
     .active-chat-header { min-height:61px; padding:8px; }
     .chat-identity { gap:6px; }
     .avatar-large { width:34px; height:34px; flex-basis:34px; font-size: 15px; }
-    .chat-identity h2 { max-width:100px; font-size: 15px; }
+    .chat-identity h2 { max-width:100%; font-size: 15px; }
     .chat-identity p { font-size: 15px; }
     .active-chat-actions { gap:4px; }
     .active-chat-actions .secondary-button { max-width:75px; min-height:30px; font-size: 15px; }
@@ -401,7 +427,12 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     .message-content { font-size: 15px; }
     .composer { padding:7px 6px; }
     .composer-row { gap:4px; }
-    .attach-button { width:30px; height:34px; flex-basis:30px; font-size: 15px; }
+    .attach-button { width:42px; height:42px; flex-basis:42px; min-width:42px; font-size:17px; }
+    .cancel-record-button { border-color:#fecaca; color:#be123c; background:#fff1f2; }
+    .chat-back-button { width:38px; height:38px; flex:0 0 38px; align-items:center; justify-content:center; border:1px solid #e2e8f0; border-radius:10px; background:#fff; color:#475569; font-size:20px; cursor:pointer; }
+    .active-chat-header { flex-wrap:wrap; gap:7px; }
+    .chat-identity { min-width:0; flex:1; }
+    .active-chat-actions { margin-left:auto; }
     #input-mensaje { min-height:48px; padding:10px; font-size:16px; }
     .send-button { min-height:34px; padding:0 8px; font-size: 15px; }
     .composer-help { font-size: 15px; }
@@ -413,6 +444,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   @media (prefers-reduced-motion: reduce) {
     .conversation-item,.primary-button,.secondary-button { transition:none; }
     .messages-area { scroll-behavior:auto; }
+  }
+  @media (pointer: coarse) {
+    .icon-action,.contacts-shortcut,.primary-button,.secondary-button,
+    .profile-shortcut,.send-button,.attach-button,.chat-back-button,
+    .file-download,.selected-file button {
+      min-width:44px;
+      min-height:44px;
+    }
+    .chat-back-button { width:44px; height:44px; flex-basis:44px; }
   }
 </style>
 
@@ -428,6 +468,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { socketService } from '../../../services/api/socket.service';
   import { seguridadService } from '../../../services/api/seguridad.service';
   import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import { establecerEstadoUX } from '../../../services/ux-state.service';
 
   import type { Conversacion, ParticipanteConversacion } from '../../../types/conversacion.types';
   import type { Mensaje } from '../../../types/mensaje.types';
@@ -493,6 +534,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   let grabadorAudio: MediaRecorder | null = null;
   let flujoAudio: MediaStream | null = null;
   let partesAudio: BlobPart[] = [];
+  let descartarGrabacionAudio = false;
+  let falloGrabacionAudio = false;
   let adjuntoPendiente: AdjuntoPendiente | null = null;
   const urlsAdjuntosTemporales = new Set<string>();
   let contactosDisponibles: Contacto[] = [];
@@ -504,6 +547,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   let puedeEnviar = true;
   let puedeAdjuntar = true;
   let envioEnCurso = false;
+  let reintentandoPendientesAutomaticamente = false;
   let administrandoGrupoId: string | null = null;
 
   let maximoArchivoMb = 20;
@@ -672,11 +716,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     contador.textContent = String(conversaciones.length);
 
     if (conversacionesVisibles.length === 0) {
+      lista.dataset.uxState = 'empty';
+      lista.setAttribute('aria-busy', 'false');
       lista.append(crearElemento('p', 'state-message', buscador?.value.trim()
         ? 'No hay conversaciones que coincidan. Prueba con otro nombre o palabra.'
         : 'Todavía no tienes conversaciones. Agrega un contacto o crea un grupo.'));
       return;
     }
+    lista.dataset.uxState = 'ideal';
+    lista.setAttribute('aria-busy', 'false');
 
     for (const conversacion of conversacionesVisibles) {
       const nombre = obtenerNombre(conversacion);
@@ -704,8 +752,18 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     }
   }
 
+  // Retira el esqueleto de la primera carga; muestra el estado vacío si no hay chat abierto.
+  function finalizarCargaInicial(): void {
+    const cargando = document.getElementById('chat-cargando');
+    if (!cargando || cargando.classList.contains('hidden')) return;
+    cargando.classList.add('hidden');
+    if (!conversacionActiva) document.getElementById('chat-vacio')?.classList.remove('hidden');
+  }
+
   async function cargarConversaciones(): Promise<void> {
     if (!lista) return;
+    const habiaConversaciones = conversaciones.length > 0;
+    establecerEstadoUX(lista, 'loading', 'Cargando conversaciones…', { skeletonRows: 4 });
     try {
       // Mantener la colección completa separada de los resultados filtrados.
       // Así, al borrar el texto de búsqueda, vuelven a aparecer todos los chats.
@@ -736,9 +794,36 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       }
       if (!conversacionActiva && resultado.length > 0) await seleccionarConversacion(resultado[0]);
     } catch (error) {
-      lista.replaceChildren(crearElemento('p', 'state-message', error instanceof Error ? error.message : 'No se pudieron cargar las conversaciones.'));
+      const mensaje = error instanceof Error ? error.message : 'No se pudieron cargar las conversaciones.';
+      establecerEstadoUX(
+        lista,
+        habiaConversaciones ? 'partial' : 'error',
+        habiaConversaciones ? `No se pudieron actualizar los chats. Se conserva la lista anterior. ${mensaje}` : mensaje,
+        { preserveContent: true, retry: () => cargarConversaciones() },
+      );
       void multimodalFeedback.error();
+    } finally {
+      finalizarCargaInicial();
     }
+  }
+
+  // Burbujas de relleno mientras llega el historial del chat elegido.
+  function mostrarEsqueletoHistorial(): void {
+    if (!mensajesContenedor) return;
+    const cargando = crearElemento('div', 'chat-loading-body');
+    cargando.setAttribute('role', 'status');
+    const estado = crearElemento('p', 'chat-loading-status', 'Cargando mensajes…');
+    estado.prepend(crearElemento('span', 'ux-state-spinner'));
+    cargando.append(estado);
+    for (const propio of [false, true, false]) {
+      const burbuja = crearElemento('div', `chat-loading-bubble${propio ? ' is-own' : ''}`);
+      burbuja.append(
+        crearElemento('span', 'ux-skeleton-line ux-skeleton-line-main'),
+        crearElemento('span', 'ux-skeleton-line ux-skeleton-line-secondary'),
+      );
+      cargando.append(burbuja);
+    }
+    mensajesContenedor.replaceChildren(cargando);
   }
 
   function estadoDelMensaje(mensaje: Mensaje): { texto: string; clase: string } {
@@ -779,7 +864,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const esAudio = mime.startsWith('audio/');
     if (esImagen || esAudio) {
       const bloque = crearElemento('div', esImagen ? 'message-image-preview' : 'message-audio-preview');
-      if (esAudio) bloque.append(crearElemento('small', 'message-audio-name', archivo.nombreOriginal));
+      if (esAudio) bloque.append(crearElemento('small', 'message-audio-name', 'Nota de voz'));
       const cargando = crearElemento('small', 'attachment-loading', esImagen ? 'Cargando imagen…' : 'Cargando audio…');
       bloque.append(cargando);
       contenedor.append(bloque);
@@ -809,7 +894,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
           audio.controls = true;
           audio.preload = 'metadata';
           audio.src = url;
-          audio.setAttribute('aria-label', `Reproducir audio: ${archivo.nombreOriginal}`);
+          audio.setAttribute('aria-label', 'Reproducir nota de voz');
           bloque.append(audio);
         }
       } catch {
@@ -1006,6 +1091,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   async function seleccionarConversacion(conversacion: Conversacion): Promise<void> {
     if (salaActual && salaActual !== conversacion.id) socketService.salirConversacion(salaActual);
     conversacionActiva = conversacion;
+    finalizarCargaInicial();
+    document.querySelector('.chat-shell')?.classList.add('has-active-chat');
     salaActual = conversacion.id;
     if (socketService.estaConectado()) socketService.unirseConversacion(conversacion.id);
 
@@ -1039,6 +1126,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     restaurarBorrador();
     mensajesActuales = [];
     renderizarMensajes();
+    mostrarEsqueletoHistorial();
     if (estadoHistorial) estadoHistorial.textContent = 'Cargando historial…';
 
     const idObjetivo = conversacion.id;
@@ -1058,7 +1146,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     } catch (error) {
       if (conversacionActiva?.id !== idObjetivo) return;
       if (mensajesContenedor) {
-        mensajesContenedor.replaceChildren(crearElemento('p', 'state-message', error instanceof Error ? error.message : 'No se pudo cargar el historial.'));
+        establecerEstadoUX(mensajesContenedor, 'error', error instanceof Error ? error.message : 'No se pudo cargar el historial.', { retry: () => seleccionarConversacion(conversacion) });
       }
       if (estadoHistorial) estadoHistorial.textContent = 'No se pudo cargar el historial';
       await multimodalFeedback.error();
@@ -1112,6 +1200,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       await cargarConversaciones();
       if (conFeedback) await multimodalFeedback.exito();
     } catch (error) {
+      if (conversacionActiva?.id === id) {
+        establecerEstadoUX(mensajesContenedor, 'partial', 'No se pudieron actualizar los mensajes. Se muestran los anteriores.', { preserveContent: true });
+      }
       if (conFeedback) {
         mostrarError(error instanceof Error ? error.message : 'No se pudieron actualizar los mensajes.');
         await multimodalFeedback.error();
@@ -1189,6 +1280,24 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     await recargarMensajes(false);
   }
 
+  async function reintentarPendientesAlReconectar(): Promise<void> {
+    if (reintentandoPendientesAutomaticamente || envioEnCurso || !conversacionActiva || !socketService.estaConectado()) return;
+    reintentandoPendientesAutomaticamente = true;
+    try {
+      const pendientes = mensajesPendientes.filter(item => item.conversacionId === conversacionActiva?.id);
+      for (const pendiente of pendientes) {
+        if (!socketService.estaConectado() || !conversacionActiva || conversacionActiva.id !== pendiente.conversacionId) break;
+        if (!mensajesPendientes.some(item => item.id === pendiente.id)) continue;
+        await ejecutarEnvio(pendiente);
+        // Si sigue en error, no generar una ráfaga de reintentos; el siguiente
+        // evento de conexión o la acción manual del usuario podrá intentarlo.
+        if (pendiente.estado === 'error') break;
+      }
+    } finally {
+      reintentandoPendientesAutomaticamente = false;
+    }
+  }
+
   function conectarSocket(): void {
     if (socketInicializado) return;
     const socket = socketService.conectar();
@@ -1197,7 +1306,10 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     socket.on('connect', () => {
       mostrarEstadoConexion(true);
       if (salaActual) socketService.unirseConversacion(salaActual);
-      if (conversacionActiva) void recargarMensajes(false);
+      if (conversacionActiva) {
+        void recargarMensajes(false);
+        void reintentarPendientesAlReconectar();
+      }
     });
     socket.on('disconnect', () => mostrarEstadoConexion(false));
     socket.on('connect_error', (error: Error) => {
@@ -1209,6 +1321,21 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     socket.on('conversacion:actualizada', (datos: { conversacionId?: string; mensajeId?: string; remitenteId?: string; tipo?: string }) => void recibirActualizacionConversacion(datos));
     socket.on('mensaje:estado', (datos: { mensajeId?: string; estado?: string; usuarioId?: string }) => recibirEstadoMensaje(datos));
     socket.on('mensaje:adjunto', (datos: { conversacionId?: string }) => void recibirAdjunto(datos));
+    window.addEventListener('offline', () => {
+      mostrarEstadoConexion(false);
+      mostrarError('No hay conexión a Internet. Los mensajes de texto pendientes se conservarán y se reintentará su envío al reconectar.');
+    });
+    window.addEventListener('online', () => {
+      if (!socketInicializado) return;
+      mostrarEstadoConexion(false, true);
+      try {
+        socketService.conectar();
+      } catch (error) {
+        mostrarEstadoConexion(false);
+        mostrarError(error instanceof Error ? error.message : 'No se pudo recuperar la conexión.');
+      }
+    });
+    if (!navigator.onLine) mostrarEstadoConexion(false);
   }
 
   function limpiarArchivoSeleccionado(archivo: File): void {
@@ -1298,16 +1425,22 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       pendiente.estado = 'error';
       pendiente.error = error instanceof Error ? error.message : 'No se pudo enviar el mensaje.';
       guardarPendientes();
-      if (pendiente.contenido && !pendiente.contenido.startsWith('Archivo adjunto: ')) {
+      const esArchivoPendiente = pendiente.archivo instanceof File;
+      if (!esArchivoPendiente && pendiente.contenido && !pendiente.contenido.startsWith('Archivo adjunto: ')) {
         try {
           const borradorGuardado = localStorage.getItem(claveBorrador(conversacionId)) || '';
           if (!borradorGuardado) guardarBorradorDeConversacion(conversacionId, pendiente.contenido);
-        } catch { /* El envío pendiente permanece en memoria. */ }
+        } catch { /* El borrador y el envío pendiente permanecen disponibles en la sesión. */ }
       }
       if (conversacionActiva?.id === conversacionId) {
-        mostrarError(`${pendiente.error} Tu texto se conservó; puedes reintentar el envío.`);
-        if (inputMensaje && !inputMensaje.value.trim()) inputMensaje.value = pendiente.contenido;
-        guardarBorrador();
+        const aviso = esArchivoPendiente
+          ? `${pendiente.error} El archivo o la nota de voz sigue disponible solo en esta pestaña. No la cierres ni recargues; cuando vuelva la conexión, reintenta el envío.`
+          : `${pendiente.error} Tu texto se conservó; puedes reintentar el envío.`;
+        mostrarError(aviso);
+        if (!esArchivoPendiente) {
+          if (inputMensaje && !inputMensaje.value.trim()) inputMensaje.value = pendiente.contenido;
+          guardarBorrador();
+        }
         renderizarMensajes();
       }
       await multimodalFeedback.error();
@@ -1390,11 +1523,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     if (boton) {
       boton.classList.toggle('is-recording', activo);
       boton.textContent = activo ? '■' : '🎙️';
-      boton.setAttribute('aria-label', activo ? 'Detener grabación' : 'Grabar audio');
-      boton.title = activo ? 'Detener grabación' : 'Grabar audio';
+      boton.setAttribute('aria-pressed', String(activo));
+      boton.setAttribute('aria-label', activo ? 'Finalizar grabación y preparar nota de voz' : 'Grabar nota de voz');
+      boton.title = activo ? 'Finalizar grabación y preparar la nota de voz' : 'Grabar nota de voz · se enviará cuando pulses Enviar';
     }
+    const cancelar = $('#btn-cancelar-grabacion-audio') as HTMLButtonElement | null;
+    cancelar?.classList.toggle('hidden', !activo);
     if (estado) {
-      estado.textContent = activo ? 'Grabando audio… pulsa ■ para terminar' : '';
+      estado.textContent = activo ? 'Grabando… puedes finalizar o descartar el audio.' : '';
       estado.classList.toggle('hidden', !activo);
     }
   }
@@ -1417,6 +1553,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     }
     try {
       await multimodalFeedback.progresoIniciar();
+      descartarGrabacionAudio = false;
+      falloGrabacionAudio = false;
       flujoAudio = await navigator.mediaDevices.getUserMedia({ audio: true });
       const preferidos = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm', 'audio/ogg'];
       const mime = preferidos.find((tipo) => MediaRecorder.isTypeSupported(tipo));
@@ -1425,7 +1563,37 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       grabadorAudio.addEventListener('dataavailable', (evento) => {
         if (evento.data.size > 0) partesAudio.push(evento.data);
       });
+      grabadorAudio.addEventListener('error', (evento) => {
+        const errorGrabacion = (evento as Event & { error?: DOMException }).error;
+        falloGrabacionAudio = true;
+        descartarGrabacionAudio = true;
+        const mensaje = errorGrabacion?.message
+          ? `La grabación falló: ${errorGrabacion.message}`
+          : 'La grabación falló. Comprueba los permisos del micrófono e inténtalo nuevamente.';
+        mostrarError(mensaje);
+        actualizarEstadoGrabacion(false);
+        // La especificación de MediaRecorder emite stop después de error;
+        // intentar detenerlo garantiza la liberación del micrófono.
+        try { if (grabadorAudio && grabadorAudio.state !== 'inactive') grabadorAudio.stop(); } catch { /* El navegador ya pudo detenerlo. */ }
+        void multimodalFeedback.error();
+      }, { once: true });
       grabadorAudio.addEventListener('stop', async () => {
+        const descartar = descartarGrabacionAudio;
+        const fallo = falloGrabacionAudio;
+        descartarGrabacionAudio = false;
+        falloGrabacionAudio = false;
+        if (descartar) {
+          flujoAudio?.getTracks().forEach((track) => track.stop());
+          flujoAudio = null;
+          grabadorAudio = null;
+          partesAudio = [];
+          actualizarEstadoGrabacion(false);
+          if (!fallo) {
+            mostrarError('La grabación se descartó.');
+            await multimodalFeedback.cancelar();
+          }
+          return;
+        }
         const tipo = (grabadorAudio?.mimeType || 'audio/webm').split(';')[0];
         const extension = tipo === 'audio/ogg' ? 'ogg' : tipo === 'audio/mp4' ? 'm4a' : 'webm';
         const grabacion = new File(partesAudio, `audio-wydovibe-${Date.now()}.${extension}`, { type: tipo });
@@ -1448,12 +1616,22 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       flujoAudio?.getTracks().forEach((track) => track.stop());
       flujoAudio = null;
       grabadorAudio = null;
+      descartarGrabacionAudio = false;
+      falloGrabacionAudio = false;
+      partesAudio = [];
       actualizarEstadoGrabacion(false);
-      mostrarError(error instanceof Error ? error.message : 'No se pudo acceder al micrófono.');
+      mostrarError(error instanceof Error ? error.message : 'No se pudo acceder al micrófono. Comprueba los permisos del navegador.');
       await multimodalFeedback.error();
     } finally {
       multimodalFeedback.detenerProgreso();
     }
+  }
+
+  function cancelarGrabacionAudio(): void {
+    if (grabadorAudio?.state !== 'recording') return;
+    descartarGrabacionAudio = true;
+    grabadorAudio.stop();
+    actualizarEstadoGrabacion(false);
   }
 
   function validarArchivo(archivo: File): string | null {
@@ -1532,7 +1710,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         conversacionesVisibles = resultados;
         renderizarConversaciones();
       } catch (error) {
-        if (lista) lista.replaceChildren(crearElemento('p', 'state-message', error instanceof Error ? error.message : 'No se pudo completar la búsqueda.'));
+        establecerEstadoUX(lista, 'error', error instanceof Error ? error.message : 'No se pudo completar la búsqueda.', { retry: () => actualizarBusqueda() });
       }
     }, 300);
   }
@@ -1860,6 +2038,11 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     $('#btn-cargar-anteriores')?.addEventListener('click', () => void cargarMensajesAnteriores());
     $('#btn-adjuntar')?.addEventListener('click', () => void seleccionarArchivo());
     $('#btn-grabar-audio')?.addEventListener('click', () => void alternarGrabacionAudio());
+    $('#btn-cancelar-grabacion-audio')?.addEventListener('click', cancelarGrabacionAudio);
+    $('#btn-volver-conversaciones')?.addEventListener('click', () => {
+      document.querySelector('.chat-shell')?.classList.remove('has-active-chat');
+      document.querySelector<HTMLButtonElement>('.conversation-item.selected')?.focus();
+    });
     $('#btn-ver-perfil-contacto')?.addEventListener('click', () => void abrirPerfilContacto());
     $('#cerrar-perfil-contacto')?.addEventListener('click', () => { dialogPerfilContacto?.close(); void multimodalFeedback.cancelar(); });
     $('#cerrar-perfil-contacto-secundario')?.addEventListener('click', () => { dialogPerfilContacto?.close(); void multimodalFeedback.cancelar(); });
@@ -1919,8 +2102,19 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     dialogReportarMensaje?.addEventListener('cancel', () => void multimodalFeedback.cancelar());
 
     await cargarConversaciones();
+    window.addEventListener('pagehide', () => {
+      if (grabadorAudio?.state === 'recording') {
+        descartarGrabacionAudio = true;
+        try { grabadorAudio.stop(); } catch { /* El navegador puede haber detenido el MediaRecorder. */ }
+      }
+      flujoAudio?.getTracks().forEach((track) => track.stop());
+      flujoAudio = null;
+    }, { once: true });
     window.addEventListener('beforeunload', () => {
-      if (grabadorAudio?.state === 'recording') grabadorAudio.stop();
+      if (grabadorAudio?.state === 'recording') {
+        descartarGrabacionAudio = true;
+        try { grabadorAudio.stop(); } catch { /* El navegador puede haber detenido el MediaRecorder. */ }
+      }
       flujoAudio?.getTracks().forEach((track) => track.stop());
       liberarPrevisualizaciones();
       if (salaActual) socketService.salirConversacion(salaActual);

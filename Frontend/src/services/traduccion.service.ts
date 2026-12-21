@@ -15,6 +15,7 @@ interface ResultadoLote {
 export interface ResultadoTraduccionQuechua {
   traducciones: string[];
   exitosas: boolean[];
+  advertencia?: string;
 }
 
 const API_URL = import.meta.env.PUBLIC_API_URL?.replace(/\/$/, '');
@@ -33,12 +34,13 @@ if (typeof localStorage !== 'undefined') {
   }
 }
 
+function limpiarSalidaApertium(traduccion: string): string {
+  return traduccion.replace(/[*#]+(?=\p{L})/gu, '').replace(/[\t ]{2,}/g, ' ').trim();
+}
+
 function esSalidaNoFiable(original: string, traduccion: string): boolean {
-  const salida = traduccion.trim();
-
+  const salida = limpiarSalidaApertium(traduccion);
   if (!salida) return true;
-
-  if (/[*#]\s*\p{L}/u.test(salida)) return true;
 
   const normalizar = (valor: string) =>
     valor
@@ -51,18 +53,51 @@ function esSalidaNoFiable(original: string, traduccion: string): boolean {
   return normalizar(original) === normalizar(salida);
 }
 
+const ESPERA_REINTENTO_MS = 1500;
+const PAUSA_TRAS_FALLO_MS = 30_000;
+const MENSAJE_NO_DISPONIBLE =
+  'El traductor no está disponible en este momento. El texto sigue en español; inténtalo de nuevo en unos segundos.';
+
+// Tras un fallo se dejan de enviar solicitudes por un tiempo, para no repetirlas
+// con cada cambio de la pantalla.
+let pausadoHasta = 0;
+
+export function reiniciarServicioTraduccion(): void {
+  pausadoHasta = 0;
+}
+
+async function solicitarTraduccion(textos: string[]): Promise<Response> {
+  if (Date.now() < pausadoHasta) throw new Error(MENSAJE_NO_DISPONIBLE);
+
+  for (let intento = 0; intento < 2; intento += 1) {
+    try {
+      const respuesta = await fetch(`${API_URL}/traduccion/quechua`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ textos }),
+      });
+      if (![502, 503, 504].includes(respuesta.status)) return respuesta;
+    } catch {
+      // Sin conexión con el backend: se reintenta igual que un 503.
+    }
+
+    if (intento === 0) {
+      await new Promise((resolver) => setTimeout(resolver, ESPERA_REINTENTO_MS));
+    }
+  }
+
+  pausadoHasta = Date.now() + PAUSA_TRAS_FALLO_MS;
+  throw new Error(MENSAJE_NO_DISPONIBLE);
+}
+
 async function enviarLote(textos: string[]): Promise<ResultadoLote> {
   if (!API_URL) {
     throw new Error('No se configuró PUBLIC_API_URL en el frontend.');
   }
 
-  const respuesta = await fetch(`${API_URL}/traduccion/quechua`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ textos }),
-  });
+  const respuesta = await solicitarTraduccion(textos);
 
   let datos: RespuestaTraduccion;
 
@@ -77,9 +112,8 @@ async function enviarLote(textos: string[]): Promise<ResultadoLote> {
   if (!respuesta.ok) {
     const mensaje = datos.message ?? 'No se pudo traducir el contenido.';
 
-    throw new Error(
-      Array.isArray(mensaje) ? mensaje.join(', ') : String(mensaje),
-    );
+    const detalle = Array.isArray(mensaje) ? mensaje.join(', ') : String(mensaje);
+    throw new Error(`HTTP ${respuesta.status}: ${detalle}`);
   }
 
   const traducciones = datos.traducciones;
@@ -131,6 +165,7 @@ export async function traducirTextosQuechua(
   const resultado = new Array<string>(textos.length);
   const exitosas = new Array<boolean>(textos.length).fill(false);
   const pendientes = new Map<string, number[]>();
+  const advertencias: string[] = [];
 
   textos.forEach((texto, indice) => {
     const clave = texto.trim();
@@ -187,9 +222,11 @@ export async function traducirTextosQuechua(
     let respuesta: ResultadoLote;
     try {
       respuesta = await enviarLote(lote);
-    } catch {
+    } catch (error) {
       // El catálogo local debe seguir funcionando aunque el servicio remoto
       // de Apertium no esté disponible. Los pendientes quedan en español.
+      const mensaje = error instanceof Error ? error.message : 'Apertium no está disponible.';
+      if (!advertencias.includes(mensaje)) advertencias.push(mensaje);
       lote.forEach((origen) => {
         const posiciones = pendientes.get(origen) ?? [];
         for (const posicion of posiciones) {
@@ -201,7 +238,7 @@ export async function traducirTextosQuechua(
     }
 
     lote.forEach((origen, indice) => {
-      const destino = respuesta.traducciones[indice];
+      const destino = limpiarSalidaApertium(respuesta.traducciones[indice]);
 
       const noFiable =
         respuesta.omitidas.has(indice) ||
@@ -239,6 +276,7 @@ export async function traducirTextosQuechua(
   return {
     traducciones: resultado,
     exitosas,
+    ...(advertencias.length ? { advertencia: advertencias.join(' ') } : {}),
   };
 }
 

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -13,7 +14,8 @@ import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
 
 import * as bcrypt from 'bcrypt';
-import { createHash, randomUUID } from 'crypto';
+import { createHash, randomBytes, randomUUID } from 'crypto';
+import { AuthEmailService } from './auth-email.service';
 
 @Injectable()
 export class AuthService {
@@ -21,6 +23,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly eventosSistema: EventosSistemaService,
+    private readonly authEmailService: AuthEmailService,
   ) {}
 
   // REGISTRO
@@ -157,6 +160,154 @@ export class AuthService {
         biografia: usuario.biografia,
         rol: usuario.rol,
       },
+    };
+  }
+
+  // SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+  async solicitarRecuperacion(correo: string) {
+    const respuestaGenerica = {
+      mensaje:
+        'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña. El enlace tendrá una vigencia de 15 minutos.',
+    };
+    const correoNormalizado = correo.trim().toLowerCase();
+
+    const usuario = await this.prisma.usuarios.findUnique({
+      where: { correo: correoNormalizado },
+      select: {
+        id: true,
+        correo: true,
+        nombre_completo: true,
+      },
+    });
+
+    // La misma respuesta se entrega exista o no la cuenta para evitar
+    // revelar qué direcciones están registradas en Wydovibe.
+    if (!usuario) return respuestaGenerica;
+
+    const ahora = new Date();
+    const solicitudReciente = await this.prisma.tokens_recuperacion.findFirst({
+      where: {
+        usuario_id: usuario.id,
+        creado_en: { gte: new Date(ahora.getTime() - 60_000) },
+      },
+      select: { id: true },
+    });
+
+    // Limita las solicitudes repetidas para una misma cuenta.
+    if (solicitudReciente) return respuestaGenerica;
+
+    const enlaceToken = randomBytes(32).toString('hex');
+    const tokenHash = createHash('sha256').update(enlaceToken).digest('hex');
+    const enlace = this.authEmailService.crearEnlaceRecuperacion(enlaceToken);
+    if (!enlace) return respuestaGenerica;
+
+    // Los enlaces anteriores dejan de ser válidos cuando se emite uno nuevo.
+    await this.prisma.tokens_recuperacion.updateMany({
+      where: {
+        usuario_id: usuario.id,
+        usado_en: null,
+        expira_en: { gt: ahora },
+      },
+      data: { usado_en: ahora },
+    });
+
+    await this.prisma.tokens_recuperacion.create({
+      data: {
+        usuario_id: usuario.id,
+        token_hash: tokenHash,
+        expira_en: new Date(ahora.getTime() + 15 * 60_000),
+      },
+    });
+
+    const enviado = await this.authEmailService.enviarEnlaceRecuperacion(
+      usuario.correo,
+      usuario.nombre_completo,
+      enlace,
+    );
+
+    if (!enviado) {
+      // Un enlace que no se pudo entregar no debe quedar utilizable.
+      await this.prisma.tokens_recuperacion.updateMany({
+        where: { token_hash: tokenHash, usado_en: null },
+        data: { usado_en: new Date() },
+      });
+    }
+
+    return respuestaGenerica;
+  }
+
+  // RESTABLECER CONTRASEÑA CON TOKEN DE UN SOLO USO
+  async restablecerContrasena(token: string, nuevaPassword: string) {
+    const tokenHash = createHash('sha256')
+      .update(token.trim().toLowerCase())
+      .digest('hex');
+    const registro = await this.prisma.tokens_recuperacion.findFirst({
+      where: {
+        token_hash: tokenHash,
+        usado_en: null,
+        expira_en: { gt: new Date() },
+      },
+      select: { id: true, usuario_id: true },
+    });
+
+    if (!registro) {
+      throw new BadRequestException(
+        'El enlace de recuperación no es válido, ya fue utilizado o ha expirado. Solicita uno nuevo.',
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(nuevaPassword, 12);
+
+    await this.prisma.$transaction(async (tx) => {
+      const momentoConsumo = new Date();
+      // La actualización condicional evita que dos peticiones consuman el
+      // mismo enlace simultáneamente y vuelve a comprobar el vencimiento.
+      const tokenConsumido = await tx.tokens_recuperacion.updateMany({
+        where: {
+          id: registro.id,
+          usado_en: null,
+          expira_en: { gt: momentoConsumo },
+        },
+        data: { usado_en: momentoConsumo },
+      });
+
+      if (tokenConsumido.count !== 1) {
+        throw new BadRequestException(
+          'El enlace de recuperación no es válido, ya fue utilizado o ha expirado. Solicita uno nuevo.',
+        );
+      }
+
+      await tx.usuarios.update({
+        where: { id: registro.usuario_id },
+        data: { password_hash: passwordHash },
+      });
+
+      // Revoca cualquier otro enlace y todas las sesiones anteriores.
+      await tx.tokens_recuperacion.updateMany({
+        where: {
+          usuario_id: registro.usuario_id,
+          id: { not: registro.id },
+          usado_en: null,
+        },
+        data: { usado_en: momentoConsumo },
+      });
+
+      await tx.sesiones.updateMany({
+        where: { usuario_id: registro.usuario_id, revocada: false },
+        data: { revocada: true },
+      });
+    });
+
+    await this.eventosSistema.registrar({
+      categoria: 'uso',
+      nivel: 'info',
+      origen: 'autenticacion',
+      codigo: 'contrasena_restablecida',
+      detalle: 'Se restableció la contraseña y se revocaron las sesiones anteriores.',
+    });
+
+    return {
+      mensaje: 'Tu contraseña se actualizó correctamente. Inicia sesión con tu nueva contraseña.',
     };
   }
 

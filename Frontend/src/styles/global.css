@@ -1524,3 +1524,301 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; opacity: .58; }
 @media (max-width: 480px) {
   .wydovibe-shortcuts-list > div { align-items: flex-start; flex-direction: column; }
 }
+
+@media (pointer: coarse) {
+  .wydovibe-dictionary-entry button,
+  .wydovibe-dialog-close,
+  .noti-filter,
+  #actualizar-notificaciones,
+  #marcar-todas-leidas,
+  .config-tab,
+  #perfil-quitar-foto,
+  #perfil-restablecer,
+  #perfil-guardar,
+  #guardar-configuracion,
+  #probar-sonido,
+  #recargar-bloqueados,
+  #enviar-reporte,
+  #recargar-reportes,
+  [data-action="desbloquear"] {
+    min-height: 44px;
+  }
+  .wydovibe-dictionary-entry button { min-width: 76px; }
+  .wydovibe-dialog-close { width: 44px; height: 44px; flex-basis: 44px; }
+  label[for="perfil-archivo"] { min-height: 44px; }
+}
+
+@media (forced-colors: active) {
+  :where(button, a, input, textarea, select, [tabindex]):focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 3px !important;
+  }
+  .wydovibe-dictionary-dialog,
+  .wydovibe-dictionary-panel,
+  .wydovibe-dictionary-entry,
+  .wydovibe-dictionary-search,
+  .wydovibe-translate-input {
+    color: CanvasText !important;
+    background: Canvas !important;
+    border-color: CanvasText !important;
+    box-shadow: none !important;
+    forced-color-adjust: auto;
+  }
+  .wydovibe-dictionary-entry button,
+  .wydovibe-dialog-close {
+    color: ButtonText !important;
+    background: ButtonFace !important;
+    border: 1px solid ButtonText !important;
+  }
+}
+
+
+/* Ajustes de usabilidad: herramientas globales plegables en pantallas táctiles. */
+.right-sidebar-toggle {
+  display: none;
+  position: fixed;
+  z-index: 120;
+  right: max(.85rem, env(safe-area-inset-right));
+  bottom: max(.85rem, env(safe-area-inset-bottom));
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .65rem .9rem;
+  border: 1px solid #6d28d9;
+  border-radius: 999px;
+  color: #fff;
+  background: #6d28d9;
+  box-shadow: 0 8px 26px rgb(46 16 101 / 28%);
+  font-size: .85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.right-sidebar-toggle:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+@media (max-width: 899px) {
+  .wydovibe-page-frame { padding-bottom: 1rem !important; }
+  .right-sidebar-toggle { display: inline-flex; }
+  .right-sidebar {
+    display: none !important;
+    top: auto !important;
+    right: max(.75rem, env(safe-area-inset-right)) !important;
+    bottom: calc(max(.85rem, env(safe-area-inset-bottom)) + 3.6rem) !important;
+    left: auto !important;
+    width: min(360px, calc(100vw - 1.5rem)) !important;
+    max-height: min(68dvh, 520px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    gap: .35rem !important;
+    overflow-y: auto !important;
+    padding: .7rem !important;
+    border-radius: 18px !important;
+    transform: none !important;
+  }
+  .right-sidebar.is-open { display: grid !important; }
+  .right-sidebar-heading { display: block !important; grid-column: 1 / -1; font-size: .65rem !important; }
+  .right-sidebar-hint { display: none !important; }
+  .right-tool-button { width: 100% !important; min-height: 52px !important; padding: .35rem !important; }
+  .right-tool-label { font-size: .76rem !important; overflow-wrap: normal !important; word-break: normal !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .right-sidebar-toggle { transition: none !important; }
+}
+
+
+/* Legibilidad de textos secundarios: evita grises de bajo contraste en ambos temas. */
+:root:not(.dark) .text-slate-400 { color: #64748b !important; }
+:root.dark .text-slate-400 { color: #cbd5e1 !important; }
+/* Los diálogos de herramientas conservan su contenido accesible en ventanas bajas. */
+.wydovibe-dictionary-dialog { max-height: min(88dvh, 780px); }
+.wydovibe-dictionary-panel { max-height: min(88dvh, 780px); overflow-y: auto; overscroll-behavior: contain; }
+.wydovibe-shortcuts-dialog .wydovibe-dictionary-panel { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+@media (max-width: 480px) {
+  .wydovibe-dictionary-dialog { width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); max-height: 92dvh; border-radius: 16px; }
+  .wydovibe-dictionary-panel { max-height: 92dvh; padding: .85rem; }
+  .wydovibe-shortcuts-list > div { align-items: flex-start; flex-direction: column; }
+}
+
+
+/* Reglas transversales para evitar recortes y diálogos inaccesibles en ventanas pequeñas. */
+:where(.app-main-nav, .app-profile-actions, .community-card, .community-card-main,
+  .community-card-title, .community-card-sub, .channel-heading-copy,
+  .right-tool-label, .form-hint, .dialog-error, .inline-error,
+  .request-main, .user-result-main, .message-body, .chat-intro) {
+  min-width: 0;
+}
+:where(.community-card-title, .community-card-sub, .channel-heading-copy,
+  .request-main, .user-result-main, .form-hint, .dialog-error,
+  .inline-error, .message-body, .chat-intro) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+:where(.community-dialog, .chat-dialog, .auth-card) {
+  box-sizing: border-box;
+}
+:where(.community-dialog, .chat-dialog) {
+  max-height: min(88dvh, 760px);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+:where(.community-dialog, .chat-dialog) :where(input, select, textarea, button) {
+  max-width: 100%;
+}
+:where(.community-dialog, .chat-dialog) .dialog-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  :where(.community-dialog, .chat-dialog) {
+    width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
+    max-height: 92dvh;
+    padding: 1rem;
+    border-radius: 14px;
+  }
+  :where(.community-dialog, .chat-dialog) .dialog-actions > button {
+    flex: 1 1 130px;
+    min-height: 44px;
+  }
+  .auth-card { padding: 1.25rem !important; }
+}
+
+
+/* Los tooltips de las herramientas se colocan fuera del control y no bloquean clics. */
+.right-tool-button[data-tooltip] { position: relative; }
+.right-tool-button[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 220;
+  top: 50%;
+  right: calc(100% + .65rem);
+  width: max-content;
+  max-width: min(250px, calc(100vw - 2rem));
+  padding: .45rem .65rem;
+  border: 1px solid #334155;
+  border-radius: .55rem;
+  color: #fff;
+  background: #172033;
+  box-shadow: 0 8px 22px rgb(15 23 42 / 24%);
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(4px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.right-tool-button[data-tooltip]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+@media (max-width: 899px) {
+  .right-sidebar .right-tool-button[data-tooltip]::after {
+    top: auto;
+    right: 0;
+    bottom: calc(100% + .35rem);
+    max-width: calc(100vw - 3rem);
+    transform: translateY(4px);
+  }
+  .right-sidebar .right-tool-button[data-tooltip]:is(:hover, :focus-visible)::after {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .right-tool-button[data-tooltip]::after { transition: none; }
+}
+@media (forced-colors: active) {
+  .right-tool-button[data-tooltip]::after { border: 1px solid CanvasText; color: CanvasText; background: Canvas; }
+}
+.right-tool-language.is-translating .right-tool-icon { position:relative; color:transparent; }
+.right-tool-language.is-translating .right-tool-icon::after { content:""; position:absolute; inset:2px; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:ux-state-spin .7s linear infinite; color:#9333ea; }
+.right-tool-language[aria-busy="true"] { cursor:progress; }
+
+
+
+/* Estados UX reutilizables: conservan la estructura y la identidad visual de cada módulo. */
+.ux-state-feedback { display:flex; align-items:center; justify-content:center; gap:.65rem; flex-wrap:wrap; width:100%; min-width:0; grid-column:1 / -1; border:1px solid var(--color-borde); border-radius:12px; background:var(--color-superficie-secundaria); padding:.85rem 1rem; color:var(--color-texto-secundario); font-size:.88rem; line-height:1.45; text-align:center; }
+.ux-state-heading { display:flex; align-items:center; justify-content:center; gap:.65rem; min-width:0; }
+.ux-state-icon { display:inline-grid; width:25px; height:25px; flex:0 0 25px; place-items:center; border-radius:50%; background:var(--color-superficie); color:var(--color-primario); font-weight:900; }
+.ux-state-message { min-width:0; }
+.ux-state-loading { display:grid; justify-items:center; gap:.8rem; border:1px solid color-mix(in srgb, var(--color-primario) 16%, var(--color-borde)); background:color-mix(in srgb, var(--color-superficie) 88%, transparent); padding:1rem .6rem; }
+.ux-state-loading .ux-state-heading { color:var(--color-texto-secundario); font-weight:650; }
+.ux-state-spinner { display:inline-block; width:22px; height:22px; flex:0 0 22px; border:3px solid color-mix(in srgb, var(--color-primario) 18%, transparent); border-top-color:var(--color-primario); border-radius:50%; animation:ux-state-spin .75s linear infinite; }
+.ux-skeleton-list { display:grid; width:min(100%, 38rem); gap:.55rem; }
+.ux-skeleton-row { display:flex; align-items:center; gap:.7rem; min-height:48px; border:1px solid var(--color-borde); border-radius:11px; background:var(--color-superficie); padding:.55rem .7rem; }
+.ux-skeleton-avatar, .ux-skeleton-line { display:block; background:linear-gradient(90deg, var(--color-superficie-secundaria) 20%, color-mix(in srgb, var(--color-superficie-secundaria) 55%, white) 48%, var(--color-superficie-secundaria) 76%); background-size:220% 100%; animation:ux-state-shimmer 1.25s ease-in-out infinite; }
+.ux-skeleton-avatar { width:30px; height:30px; flex:0 0 30px; border-radius:50%; }
+.ux-skeleton-lines { display:grid; flex:1; gap:.4rem; }
+.ux-skeleton-line { height:8px; border-radius:999px; }
+.ux-skeleton-line-main { width:56%; }
+.ux-skeleton-line-secondary { width:82%; opacity:.7; }
+.ux-state-error { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
+.ux-state-error .ux-state-icon { background:#fee2e2; color:#b91c1c; }
+.ux-state-empty { border-style:dashed; }
+.ux-state-partial { border-color:#f3d49a; background:#fffbeb; color:#854d0e; }
+.ux-state-partial .ux-state-icon { background:#fef3c7; color:#92400e; }
+.ux-state-retry { min-height:36px; border:1px solid currentColor; border-radius:9px; background:transparent; padding:.4rem .75rem; color:inherit; font-size:.8rem; font-weight:800; cursor:pointer; }
+.ux-state-retry:disabled { opacity:.55; cursor:wait; }
+.dark .ux-state-error { border-color:#7f1d1d; background:#450a0a66; color:#fecaca; }
+.dark .ux-state-error .ux-state-icon { background:#7f1d1d66; color:#fecaca; }
+.dark .ux-state-partial { border-color:#854d0e; background:#451a0380; color:#fde68a; }
+.dark .ux-state-partial .ux-state-icon { background:#78350f66; color:#fde68a; }
+.dark .ux-skeleton-avatar, .dark .ux-skeleton-line { background:linear-gradient(90deg,#27202f 20%,#443650 48%,#27202f 76%); background-size:220% 100%; }
+@keyframes ux-state-spin { to { transform:rotate(360deg); } }
+@keyframes ux-state-shimmer { to { background-position:-220% 0; } }
+@media (prefers-reduced-motion:reduce) { .ux-state-spinner, .ux-skeleton-avatar, .ux-skeleton-line { animation:none; } }
+
+
+/* Acceso: el logotipo original se conserva y se integra ópticamente con la tarjeta. */
+.auth-login-shell { padding-top: clamp(1.25rem, 4vh, 3rem); padding-bottom: clamp(1.25rem, 4vh, 3rem); }
+.auth-shell-content { width: min(100%, 30rem); margin-inline: auto; }
+.auth-brand-stage { position: relative; isolation: isolate; display: flex; width: 100%; min-height: 220px; align-items: center; justify-content: center; flex-direction: column; gap: .18rem; margin: 0 auto .65rem; text-align: center; }
+.auth-brand-stage::before { content: ""; position: absolute; z-index: -1; width: min(92%, 24rem); height: 88%; left: 50%; top: 2%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at center, rgb(168 85 247 / 17%) 0%, rgb(124 58 237 / 9%) 44%, rgb(124 58 237 / 0%) 76%); filter: blur(23px); pointer-events: none; }
+.auth-logo-centered.brand-logo-auth { display: flex; width: 100%; min-height: 0; height: auto; align-items: center; justify-content: center; flex-direction: column; margin: 0 auto; gap: 0; }
+.auth-logo-centered.brand-logo-auth .brand-mark { display: grid; width: clamp(244px, 68vw, 310px); max-width: 100%; aspect-ratio: 571 / 430; margin-inline: auto; transform: translateY(-2px); filter: drop-shadow(0 10px 18px rgb(92 44 180 / 12%)); }
+.auth-logo-centered.brand-logo-auth .brand-mark .brand-image { width: 100%; height: 100%; object-fit: contain; object-position: center; background: transparent; }
+.auth-logo-centered.brand-logo-auth .brand-wordmark { display: none; }
+.auth-brand-tagline { margin: -.38rem 0 0; color: var(--color-texto-secundario); font-size: .9rem; font-weight: 650; letter-spacing: .01em; text-align: center; }
+.dark .auth-brand-stage::before { background: radial-gradient(ellipse at center, rgb(192 132 252 / 22%) 0%, rgb(147 51 234 / 10%) 46%, rgb(147 51 234 / 0%) 78%); }
+.dark .auth-logo-centered.brand-logo-auth .brand-mark { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; filter: drop-shadow(0 10px 20px rgb(168 85 247 / 16%)); }
+.auth-logo-centered.brand-logo-auth .brand-mark { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+@media (max-width: 480px) {
+  .auth-brand-stage { min-height: 190px; margin-bottom: .4rem; }
+  .auth-logo-centered.brand-logo-auth .brand-mark { width: min(76vw, 258px); }
+  .auth-card { padding: 1.35rem !important; }
+}
+
+/* Estado UX de la sala Meet: ocupa el flujo normal y conserva el diseño de la sala. */
+.room-ux-status { display:flex; align-items:center; gap:.7rem; min-height:46px; margin:0 0 .75rem; padding:.65rem .9rem; border:1px solid #dbe5f3; border-radius:12px; background:linear-gradient(100deg,#f8faff,#f7f2ff); color:#465675; font-size:.85rem; line-height:1.45; }
+.room-ux-status[hidden] { display:none !important; }
+.room-ux-spinner { width:19px; height:19px; flex:0 0 19px; border:2.5px solid #ded8fb; border-top-color:#7048d8; border-radius:50%; animation:ux-state-spin .75s linear infinite; }
+.room-ux-status[data-state="error"] { border-color:#fecaca; background:#fff5f5; color:#991b1b; }
+.room-ux-status[data-state="empty"] { border-style:dashed; background:#f8fafc; color:#64748b; }
+.room-ux-status[data-state="partial"] { border-color:#f3d49a; background:#fffbeb; color:#854d0e; }
+.dark .room-ux-status { border-color:#40364f; background:linear-gradient(100deg,#1d1a2c,#241b35); color:#e0d9f4; }
+.dark .room-ux-status[data-state="error"] { border-color:#7f1d1d; background:#450a0a66; color:#fecaca; }
+.dark .room-ux-status[data-state="empty"] { border-color:#475569; background:#1e293b; color:#cbd5e1; }
+.dark .room-ux-status[data-state="partial"] { border-color:#854d0e; background:#451a0380; color:#fde68a; }
+@media (prefers-reduced-motion:reduce) { .room-ux-spinner { animation:none; } }
+.room-ux-loading-line { display:block; width:clamp(42px,9vw,92px); height:6px; flex:0 0 auto; margin-left:auto; border-radius:999px; background:linear-gradient(90deg,#e6e0fa 20%,#b9a8ef 48%,#e6e0fa 76%); background-size:220% 100%; animation:ux-state-shimmer 1.2s ease-in-out infinite; }
+.room-ux-loading-line[hidden] { display:none !important; }
+.dark .room-ux-loading-line { background:linear-gradient(90deg,#332749 20%,#6d55a4 48%,#332749 76%); background-size:220% 100%; }
+@media (max-width:520px) { .room-ux-status { align-items:flex-start; } .room-ux-loading-line { display:none; } }
+@media (prefers-reduced-motion:reduce) { .room-ux-loading-line { animation:none; } }
+
+/* Logo centrado dentro de la tarjeta de acceso y registro. */
+.auth-card-brand { display: flex; justify-content: center; margin-bottom: 1rem; }
+.auth-card-brand .auth-logo-centered.brand-logo-auth .brand-mark { width: 220px; }
+
+/* Esqueletos de carga. */
+.skeleton-stack { display: grid; width: 100%; gap: .6rem; }
+.skeleton-stack .ux-skeleton-row { width: 100%; }
+.skeleton-inline { display: block; height: 12px; margin: .55rem auto 0; }
+.chat-loading { display: flex; height: 100%; min-height: 0; flex-direction: column; }
+.chat-loading.hidden { display: none; }
+.chat-loading-header { display: flex; align-items: center; gap: .7rem; padding: 1rem; border-bottom: 1px solid var(--color-borde); }
+.chat-loading-body { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: .9rem; overflow: hidden; padding: 1rem; }
+.chat-loading-status { display: flex; align-items: center; justify-content: center; gap: .55rem; margin: 0; color: var(--color-texto-secundario); font-size: .9rem; }
+.chat-loading-bubble { display: grid; width: min(58%, 22rem); gap: .55rem; border-radius: 14px; background: color-mix(in srgb, var(--color-superficie-secundaria) 55%, transparent); padding: .9rem; }
+.chat-loading-bubble.is-own { align-self: flex-end; }
+.chat-loading-footer { margin: 0; padding: 1rem; border-top: 1px solid var(--color-borde); color: var(--color-texto-secundario); font-size: .85rem; }

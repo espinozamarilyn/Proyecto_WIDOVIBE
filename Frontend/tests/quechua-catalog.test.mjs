@@ -70,15 +70,14 @@ test('las notificaciones permiten traducir controles, pero protegen título, con
 });
 
 
-test('el resolvedor real prioriza frases exactas y términos aislados', () => {
-  assert.equal(resolverTraduccionLocalQuechua('Buenos días'), 'Allin p’unchay');
-  assert.equal(resolverTraduccionLocalQuechua('Hola.'), 'Imaynalla.');
-  assert.equal(resolverTraduccionLocalQuechua('¿Cómo te llamas?'), '¿Imataq sutiyki?');
-  assert.equal(resolverTraduccionLocalQuechua('  GRACIAS  '), 'Añay');
-  assert.equal(resolverTraduccionLocalQuechua('Buscar contactos'), 'Masikunata maskhay');
-  assert.equal(resolverTraduccionLocalQuechua('contactos'), 'masikuna');
+test('el resolvedor automático solo usa equivalencias documentadas', () => {
+  // Estas expresiones continúan visibles en el diccionario, pero su propio
+  // catálogo las marca pendientes de revisión por hablantes locales.
+  for (const pendiente of ['Buenos días', 'Hola.', '¿Cómo te llamas?', 'GRACIAS', 'Buscar contactos', 'contactos', 'Nueva reunión']) {
+    assert.equal(resolverTraduccionLocalQuechua(pendiente), null, `${pendiente} no debe publicarse como traducción validada`);
+  }
   assert.equal(resolverTraduccionLocalQuechua('reunión'), 'huñunakuy');
-  assert.equal(resolverTraduccionLocalQuechua('Nueva reunión'), 'Musuq huñunakuy');
+  assert.equal(resolverTraduccionLocalQuechua('mensaje'), 'Rimaynin');
   assert.equal(resolverTraduccionLocalQuechua('No tienes permiso para realizar esta acción.'), null);
   assert.ok(buscarEntradasQuechua('reunión').some((entrada) => entrada.espanol === 'Nueva reunión'));
 });

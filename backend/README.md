@@ -130,3 +130,7 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Recuperación de contraseña
+
+El flujo de recuperación y sus variables de correo se documentan en `../docs/RECUPERACION-CONTRASENA.md`. Antes de desplegar esta funcionalidad, ejecuta `../docs/SQL-RECUPERACION-CONTRASENA.sql` en la base `wydovibe`, configura `RESEND_API_KEY`, `MAIL_FROM` y `FRONTEND_PUBLIC_URL`, y regenera el cliente con `npx prisma generate`.

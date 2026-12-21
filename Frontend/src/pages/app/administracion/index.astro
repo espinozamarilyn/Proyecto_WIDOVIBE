@@ -34,9 +34,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       </div>
       <div id="dashboard-error" class="hidden rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300" role="alert"></div>
       <div id="dashboard-kpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite"><div class="admin-skeleton h-28"></div><div class="admin-skeleton h-28"></div><div class="admin-skeleton h-28"></div><div class="admin-skeleton h-28"></div></div>
-      <div class="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <article class="admin-card p-5"><div class="flex items-center justify-between gap-3"><div><h3 class="font-extrabold text-slate-900 dark:text-white">Actividad por día</h3><p class="text-xs text-slate-500 dark:text-slate-400">Mensajes guardados, conexiones y errores registrados</p></div><span class="rounded-lg bg-violet-50 px-2 py-1 text-xs font-bold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">Serie temporal</span></div><div id="dashboard-chart" class="mt-5 space-y-3" aria-label="Gráfico de actividad"></div><div class="mt-4 flex flex-wrap gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400"><span><i class="admin-legend bg-violet-500"></i>Mensajes</span><span><i class="admin-legend bg-cyan-500"></i>Conexiones</span><span><i class="admin-legend bg-rose-500"></i>Errores</span></div></article>
-        <article class="admin-card p-5"><h3 class="font-extrabold text-slate-900 dark:text-white">Moderación y proyectos</h3><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Estado actual de las colas administrativas</p><div id="dashboard-secondary" class="mt-4 space-y-3"></div></article>
+      <div class="grid gap-5">
+        <article class="admin-card p-5 sm:p-6"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-extrabold text-slate-900 dark:text-white">Moderación y proyectos</h3><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Estado actual de las colas administrativas y conexiones integradas.</p></div><span class="admin-badge neutral">Estado operativo</span></div><div id="dashboard-secondary" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div></article>
       </div>
       <p id="dashboard-privacy-note" class="rounded-xl bg-slate-100 px-4 py-3 text-xs leading-5 text-slate-600 dark:bg-slate-800 dark:text-slate-300"></p>
     </section>
@@ -49,7 +48,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         <button class="admin-primary" type="submit">Buscar</button>
       </form>
       <div id="users-error" class="hidden admin-error" role="alert"></div>
-      <div class="admin-card overflow-hidden"><div class="overflow-x-auto"><table class="admin-table"><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Registro</th><th>Último acceso</th><th>Suspensión hasta</th><th class="text-right">Acciones</th></tr></thead><tbody id="users-table" data-user-content><tr><td colspan="8" class="py-10 text-center text-slate-400">Cargando usuarios…</td></tr></tbody></table></div><div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800"><p id="users-pagination-label" class="text-xs text-slate-500 dark:text-slate-400"></p><div class="flex gap-2"><button id="users-prev" class="admin-secondary" type="button">Anterior</button><button id="users-next" class="admin-secondary" type="button">Siguiente</button></div></div></div>
+      <div class="admin-card overflow-hidden"><div class="overflow-x-auto"><table class="admin-table"><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Registro</th><th>Último acceso</th><th>Suspensión hasta</th><th class="text-right">Acciones</th></tr></thead><tbody id="users-table" data-user-content><tr data-ux-feedback="true"><td colspan="8" class="py-10 text-center text-slate-400">Cargando usuarios…</td></tr></tbody></table></div><div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800"><p id="users-pagination-label" class="text-xs text-slate-500 dark:text-slate-400"></p><div class="flex gap-2"><button id="users-prev" class="admin-secondary" type="button">Anterior</button><button id="users-next" class="admin-secondary" type="button">Siguiente</button></div></div></div>
     </section>
 
     <section id="panel-reportes" class="admin-panel hidden space-y-5" data-panel="reportes" aria-labelledby="reportes-heading">
@@ -97,6 +96,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
     <section id="panel-limites" class="admin-panel hidden space-y-5" data-panel="limites" aria-labelledby="limites-heading">
       <div><h2 id="limites-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Límites operativos</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Los valores se guardan en el servidor y se aplican a las nuevas operaciones.</p></div>
+      <div id="limits-estado-carga" class="max-w-4xl"></div>
       <form id="limits-form" class="admin-card max-w-4xl space-y-5 p-5">
         <div class="grid gap-4 sm:grid-cols-2">
           <label class="admin-label">Tamaño máximo por archivo (MB)<input id="limit-file" class="admin-input" type="number" min="1" max="100" required /><span class="admin-help">Rango permitido: 1–100 MB. El proyecto mantiene 20 MB como valor inicial.</span></label>
@@ -109,9 +109,12 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     </section>
 
     <section id="panel-actividad" class="admin-panel hidden space-y-5" data-panel="actividad" aria-labelledby="actividad-heading">
-      <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 id="actividad-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Actividad y trazabilidad</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Registro mínimo de acciones administrativas, conexiones y errores técnicos.</p></div><button id="activity-refresh" class="admin-secondary" type="button">Actualizar actividad</button></div>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 id="actividad-heading" class="text-xl font-extrabold text-slate-900 dark:text-white">Actividad y trazabilidad</h2><p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">Registro cronológico de acciones administrativas, conexiones y errores técnicos, con datos organizados por evento.</p></div><button id="activity-refresh" class="admin-secondary w-full sm:w-auto" type="button">↻ Actualizar actividad</button></div>
       <div id="activity-error" class="hidden admin-error" role="alert"></div>
-      <div class="admin-card overflow-hidden"><div class="overflow-x-auto"><table class="admin-table"><thead><tr><th>Fecha</th><th>Categoría</th><th>Nivel</th><th>Evento</th><th>Origen</th><th>Actor</th><th>Detalle</th></tr></thead><tbody id="activity-table" data-user-content><tr><td colspan="7" class="py-10 text-center text-slate-400">Cargando actividad…</td></tr></tbody></table></div></div>
+      <div class="admin-activity-card admin-card overflow-hidden">
+        <div class="activity-table-toolbar"><div><p class="activity-table-title">Registro de eventos</p><p id="activity-summary" class="activity-table-subtitle">Cargando registros…</p></div><span class="admin-badge neutral">Trazabilidad</span></div>
+        <div class="activity-table-scroll"><table class="admin-table activity-table"><thead><tr><th>Fecha</th><th>Categoría</th><th>Nivel</th><th>Evento</th><th>Origen</th><th>Actor</th><th>Detalle</th></tr></thead><tbody id="activity-table" data-ux-state="loading" aria-busy="true"><tr data-ux-feedback="true"><td colspan="7" class="py-10 text-center text-slate-400">Cargando actividad…</td></tr></tbody></table></div>
+      </div>
       <p class="text-xs leading-5 text-slate-500 dark:text-slate-400">Los registros no incluyen contraseñas, tokens ni cuerpos de mensajes. La actividad en tiempo real representa las conexiones registradas por esta instancia del backend.</p>
     </section>
   </section>
@@ -174,6 +177,60 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   :global(.dark) .admin-badge.danger { background: #7f1d1d66; color: #fca5a5; }
   :global(.dark) .admin-badge.neutral { background: #334155; color: #cbd5e1; }
   @media (prefers-reduced-motion: reduce) { .admin-skeleton { animation: none; } *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+  #dashboard-kpis > .ux-state-feedback { grid-column: 1 / -1; }
+  .activity-table-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.15rem; border-bottom:1px solid #e2e8f0; background:linear-gradient(110deg,#faf8ff,#f8fafc); }
+  :global(.dark) .activity-table-toolbar { border-color:#334155; background:linear-gradient(110deg,#191329,#111c30); }
+  .activity-table-title { margin:0; color:#0f172a; font-size:.92rem; font-weight:900; }
+  .activity-table-subtitle { margin:.2rem 0 0; color:#64748b; font-size:.75rem; }
+  :global(.dark) .activity-table-title { color:#f8fafc; }
+  :global(.dark) .activity-table-subtitle { color:#94a3b8; }
+  .activity-table-scroll { width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
+  .activity-table { min-width:1040px; table-layout:fixed; }
+  .activity-table th:nth-child(1) { width:145px; }
+  .activity-table th:nth-child(2) { width:125px; }
+  .activity-table th:nth-child(3) { width:90px; }
+  .activity-table th:nth-child(4) { width:180px; }
+  .activity-table th:nth-child(5) { width:110px; }
+  .activity-table th:nth-child(6) { width:145px; }
+  .activity-table th:nth-child(7) { width:245px; }
+  .activity-table thead th { position:sticky; top:0; z-index:1; }
+  .activity-table td { overflow-wrap:anywhere; line-height:1.45; }
+  .activity-table .activity-date { color:#64748b; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .activity-code strong { display:block; color:#312e81; font-weight:850; overflow-wrap:anywhere; }
+  :global(.dark) .activity-code strong { color:#ddd6fe; }
+  .activity-detail { color:#64748b; }
+  :global(.dark) .activity-detail { color:#cbd5e1; }
+  .activity-level { display:inline-flex; border-radius:999px; padding:.25rem .55rem; font-size:.68rem; font-weight:850; text-transform:lowercase; background:#f1f5f9; color:#475569; }
+  .activity-level.is-error { background:#fee2e2; color:#991b1b; }
+  .activity-level.is-warning { background:#fef3c7; color:#92400e; }
+  .activity-level.is-neutral { background:#e0e7ff; color:#3730a3; }
+  :global(.dark) .activity-level.is-error { background:#7f1d1d66; color:#fecaca; }
+  :global(.dark) .activity-level.is-warning { background:#78350f66; color:#fde68a; }
+  :global(.dark) .activity-level.is-neutral { background:#312e8166; color:#c7d2fe; }
+  .activity-actor { display:inline-block; max-width:100%; overflow-wrap:anywhere; font-weight:750; }
+  @media (max-width: 700px) {
+    .activity-table { min-width:0; border-collapse:separate; border-spacing:0 .75rem; padding:.35rem .65rem .75rem; }
+    .activity-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+    .activity-table tbody { display:grid; gap:.8rem; }
+    .activity-table .activity-event-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:hidden; border:1px solid #e2e8f0; border-radius:14px; background:#fff; box-shadow:0 2px 8px #0f172a08; }
+    .activity-table .activity-event-row td { display:grid; grid-template-columns:minmax(4.2rem,5.5rem) minmax(0,1fr); align-items:start; gap:.45rem; min-width:0; padding:.7rem .75rem; border-top:1px solid #eef2f7; font-size:.76rem; }
+    .activity-table .activity-event-row td::before { content:attr(data-label); color:#94a3b8; font-size:.63rem; font-weight:900; letter-spacing:.04em; text-transform:uppercase; }
+    .activity-table .activity-event-row td:nth-child(1), .activity-table .activity-event-row td:nth-child(4), .activity-table .activity-event-row td:nth-child(7) { grid-column:1 / -1; }
+    .activity-table .activity-event-row td:first-child { border-top:0; }
+    .activity-table .activity-event-row .activity-detail { line-height:1.5; }
+    :global(.dark) .activity-table .activity-event-row { border-color:#334155; background:#0f172a; }
+    :global(.dark) .activity-table .activity-event-row td { border-color:#334155; }
+    .activity-table-toolbar { padding:.85rem 1rem; }
+  }
+  @media (max-width: 390px) {
+    .activity-table .activity-event-row td { grid-template-columns:1fr; gap:.25rem; }
+  }
+  @media (max-width: 700px) {
+    .activity-table tbody > tr:not(.activity-event-row) { display:block; width:100%; }
+    .activity-table tbody > tr:not(.activity-event-row) > td { display:block; width:100%; border:0; padding:.75rem; }
+    .activity-table tbody > tr:not(.activity-event-row) .ux-state-feedback { width:100%; }
+  }
 </style>
 
 <script>
@@ -181,6 +238,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { authGuard } from '../../../utils/auth.guard';
   import { adminService } from '../../../services/api/admin.service';
   import { confirmarAccion, mostrarMensajeUI } from '../../../services/ui-feedback.service';
+  import { establecerEstadoUX } from '../../../services/ux-state.service';
   import type {
     ActividadAdmin, DashboardAdmin, EstadoCuentaAdmin, EstadoReporteAdmin,
     LimitesOperativosAdmin, ProyectoIntegradoAdmin, ReporteAdmin, UsuarioAdmin,
@@ -194,7 +252,6 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   };
   const seguro = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
   const fecha = (value: string | Date | null | undefined): string => value ? new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—';
-  const fechaCorta = (value: string): string => new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: '2-digit' }).format(new Date(`${value}T12:00:00`));
   const estadoCuenta = (estado: string): string => estado === 'activo' ? 'Activo' : estado === 'suspendido' ? 'Suspendido' : 'Bloqueado';
   const claseEstado = (estado: string): string => estado === 'activo' || estado === 'resuelto' ? 'success' : estado === 'suspendido' || estado === 'en_revision' ? 'warning' : estado === 'bloqueado' ? 'danger' : 'neutral';
   let tabActual: TabAdmin = 'dashboard';
@@ -208,6 +265,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   let proyectosActuales: ProyectoIntegradoAdmin[] = [];
   let actividadActual: ActividadAdmin[] = [];
   let limitesActuales: LimitesOperativosAdmin | null = null;
+  let reporteNotificadoId: string | null = null;
 
   function mostrarError(id: string, mensaje: string): void {
     const contenedor = $(id);
@@ -250,14 +308,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       ['Proyectos integrados', r.proyectosActivos, `${r.proyectosTotales} registrados`, '⌘'],
     ] as const;
     $('dashboard-kpis').innerHTML = kpis.map(([label, value, detail, icon]) => `<article class="admin-kpi"><div class="flex items-center justify-between gap-2"><p class="admin-kpi-label">${seguro(label)}</p><span class="text-lg text-violet-500" aria-hidden="true">${icon}</span></div><p class="admin-kpi-value">${Number(value).toLocaleString('es-PE')}</p><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${seguro(detail)}</p></article>`).join('');
-    const maximo = Math.max(1, ...datos.serie.map((item) => item.mensajes + item.conexiones + item.errores));
-    const paso = datos.serie.length > 30 ? 3 : datos.serie.length > 14 ? 2 : 1;
-    const serieVisible = datos.serie.filter((_, index) => index % paso === 0 || index === datos.serie.length - 1);
-    $('dashboard-chart').innerHTML = serieVisible.map((item) => {
-      const total = item.mensajes + item.conexiones + item.errores;
-      const width = (value: number) => total === 0 ? 0 : (value / maximo) * 100;
-      return `<div class="admin-bar-row"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${fechaCorta(item.fecha)}</span><div class="admin-bar-track" title="${item.mensajes} mensajes, ${item.conexiones} conexiones y ${item.errores} errores"><span class="admin-bar bg-violet-500" style="width:${width(item.mensajes)}%"></span><span class="admin-bar bg-cyan-500" style="width:${width(item.conexiones)}%"></span><span class="admin-bar bg-rose-500" style="width:${width(item.errores)}%"></span></div><strong class="text-xs text-slate-500 dark:text-slate-400">${total}</strong></div>`;
-    }).join('') || '<p class="py-8 text-center text-sm text-slate-400">Todavía no hay eventos para este periodo.</p>';
+    establecerEstadoUX($('dashboard-kpis'), 'ideal');
     $('dashboard-secondary').innerHTML = [
       ['Cuentas suspendidas', r.usuariosSuspendidos, 'warning'],
       ['Cuentas bloqueadas', r.usuariosBloqueados, 'danger'],
@@ -270,18 +321,30 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   async function cargarDashboard(): Promise<void> {
     const periodo = ($<HTMLSelectElement>('dashboard-period').value || '30d') as '7d' | '30d' | '90d';
     $('dashboard-error').classList.add('hidden');
+    if (dashboardActual) {
+      establecerEstadoUX($('dashboard-kpis'), 'partial', 'Actualizando indicadores. Se mantienen visibles los últimos datos disponibles.', { preserveContent: true });
+    } else {
+      establecerEstadoUX($('dashboard-kpis'), 'loading', 'Cargando indicadores…');
+    }
     try {
       const datos = await adminService.dashboard(periodo);
       dashboardActual = datos;
       renderDashboard(datos);
     } catch (error) {
-      mostrarError('dashboard-error', error instanceof Error ? error.message : 'No se pudo cargar el resumen.');
-      if (!dashboardActual) $('dashboard-kpis').innerHTML = '<p class="col-span-full py-8 text-center text-sm text-slate-400">No se pudo obtener información del servicio.</p>';
+      const mensaje = error instanceof Error ? error.message : 'No se pudo cargar el resumen.';
+      mostrarError('dashboard-error', mensaje);
+      if (dashboardActual) {
+        establecerEstadoUX($('dashboard-kpis'), 'partial', 'No se pudieron actualizar los indicadores. Se conservan los últimos datos cargados.', { preserveContent: true });
+      } else {
+        establecerEstadoUX($('dashboard-kpis'), 'error', mensaje, { retry: () => cargarDashboard() });
+      }
     }
   }
 
   function renderUsuarios(): void {
     $('users-total').textContent = `${usuariosActuales.length} de ${$('users-pagination-label').dataset.total ?? '0'} cuentas`;
+    $('users-table').dataset.uxState = usuariosActuales.length ? 'ideal' : 'empty';
+    $('users-table').setAttribute('aria-busy', 'false');
     $('users-table').innerHTML = usuariosActuales.map((usuario) => {
       const esAdmin = usuario.rol === 'administrador';
       const acciones = usuario.estado === 'activo'
@@ -296,7 +359,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   async function cargarUsuarios(reset = false): Promise<void> {
     if (reset) paginaUsuarios = 1;
     ocultarError('users-error');
-    $('users-table').innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Cargando cuentas…</td></tr>';
+    establecerEstadoUX($('users-table'), 'loading', 'Cargando cuentas…', { colspan: 8, skeletonRows: 4 });
     try {
       const datos = await adminService.usuarios({ pagina: paginaUsuarios, limite: 20, busqueda: $('users-search').value, estado: $<HTMLSelectElement>('users-state').value as EstadoCuentaAdmin | '' });
       if (paginaUsuarios > datos.paginas && datos.paginas >= 1) {
@@ -313,7 +376,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       renderUsuarios();
     } catch (error) {
       mostrarError('users-error', error instanceof Error ? error.message : 'No se pudieron cargar las cuentas.');
-      $('users-table').innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">No fue posible consultar los usuarios.</td></tr>';
+      establecerEstadoUX($('users-table'), usuariosActuales.length ? 'partial' : 'error', 'No fue posible consultar los usuarios.', { colspan: 8, preserveContent: true, retry: () => cargarUsuarios() });
     }
   }
 
@@ -380,13 +443,25 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   function renderReportes(): void {
+    $('reports-list').dataset.uxState = reportesActuales.length ? 'ideal' : 'empty';
+    $('reports-list').setAttribute('aria-busy', 'false');
     $('reports-list').innerHTML = reportesActuales.map((reporte) => {
       const mensaje = reporte.mensajeReportado;
       const elemento = mensaje ? `<div class="mt-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs font-black uppercase tracking-wide text-slate-400">Mensaje denunciado · ${seguro(mensaje.id)}</p><p class="mt-1 whitespace-pre-wrap break-words text-sm text-slate-800 dark:text-slate-100">${seguro(mensaje.contenido || (mensaje.eliminado ? 'El mensaje fue eliminado.' : 'Sin contenido textual.'))}</p><p class="mt-2 text-xs text-slate-500 dark:text-slate-400">${seguro(mensaje.remitente?.nombreCompleto || 'Remitente')} · ${fecha(mensaje.creadoEn)}</p>${mensaje.canal ? `<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Canal: ${seguro(mensaje.canal.nombre)} · Comunidad: ${seguro(mensaje.canal.comunidad.nombre)}</p>` : ''}</div>` : '';
       const usuario = reporte.usuarioReportado ? `<p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Cuenta reportada: <strong>${seguro(reporte.usuarioReportado.nombreCompleto)}</strong> (@${seguro(reporte.usuarioReportado.nombreUsuario)}) · ${seguro(estadoCuenta(reporte.usuarioReportado.estado))}</p>` : '';
       const acciones = reporte.estado === 'resuelto' ? `<div class="mt-4 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200"><strong>Resolución:</strong> ${seguro(reporte.resolucion || 'Sin detalle')}</div>` : `<div class="mt-4 flex flex-wrap gap-2"><button type="button" data-report-action="en_revision" data-id="${seguro(reporte.id)}" class="admin-secondary">Marcar en revisión</button><button type="button" data-report-action="resuelto" data-id="${seguro(reporte.id)}" class="admin-primary">Resolver reporte</button>${reporte.estado !== 'pendiente' ? `<button type="button" data-report-action="pendiente" data-id="${seguro(reporte.id)}" class="admin-secondary">Volver a pendiente</button>` : ''}</div>`;
-      return `<article class="admin-report"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-wider text-violet-600 dark:text-violet-400">Reporte #${seguro(reporte.id)}</p><h3 class="mt-1 font-extrabold text-slate-900 dark:text-white">${seguro(reporte.motivo.replace(/_/g, ' '))}</h3></div><span class="admin-badge ${claseEstado(reporte.estado)}">${reporte.estado === 'en_revision' ? 'En revisión' : reporte.estado === 'resuelto' ? 'Resuelto' : 'Pendiente'}</span></div><p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Enviado por ${seguro(reporte.reportante?.nombreCompleto || 'Usuario')} · ${fecha(reporte.creadoEn)}</p>${usuario}${reporte.descripcion ? `<p class="mt-3 whitespace-pre-wrap break-words text-sm text-slate-700 dark:text-slate-200">${seguro(reporte.descripcion)}</p>` : '<p class="mt-3 text-xs italic text-slate-400">Sin descripción adicional.</p>'}${mensaje}${acciones}</article>`;
+      return `<article data-report-id="${seguro(reporte.id)}" tabindex="-1" class="admin-report"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-wider text-violet-600 dark:text-violet-400">Reporte #${seguro(reporte.id)}</p><h3 class="mt-1 font-extrabold text-slate-900 dark:text-white">${seguro(reporte.motivo.replace(/_/g, ' '))}</h3></div><span class="admin-badge ${claseEstado(reporte.estado)}">${reporte.estado === 'en_revision' ? 'En revisión' : reporte.estado === 'resuelto' ? 'Resuelto' : 'Pendiente'}</span></div><p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Enviado por ${seguro(reporte.reportante?.nombreCompleto || 'Usuario')} · ${fecha(reporte.creadoEn)}</p>${usuario}${reporte.descripcion ? `<p class="mt-3 whitespace-pre-wrap break-words text-sm text-slate-700 dark:text-slate-200">${seguro(reporte.descripcion)}</p>` : '<p class="mt-3 text-xs italic text-slate-400">Sin descripción adicional.</p>'}${mensaje}${acciones}</article>`;
     }).join('') || '<div class="admin-card col-span-full p-10 text-center text-sm text-slate-400">No hay reportes para este filtro.</div>';
+    if (reporteNotificadoId) {
+      const objetivo = [...$('reports-list').querySelectorAll<HTMLElement>('[data-report-id]')]
+        .find((elemento) => elemento.dataset.reportId === reporteNotificadoId);
+      if (objetivo) {
+        objetivo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        objetivo.classList.add('ring-2', 'ring-violet-500');
+        objetivo.focus({ preventScroll: true });
+        reporteNotificadoId = null;
+      }
+    }
     $('reports-prev').toggleAttribute('disabled', paginaReportes <= 1);
     $('reports-next').toggleAttribute('disabled', paginaReportes >= paginasReportes);
   }
@@ -394,7 +469,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   async function cargarReportes(reset = false): Promise<void> {
     if (reset) paginaReportes = 1;
     ocultarError('reports-error');
-    $('reports-list').innerHTML = '<div class="admin-skeleton h-48"></div><div class="admin-skeleton h-48"></div>';
+    establecerEstadoUX($('reports-list'), 'loading', 'Cargando reportes…', { skeletonRows: 2 });
     try {
       const datos = await adminService.reportes({ pagina: paginaReportes, limite: 20, estado: $<HTMLSelectElement>('reports-state').value as EstadoReporteAdmin | '' });
       if (paginaReportes > datos.paginas && datos.paginas >= 1) {
@@ -407,7 +482,11 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       paginasReportes = datos.paginas;
       $('reports-pagination-label').textContent = `Página ${datos.pagina} de ${datos.paginas} · ${datos.total.toLocaleString('es-PE')} reportes`;
       renderReportes();
-    } catch (error) { mostrarError('reports-error', error instanceof Error ? error.message : 'No se pudieron cargar los reportes.'); $('reports-list').innerHTML = ''; }
+    } catch (error) {
+      const mensaje = error instanceof Error ? error.message : 'No se pudieron cargar los reportes.';
+      mostrarError('reports-error', mensaje);
+      establecerEstadoUX($('reports-list'), reportesActuales.length ? 'partial' : 'error', mensaje, { preserveContent: true, retry: () => cargarReportes(true) });
+    }
   }
 
   async function actualizarReporte(id: string, estado: EstadoReporteAdmin): Promise<void> {
@@ -424,15 +503,21 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   function renderProyectos(): void {
+    $('projects-list').dataset.uxState = proyectosActuales.length ? 'ideal' : 'empty';
+    $('projects-list').setAttribute('aria-busy', 'false');
     $('projects-list').innerHTML = proyectosActuales.map((proyecto) => `<article class="admin-project"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><h3 class="break-words font-extrabold text-slate-900 dark:text-white">${seguro(proyecto.nombre)}</h3><p class="mt-1 break-all font-mono text-xs text-slate-400">${seguro(proyecto.identificador)}</p></div><div class="flex flex-wrap gap-1.5"><span class="admin-badge ${proyecto.estado === 'activo' ? 'success' : 'neutral'}">${proyecto.estado === 'activo' ? 'Activo' : 'Inactivo'}</span><span class="admin-badge ${proyecto.estadoConfiguracion === 'correcta' ? 'success' : 'danger'}">${proyecto.estadoConfiguracion === 'correcta' ? 'Configuración correcta' : 'Revisar configuración'}</span></div></div><p class="mt-2 text-sm text-slate-600 dark:text-slate-300">${seguro(proyecto.descripcion || 'Sin descripción.')}</p><dl class="mt-4 grid gap-2 text-xs sm:grid-cols-2"><div><dt class="font-bold text-slate-400">API externa (metadato)</dt><dd class="mt-0.5 break-all text-slate-700 dark:text-slate-200">${seguro(proyecto.urlBaseApi)}</dd></div><div><dt class="font-bold text-slate-400">WebSocket (reservado)</dt><dd class="mt-0.5 break-all text-slate-700 dark:text-slate-200">${seguro(proyecto.urlWebsocket)}</dd></div><div><dt class="font-bold text-slate-400">Origen permitido</dt><dd class="mt-0.5 break-all text-slate-700 dark:text-slate-200">${seguro(proyecto.origenPermitido)}</dd></div><div><dt class="font-bold text-slate-400">Adaptador</dt><dd class="mt-0.5 text-slate-700 dark:text-slate-200">${proyecto.adaptadorPersistencia === 'interno' ? 'Interno' : 'Externo'}</dd></div><div class="sm:col-span-2"><dt class="font-bold text-slate-400">Permisos</dt><dd class="mt-0.5 text-slate-700 dark:text-slate-200">${seguro((proyecto.permisos || []).join(', ') || 'Sin permisos')}</dd></div></dl>${proyecto.erroresConfiguracion.length ? `<ul class="mt-3 list-disc pl-5 text-xs text-red-600 dark:text-red-300">${proyecto.erroresConfiguracion.map((error) => `<li>${seguro(error)}</li>`).join('')}</ul>` : ''}<p class="mt-3 text-xs text-slate-400">Última comprobación: ${fecha(proyecto.ultimoChequeo)} · Client ID: ${seguro(proyecto.clientId)}</p><div class="mt-4 flex flex-wrap gap-2"><button type="button" data-project-action="edit" data-id="${seguro(proyecto.id)}" class="admin-secondary">Editar</button><button type="button" data-project-action="validate" data-id="${seguro(proyecto.id)}" class="admin-secondary">Validar configuración</button><button type="button" data-project-action="toggle" data-id="${seguro(proyecto.id)}" class="admin-secondary">${proyecto.estado === 'activo' ? 'Desactivar' : 'Activar'}</button><button type="button" data-project-action="rotate" data-id="${seguro(proyecto.id)}" class="admin-secondary !border-amber-300 !text-amber-700 dark:!text-amber-300">Rotar secreto</button></div></article>`).join('') || '<div class="admin-card col-span-full p-10 text-center text-sm text-slate-400">Todavía no hay proyectos integrados registrados.</div>';
   }
 
   async function cargarProyectos(forzar = false): Promise<void> {
     if (proyectosActuales.length && !forzar) return;
     ocultarError('projects-error');
-    $('projects-list').innerHTML = '<div class="admin-skeleton h-44"></div><div class="admin-skeleton h-44"></div>';
+    establecerEstadoUX($('projects-list'), 'loading', 'Cargando proyectos integrados…', { skeletonRows: 2 });
     try { proyectosActuales = await adminService.proyectos(); renderProyectos(); }
-    catch (error) { mostrarError('projects-error', error instanceof Error ? error.message : 'No se pudieron cargar los proyectos.'); $('projects-list').innerHTML = ''; }
+    catch (error) {
+      const mensaje = error instanceof Error ? error.message : 'No se pudieron cargar los proyectos.';
+      mostrarError('projects-error', mensaje);
+      establecerEstadoUX($('projects-list'), proyectosActuales.length ? 'partial' : 'error', mensaje, { preserveContent: true, retry: () => cargarProyectos(true) });
+    }
   }
 
   function mostrarCredenciales(clientId: string, clientSecret: string, advertencia: string): void {
@@ -445,26 +530,76 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
   async function cargarLimites(forzar = false): Promise<void> {
     if (limitesActuales && !forzar) return;
+    const estadoCarga = $('limits-estado-carga');
+    const guardar = $('limits-form').querySelector<HTMLButtonElement>('[type="submit"]');
+    if (guardar) guardar.disabled = true;
+    establecerEstadoUX(estadoCarga, 'loading', 'Cargando límites…', { skeletonRows: 2 });
     try {
       limitesActuales = await adminService.limites();
+      if (guardar) guardar.disabled = false;
+      establecerEstadoUX(estadoCarga, 'ideal');
       $('limit-file').value = String(limitesActuales.tamanoMaximoArchivoMb);
       $('limit-message').value = String(limitesActuales.maximoCaracteresMensaje);
       $('limit-rate').value = String(limitesActuales.mensajesPorMinuto);
       $('limit-meet').value = String(limitesActuales.reunionesActivasPorUsuario);
       $('limits-updated').textContent = `Última actualización: ${fecha(limitesActuales.actualizadoEn)}`;
-    } catch (error) { mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo cargar la configuración.', 'error'); }
+    } catch (error) {
+      const mensaje = error instanceof Error ? error.message : 'No se pudo cargar la configuración.';
+      mostrarMensajeUI(mensaje, 'error');
+      establecerEstadoUX(estadoCarga, 'error', mensaje, { retry: () => cargarLimites(true) });
+    }
   }
 
   function renderActividad(): void {
-    $('activity-table').innerHTML = actividadActual.map((item) => `<tr><td class="whitespace-nowrap">${fecha(item.creadoEn)}</td><td><span class="admin-badge ${item.categoria === 'error' ? 'danger' : item.categoria === 'administrativo' ? 'warning' : 'neutral'}">${seguro(item.categoria)}</span></td><td>${seguro(item.nivel)}</td><td class="font-bold">${seguro(item.codigo)}</td><td>${seguro(item.origen)}</td><td>${seguro(item.actor?.nombre || 'Sistema')}</td><td class="max-w-[22rem] whitespace-normal">${seguro(item.detalle || '—')}</td></tr>`).join('') || '<tr><td colspan="7" class="py-10 text-center text-slate-400">No hay actividad registrada.</td></tr>';
+    const tabla = $('activity-table');
+    const resumen = $('activity-summary');
+    if (!actividadActual.length) {
+      establecerEstadoUX(tabla, 'empty', 'No hay actividad registrada para mostrar.', { colspan: 7 });
+      if (resumen) resumen.textContent = 'No hay eventos disponibles.';
+      return;
+    }
+
+    tabla.innerHTML = actividadActual.map((item) => {
+      const categoria = seguro(item.categoria || 'general');
+      const nivel = seguro(item.nivel || '—');
+      const incompleto = !item.creadoEn || !item.codigo || !item.origen || !item.detalle;
+      return `<tr class="activity-event-row">
+        <td data-label="Fecha" class="activity-date"><time data-user-content>${fecha(item.creadoEn)}</time></td>
+        <td data-label="Categoría"><span data-user-content class="admin-badge ${item.categoria === 'error' ? 'danger' : item.categoria === 'administrativo' ? 'warning' : 'neutral'}">${categoria}</span></td>
+        <td data-label="Nivel"><span data-user-content class="activity-level ${item.nivel === 'error' ? 'is-error' : item.nivel === 'warn' || item.nivel === 'warning' ? 'is-warning' : 'is-neutral'}">${nivel}</span></td>
+        <td data-label="Evento" class="activity-code"><strong data-user-content>${seguro(item.codigo || 'Evento sin código')}</strong></td>
+        <td data-label="Origen"><span data-user-content>${seguro(item.origen || 'No especificado')}</span></td>
+        <td data-label="Actor"><span data-user-content class="activity-actor">${seguro(item.actor?.nombre || 'Sistema')}</span></td>
+        <td data-label="Detalle" class="activity-detail"><span data-user-content>${seguro(item.detalle || 'Sin detalle adicional.')}</span></td>
+      </tr>`;
+    }).join('');
+
+    const incompletos = actividadActual.filter((item) => !item.creadoEn || !item.codigo || !item.origen || !item.detalle).length;
+    const parcial = incompletos > 0 || actividadActual.length >= 100;
+    if (resumen) resumen.textContent = `Mostrando ${actividadActual.length} evento(s)${actividadActual.length >= 100 ? ' · límite de consulta alcanzado' : ''}.`;
+    establecerEstadoUX(
+      tabla,
+      parcial ? 'partial' : 'ideal',
+      parcial ? `${incompletos ? `${incompletos} registro(s) contienen campos incompletos. ` : ''}${actividadActual.length >= 100 ? 'Se muestran los 100 eventos más recientes.' : ''}` : '',
+      { preserveContent: true, colspan: 7 },
+    );
   }
 
   async function cargarActividad(forzar = false): Promise<void> {
     if (actividadActual.length && !forzar) return;
     ocultarError('activity-error');
-    $('activity-table').innerHTML = '<tr><td colspan="7" class="py-10 text-center text-slate-400">Cargando actividad…</td></tr>';
-    try { actividadActual = await adminService.actividad(100); renderActividad(); }
-    catch (error) { mostrarError('activity-error', error instanceof Error ? error.message : 'No se pudo consultar la actividad.'); $('activity-table').innerHTML = ''; }
+    const resumen = $('activity-summary');
+    if (resumen) resumen.textContent = 'Consultando el registro de eventos…';
+    establecerEstadoUX($('activity-table'), 'loading', 'Cargando actividad y trazabilidad…', { colspan: 7 });
+    try {
+      actividadActual = await adminService.actividad(100);
+      renderActividad();
+    } catch (error) {
+      const mensaje = error instanceof Error ? error.message : 'No se pudo consultar la actividad.';
+      mostrarError('activity-error', mensaje);
+      if (resumen) resumen.textContent = 'No se pudieron recuperar los eventos.';
+      establecerEstadoUX($('activity-table'), 'error', mensaje, { colspan: 7, retry: () => cargarActividad(true) });
+    }
   }
 
   document.querySelectorAll<HTMLButtonElement>('.admin-tab').forEach((button) => button.addEventListener('click', () => actualizarTab(button.dataset.tab as TabAdmin)));
@@ -613,6 +748,11 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         return;
       }
       await cargarDashboard();
+      const parametrosIniciales = new URLSearchParams(window.location.search);
+      if (parametrosIniciales.get('tab') === 'reportes') {
+        reporteNotificadoId = parametrosIniciales.get('reporteId');
+        actualizarTab('reportes');
+      }
     } catch (error) {
       mostrarMensajeUI(error instanceof Error ? error.message : 'No se pudo validar el acceso.', 'error');
       window.location.replace('/app/mensajes/');

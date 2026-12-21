@@ -65,8 +65,12 @@ class MensajesSocketService {
       withCredentials: true,
       autoConnect: true,
       reconnection: true,
-      reconnectionAttempts: 5,
+      // Mantener los reintentos mientras la sesión siga activa; el evento online
+      // del navegador también fuerza una nueva conexión al recuperar Internet.
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
+      reconnectionDelayMax: 10000,
+      randomizationFactor: 0.5,
       timeout: 10000,
     });
 

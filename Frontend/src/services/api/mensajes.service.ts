@@ -6,6 +6,12 @@ import type {
 } from "../../types/mensaje.types";
 
 class MensajesService {
+  obtenerConversacionPorMensaje(mensajeId: string): Promise<{ conversacionId: string }> {
+    return apiService.get<{ conversacionId: string }>(
+      `/mensajes/referencia/${encodeURIComponent(mensajeId)}/conversacion`,
+    );
+  }
+
   listar(
     conversacionId: string,
     limite = 50,

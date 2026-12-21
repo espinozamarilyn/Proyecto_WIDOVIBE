@@ -1,12 +1,17 @@
 ---
 import AuthLayout from '../../layouts/AuthLayout.astro';
+import BrandLogo from '../../components/common/BrandLogo.astro';
 ---
 
-<AuthLayout title="Iniciar sesión | Wydovibe">
+<AuthLayout title="Iniciar sesión | Wydovibe" showBrand={false}>
   <a href="/" class="auth-back-home auth-back-home-top" aria-label="Volver al inicio de Wydovibe">
     <span aria-hidden="true">←</span>
     Volver al inicio
   </a>
+
+  <div class="auth-card-brand">
+    <BrandLogo href="/" size="auth" className="auth-logo-centered" />
+  </div>
 
   <div class="mb-7 text-center">
     <h1 class="text-2xl font-bold text-slate-900">
@@ -54,6 +59,15 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
           <svg class="password-eye-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
         </button>
       </div>
+    </div>
+
+    <div class="-mt-2 text-right">
+      <a
+        href="/recuperar-contrasena/"
+        class="text-sm font-semibold text-violet-600 hover:text-violet-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+      >
+        ¿Olvidaste tu contraseña?
+      </a>
     </div>
 
     <div

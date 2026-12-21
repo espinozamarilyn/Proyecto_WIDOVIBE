@@ -11,7 +11,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         <p class="page-description">Organiza conversaciones por temas, comparte recursos y administra quién puede participar.</p>
       </div>
       <div class="heading-actions">
-        <button id="btn-unirse-por-id" class="button button-secondary" type="button">＋ Unirme con ID</button>
+        <button id="btn-unirse-por-id" class="button button-secondary" type="button">＋ Solicitar acceso con ID</button>
         <button id="btn-crear-comunidad" class="button button-primary" type="button">＋ Crear comunidad</button>
       </div>
     </header>
@@ -41,7 +41,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         </div>
 
         <div id="community-list" data-user-content class="community-list" aria-live="polite">
-          <div class="loading-state"><span class="spinner"></span><span>Cargando tus comunidades…</span></div>
+          <div class="loading-state" data-ux-feedback="true"><span class="spinner"></span><span>Cargando tus comunidades…</span></div>
         </div>
 
         <div class="sidebar-footer">
@@ -107,7 +107,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
                 <div><h3>Canales</h3><p>Conversaciones por tema</p></div>
                 <button id="btn-crear-canal" class="mini-icon-button hidden" type="button" title="Crear canal" aria-label="Crear canal">＋</button>
               </div>
-              <div id="channel-list" data-user-content class="channel-list"><div class="loading-state"><span class="spinner"></span> Cargando canales…</div></div>
+              <div id="channel-list" data-user-content class="channel-list"><div class="loading-state" data-ux-feedback="true"><span class="spinner"></span> Cargando canales…</div></div>
               <div id="channel-empty-admin" class="channel-empty hidden">Todavía no hay canales.<button id="btn-crear-primer-canal" type="button">Crear el primer canal</button></div>
             </aside>
 
@@ -133,7 +133,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
                 <div id="channel-permission-notice" class="permission-notice hidden" role="status"></div>
                 <button id="btn-load-older-messages" class="load-older-button hidden" type="button">Cargar mensajes anteriores</button>
                 <div id="channel-messages" data-user-content class="channel-messages" aria-live="polite" aria-relevant="additions text">
-                  <div class="loading-state"><span class="spinner"></span> Cargando mensajes…</div>
+                  <div class="loading-state" data-ux-feedback="true"><span class="spinner"></span> Cargando mensajes…</div>
                 </div>
 
                 <div id="channel-composer-wrap" class="channel-composer-wrap">
@@ -162,7 +162,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
               <div class="panel-heading">
                 <div><h3>Participantes</h3><p id="members-panel-count">0 personas</p></div>
               </div>
-              <div id="members-list" data-user-content class="members-list"><p class="muted-text">Selecciona una comunidad.</p></div>
+              <div id="members-list" data-user-content class="members-list"><p class="muted-text" data-ux-feedback="true">Selecciona una comunidad.</p></div>
             </aside>
           </div>
         </section>
@@ -249,7 +249,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     <form id="form-join-by-id" method="dialog">
       <div class="dialog-heading"><div><p class="eyebrow">INVITACIÓN</p><h2>Solicitar acceso</h2></div><button class="dialog-close" type="button" data-close-dialog="dialog-join-by-id" aria-label="Cerrar">×</button></div>
       <label class="field-label" for="join-community-id">ID de la comunidad privada</label><input id="join-community-id" class="form-input" type="text" inputmode="numeric" pattern="[1-9][0-9]*" required placeholder="Ej. 12" />
-      <p class="form-hint">La solicitud quedará pendiente hasta que un administrador la apruebe.</p>
+      <p class="form-hint">Este formulario es para comunidades privadas. Las comunidades públicas permiten unirse directamente desde Explorar.</p>
       <p id="join-by-id-error" class="dialog-error" role="alert"></p>
       <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog="dialog-join-by-id">Cancelar</button><button class="button button-primary" type="submit">Enviar solicitud</button></div>
     </form>
@@ -294,6 +294,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { seguridadService } from '../../../services/api/seguridad.service';
   import { configuracionService } from '../../../services/api/configuracion.service';
   import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import { establecerEstadoUX } from '../../../services/ux-state.service';
   import type {
     Comunidad, CanalComunidad, MiembroComunidad, SolicitudComunidad,
     PermisosCanal, MensajeCanal, UsuarioEncontrado, RolComunidad,
@@ -311,7 +312,37 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   };
 
   const usuarioActual = authService.obtenerUsuarioGuardado();
-  const clavesEnvioPendientes = new Map<string, string>();
+  type EnvioCanalPendiente = { canalId: string; contenido: string; claveIdempotencia: string; creadoEn: number; conArchivo: boolean };
+  const claveStorageEnviosPendientes = `wydovibe_envios_canal_pendientes_${usuarioActual?.id ?? 'anon'}`;
+  function cargarEnviosCanalPendientes(): Map<string, EnvioCanalPendiente> {
+    try {
+      const raw = localStorage.getItem(claveStorageEnviosPendientes);
+      if (!raw) return new Map();
+      const value: unknown = JSON.parse(raw);
+      if (!Array.isArray(value)) return new Map();
+      const ahora = Date.now();
+      const registros = value.filter((item): item is [string, EnvioCanalPendiente] =>
+        Array.isArray(item) && item.length === 2 && typeof item[0] === 'string' &&
+        Boolean(item[1]) && typeof item[1].canalId === 'string' &&
+        typeof item[1].contenido === 'string' &&
+        typeof item[1].claveIdempotencia === 'string' &&
+        typeof item[1].creadoEn === 'number' && item[1].conArchivo === false &&
+        ahora - item[1].creadoEn < 24 * 60 * 60 * 1000,
+      ).slice(-50);
+      return new Map(registros);
+    } catch { return new Map(); }
+  }
+  const clavesEnvioPendientes = cargarEnviosCanalPendientes();
+  function guardarEnviosCanalPendientes(): void {
+    try {
+      const persistibles = [...clavesEnvioPendientes.entries()]
+        .filter(([, item]) => !item.conArchivo)
+        .slice(-50);
+      if (persistibles.length) localStorage.setItem(claveStorageEnviosPendientes, JSON.stringify(persistibles));
+      else localStorage.removeItem(claveStorageEnviosPendientes);
+    } catch { /* La clave sigue conservada en memoria durante esta sesión. */ }
+  }
+  let reintentandoEnviosCanal = false;
   let maximoArchivoMb = 20;
   let maximoCaracteresMensaje = 5000;
   let maximoArchivoBytes = maximoArchivoMb * 1024 * 1024;
@@ -339,6 +370,28 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     usuarioId: usuarioActual?.id ?? '',
     conectada: false,
   };
+
+  function claveBorradorCanal(canalId: string): string {
+    return `wydovibe_borrador_canal_${estado.usuarioId}_${canalId}`;
+  }
+
+  function guardarBorradorCanal(): void {
+    const input = byId<HTMLTextAreaElement>('channel-message-input');
+    if (!input || !estado.canal || !estado.usuarioId) return;
+    try {
+      const clave = claveBorradorCanal(estado.canal.id);
+      if (input.value) localStorage.setItem(clave, input.value);
+      else localStorage.removeItem(clave);
+    } catch { /* El borrador permanece en el campo aunque el almacenamiento no esté disponible. */ }
+  }
+
+  function restaurarBorradorCanal(canalId: string): void {
+    const input = byId<HTMLTextAreaElement>('channel-message-input');
+    if (!input) return;
+    try { input.value = localStorage.getItem(claveBorradorCanal(canalId)) || ''; }
+    catch { input.value = ''; }
+    actualizarContador();
+  }
 
   const dialog = (id: string) => byId<HTMLDialogElement>(id);
   const abrirDialog = (id: string) => { const element = dialog(id); if (element && !element.open) element.showModal(); };
@@ -403,12 +456,18 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     count.textContent = estado.scope === 'mine' ? `${estado.mis.length} espacios` : `${estado.publicas.length} públicos`;
 
     if (!filtradas.length) {
-      list.innerHTML = estado.scope === 'mine'
-        ? '<div class="muted-text" style="padding:14px 8px">Todavía no perteneces a ninguna comunidad. Crea una o explora los espacios públicos.</div>'
-        : '<div class="muted-text" style="padding:14px 8px">No se encontraron comunidades públicas con esa búsqueda.</div>';
+      list.dataset.uxState = 'empty';
+      list.setAttribute('aria-busy', 'false');
+      list.innerHTML = estado.busqueda.trim()
+        ? '<div class="muted-text" style="padding:14px 8px">No hay comunidades que coincidan con tu búsqueda. Prueba con otro nombre o palabra.</div>'
+        : estado.scope === 'mine'
+          ? '<div class="muted-text" style="padding:14px 8px">Todavía no perteneces a ninguna comunidad. Crea una o explora los espacios públicos.</div>'
+          : '<div class="muted-text" style="padding:14px 8px">No hay comunidades públicas disponibles por ahora.</div>';
       return;
     }
 
+    list.dataset.uxState = 'ideal';
+    list.setAttribute('aria-busy', 'false');
     list.innerHTML = filtradas.map((item) => {
       const seleccionado = estado.comunidad?.id === item.id;
       const isMember = estado.mis.some((mine) => mine.id === item.id);
@@ -497,8 +556,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     byId('community-detail')?.classList.remove('hidden');
     byId('channel-content')?.classList.add('hidden');
     byId('channel-empty-state')?.classList.remove('hidden');
-    byId('channel-list')!.innerHTML = '<div class="loading-state"><span class="spinner"></span> Cargando canales…</div>';
-    byId('members-list')!.innerHTML = '<div class="loading-state"><span class="spinner"></span> Cargando participantes…</div>';
+    establecerEstadoUX(byId('channel-list'), 'loading', 'Cargando canales…', { skeletonRows: 3 });
+    establecerEstadoUX(byId('members-list'), 'loading', 'Cargando participantes…', { skeletonRows: 3 });
     renderCommunityHeader();
 
     try {
@@ -517,11 +576,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       if (canales.length) await seleccionarCanal(canales[0].id);
       else {
         byId('channel-list')!.innerHTML = '';
+        byId('channel-list')!.dataset.uxState = 'empty';
+        byId('channel-list')!.setAttribute('aria-busy', 'false');
         byId('channel-empty-admin')?.classList.toggle('hidden', !esAdministradorComunidad());
         byId('channel-empty-state')?.classList.remove('hidden');
       }
     } catch (error) {
       await operacionFallida(error);
+      establecerEstadoUX(byId('channel-list'), 'error', 'No se pudieron cargar los canales.', { retry: () => seleccionarComunidad(id) });
+      establecerEstadoUX(byId('members-list'), 'error', 'No se pudieron cargar los participantes.', { retry: () => seleccionarComunidad(id) });
     }
   }
 
@@ -532,11 +595,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     byId('btn-crear-canal')?.classList.toggle('hidden', !canCreate);
     byId('channel-empty-admin')?.classList.add('hidden');
     if (!estado.canales.length) {
+      list.dataset.uxState = 'empty';
+      list.setAttribute('aria-busy', 'false');
       list.innerHTML = '';
       byId('channel-empty-admin')?.classList.toggle('hidden', !canCreate);
       return;
     }
-    list.innerHTML = estado.canales.map((channel) => `<button class="channel-item ${estado.canal?.id === channel.id ? 'is-selected' : ''}" type="button" data-channel-id="${escapeHtml(channel.id)}"><span class="hash">${channel.tipo === 'anuncios' ? '◈' : '#'}</span><strong>${escapeHtml(channel.nombre)}</strong><span class="channel-type">${channel.tipo === 'anuncios' ? 'AVISOS' : ''}</span></button>`).join('');
+    list.dataset.uxState = 'ideal';
+    list.setAttribute('aria-busy', 'false');
+    list.innerHTML = estado.canales.map((channel) => `<button class="channel-item ${estado.canal?.id === channel.id ? 'is-selected' : ''}" type="button" data-channel-id="${escapeHtml(channel.id)}"><span class="hash">${channel.tipo === 'anuncios' ? '◈' : '#'}</span><strong>${escapeHtml(channel.nombre)}</strong><span class="channel-type" data-translate-ui>${channel.tipo === 'anuncios' ? 'AVISOS' : ''}</span></button>`).join('');
   }
 
   function renderMiembros() {
@@ -545,12 +612,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     byId('members-panel-count')!.textContent = `${estado.miembros.length} personas`;
     byId('community-members-count')!.textContent = `${estado.miembros.length} miembros`;
     const currentRole = estado.comunidad?.rol;
+    list.dataset.uxState = estado.miembros.length ? 'ideal' : 'empty';
+    list.setAttribute('aria-busy', 'false');
     list.innerHTML = estado.miembros.map((member) => {
       const current = member.usuario.id === estado.usuarioId;
       const canRole = currentRole === 'propietario' && member.rol !== 'propietario' && !current;
       const canRemove = !current && member.rol !== 'propietario' && (currentRole === 'propietario' || (currentRole === 'administrador' && member.rol === 'miembro'));
       const roleLabel = member.rol === 'propietario' ? 'Propietario' : member.rol === 'administrador' ? 'Administrador' : 'Miembro';
-      return `<div class="member-item"><span class="member-avatar">${escapeHtml(initials(member.usuario.nombre))}</span><span class="member-main"><strong>${escapeHtml(member.usuario.nombre)}</strong><small>@${escapeHtml(member.usuario.nombreUsuario)}</small><span class="member-role-badge">${roleLabel}${current ? ' · Tú' : ''}</span></span><span class="member-actions">${canRole ? `<button type="button" data-role-user="${escapeHtml(member.usuario.id)}" data-next-role="${member.rol === 'administrador' ? 'miembro' : 'administrador'}" title="${member.rol === 'administrador' ? 'Cambiar a miembro' : 'Promover a administrador'}">${member.rol === 'administrador' ? '↓' : '↑'}</button>` : ''}${canRemove ? `<button type="button" class="remove-member" data-remove-user="${escapeHtml(member.usuario.id)}" title="Retirar participante">×</button>` : ''}</span></div>`;
+      return `<div class="member-item"><span class="member-avatar">${escapeHtml(initials(member.usuario.nombre))}</span><span class="member-main"><strong>${escapeHtml(member.usuario.nombre)}</strong><small>@${escapeHtml(member.usuario.nombreUsuario)}</small><span class="member-role-badge">${roleLabel}${current ? ' · Tú' : ''}</span></span><span class="member-actions">${canRole ? `<button type="button" data-translate-ui data-role-user="${escapeHtml(member.usuario.id)}" data-next-role="${member.rol === 'administrador' ? 'miembro' : 'administrador'}" title="${member.rol === 'administrador' ? 'Cambiar a miembro' : 'Promover a administrador'}">${member.rol === 'administrador' ? '↓' : '↑'}</button>` : ''}${canRemove ? `<button type="button" class="remove-member" data-translate-ui data-remove-user="${escapeHtml(member.usuario.id)}" title="Retirar participante">×</button>` : ''}</span></div>`;
     }).join('') || '<p class="muted-text">Todavía no hay participantes.</p>';
   }
 
@@ -559,6 +628,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     if (!channel) return;
     if (estado.canal?.id) canalesSocketService.salir(estado.canal.id);
     estado.canal = channel;
+    restaurarBorradorCanal(channel.id);
     estado.permisos = null;
     renderCanales();
     byId('channel-empty-state')?.classList.add('hidden');
@@ -566,7 +636,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     estado.hayMasMensajes = false;
     estado.cargandoMensajesAnteriores = false;
     byId('btn-load-older-messages')?.classList.add('hidden');
-    byId('channel-messages')!.innerHTML = '<div class="loading-state"><span class="spinner"></span> Cargando mensajes…</div>';
+    establecerEstadoUX(byId('channel-messages'), 'loading', 'Cargando mensajes del canal…', { skeletonRows: 4 });
     byId('channel-name')!.textContent = channel.nombre;
     byId('channel-description')!.textContent = channel.descripcion || (channel.tipo === 'anuncios' ? 'Canal de anuncios' : 'Conversación del canal');
     actualizarIdEnInformacionCanal();
@@ -608,13 +678,23 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         canalesSocketService.escucharConexion((connected) => {
           estado.conectada = connected;
           actualizarEstadoConexion();
-          if (connected && estado.canal?.id) void recargarMensajes(true);
+          if (connected && estado.canal?.id) {
+            void recargarMensajes(true);
+            void reintentarEnviosCanalPendientes(estado.canal.id);
+          }
         });
       }
+      estado.conectada = socket.connected;
       actualizarEstadoConexion();
+      if (socket.connected) void reintentarEnviosCanalPendientes(id);
     } catch (error) {
       await operacionFallida(error, byId('channel-message-error'));
-      byId('channel-messages')!.innerHTML = '<p class="muted-text">No se pudieron cargar los mensajes de este canal. Comprueba tu acceso e inténtalo nuevamente.</p>';
+      establecerEstadoUX(
+        byId('channel-messages'),
+        estado.mensajes.length ? 'partial' : 'error',
+        'No se pudieron cargar los mensajes de este canal. Comprueba tu acceso e inténtalo nuevamente.',
+        { preserveContent: true, retry: () => seleccionarCanal(id) },
+      );
     }
   }
 
@@ -654,9 +734,13 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     if (!panel) return;
     const wasAtBottom = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 100;
     if (!estado.mensajes.length) {
+      panel.dataset.uxState = 'empty';
+      panel.setAttribute('aria-busy', 'false');
       panel.innerHTML = '<div class="muted-text" style="margin:auto;text-align:center">Este canal todavía no tiene mensajes.<br />Sé la primera persona en iniciar la conversación.</div>';
       return;
     }
+    panel.dataset.uxState = 'ideal';
+    panel.setAttribute('aria-busy', 'false');
     panel.innerHTML = estado.mensajes.map((message) => {
       const member = estado.miembros.find((item) => item.usuario.id === message.remitenteId);
       const name = member?.usuario.nombre ?? (message.remitenteId === estado.usuarioId ? 'Tú' : 'Participante');
@@ -681,6 +765,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       renderMensajes(scrollToBottom);
     } catch (error) {
       console.error('No se pudo actualizar el canal:', error);
+      if (estado.canal?.id !== id) return;
+      establecerEstadoUX(byId('channel-messages'), 'partial', 'No se pudieron actualizar los mensajes. Se muestran los anteriores.', { preserveContent: true });
     }
   }
 
@@ -738,8 +824,45 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     await recargarMensajes(false);
   }
 
+  async function reintentarEnviosCanalPendientes(canalId: string): Promise<void> {
+    if (reintentandoEnviosCanal || !estado.conectada || !canalesSocketService.estaConectado() || estado.canal?.id !== canalId) return;
+    reintentandoEnviosCanal = true;
+    try {
+      const pendientes = [...clavesEnvioPendientes.entries()].filter(([, item]) => item.canalId === canalId && !item.conArchivo);
+      for (const [claveOperacion, pendiente] of pendientes) {
+        if (!canalesSocketService.estaConectado() || estado.canal?.id !== canalId) break;
+        if (!clavesEnvioPendientes.has(claveOperacion)) continue;
+        try {
+          const message = await canalesSocketService.enviar({
+            canalId,
+            contenido: pendiente.contenido,
+            claveIdempotencia: pendiente.claveIdempotencia,
+          });
+          if (!estado.mensajes.some((item) => item.id === message.id)) estado.mensajes.push(message);
+          clavesEnvioPendientes.delete(claveOperacion);
+          guardarEnviosCanalPendientes();
+          renderMensajes(true);
+          const input = byId<HTMLTextAreaElement>('channel-message-input');
+          if (input?.value.trim() === pendiente.contenido) {
+            input.value = '';
+            try { localStorage.removeItem(claveBorradorCanal(canalId)); } catch { /* El mensaje ya se confirmó en el servidor. */ }
+            actualizarContador();
+          }
+          const errorEl = byId<HTMLParagraphElement>('channel-message-error');
+          if (errorEl) errorEl.textContent = 'Mensaje pendiente enviado al recuperar la conexión.';
+        } catch {
+          // Mantener la misma clave para el próximo evento online o reintento manual.
+          break;
+        }
+      }
+    } finally {
+      reintentandoEnviosCanal = false;
+    }
+  }
+
   async function enviarMensaje(event?: SubmitEvent) {
     event?.preventDefault();
+    if (reintentandoEnviosCanal) return;
     const input = byId<HTMLTextAreaElement>('channel-message-input');
     const file = estado.archivoSeleccionado;
     const channel = estado.canal;
@@ -770,8 +893,16 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const contenido = text || `Adjunto: ${file?.name ?? 'archivo'}`;
     const draft = input?.value ?? '';
     const claveOperacion = `${canalId}::${contenido}`;
-    const claveIdempotencia = clavesEnvioPendientes.get(claveOperacion) ?? crypto.randomUUID();
-    clavesEnvioPendientes.set(claveOperacion, claveIdempotencia);
+    const claveAnterior = clavesEnvioPendientes.get(claveOperacion);
+    const claveIdempotencia = claveAnterior?.claveIdempotencia ?? crypto.randomUUID();
+    clavesEnvioPendientes.set(claveOperacion, {
+      canalId,
+      contenido,
+      claveIdempotencia,
+      creadoEn: claveAnterior?.creadoEn ?? Date.now(),
+      conArchivo: Boolean(file),
+    });
+    guardarEnviosCanalPendientes();
     iniciarOperacion();
     if (byId<HTMLButtonElement>('btn-channel-send')) byId<HTMLButtonElement>('btn-channel-send')!.disabled = true;
     try {
@@ -800,11 +931,19 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         }
       }
       clavesEnvioPendientes.delete(claveOperacion);
-      if (input && input.value === draft) input.value = '';
+      guardarEnviosCanalPendientes();
+      if (input && input.value === draft) {
+        input.value = '';
+        try { localStorage.removeItem(claveBorradorCanal(canalId)); } catch { /* El envío ya se confirmó; solo falla la limpieza local. */ }
+      }
       actualizarContador();
       await multimodalFeedback.exito();
     } catch (error) {
       await operacionFallida(error, errorEl);
+      if (file && errorEl) {
+        const detalle = error instanceof Error ? error.message : 'No se pudo enviar el mensaje.';
+        errorEl.textContent = `${detalle} El archivo sigue disponible solo mientras esta pestaña permanezca abierta. No cierres ni recargues; reintenta cuando vuelva la conexión.`;
+      }
     } finally {
       if (byId<HTMLButtonElement>('btn-channel-send')) byId<HTMLButtonElement>('btn-channel-send')!.disabled = !estado.permisos?.puedeEscribir;
     }
@@ -817,6 +956,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   async function cargarInicial() {
+    const listaComunidades = byId('community-list');
+    establecerEstadoUX(listaComunidades, 'loading', 'Cargando tus comunidades…', { skeletonRows: 3 });
     try {
       await cargarLimitesOperativos();
       const [mine, publicCommunities] = await Promise.all([
@@ -826,7 +967,19 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       estado.mis = mine;
       estado.publicas = publicCommunities;
       renderListaComunidades();
-      if (mine.length) await seleccionarComunidad(mine[0].id);
+      const parametrosIniciales = new URLSearchParams(window.location.search);
+      const comunidadSolicitada = parametrosIniciales.get('comunidadId');
+      const abrirSolicitudesPendientes = parametrosIniciales.get('abrirSolicitudes') === '1';
+      if (comunidadSolicitada && [...mine, ...publicCommunities].some((item) => item.id === comunidadSolicitada)) {
+        await seleccionarComunidad(comunidadSolicitada);
+        if (abrirSolicitudesPendientes && esAdministradorComunidad()) {
+          await abrirSolicitudes(false);
+        }
+        window.history.replaceState({}, '', window.location.pathname);
+      } else if (comunidadSolicitada) {
+        mostrarFeedback('La comunidad de la notificación ya no está disponible o no tienes acceso.', true);
+        if (mine.length) await seleccionarComunidad(mine[0].id);
+      } else if (mine.length) await seleccionarComunidad(mine[0].id);
       else {
         byId('community-empty')?.classList.remove('hidden');
         byId('community-detail')?.classList.add('hidden');
@@ -834,7 +987,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       }
     } catch (error) {
       await operacionFallida(error);
-      byId('community-list')!.innerHTML = '<p class="muted-text" style="padding:12px">No se pudieron cargar las comunidades. Comprueba tu sesión y vuelve a intentarlo.</p>';
+      establecerEstadoUX(listaComunidades, 'error', 'No se pudieron cargar las comunidades. Comprueba tu sesión y vuelve a intentarlo.', { retry: () => cargarInicial() });
     }
   }
 
@@ -978,25 +1131,34 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         cerrarDialog('dialog-community');
         await refrescarComunidades(false);
         await seleccionarComunidad(creada.id);
+        estado.participantesIniciales = [];
+        estado.resultadosIniciales = [];
+        borradorNuevaComunidadInicializado = false;
       }
       estado.editarComunidad = false;
       await operacionCorrecta(wasEditing ? 'Comunidad actualizada.' : 'Comunidad creada. Se añadió el canal #general.');
     } catch (err) { await operacionFallida(err, error); }
   }
 
+  let borradorNuevaComunidadInicializado = false;
+
   function abrirCrearComunidad() {
+    const iniciarFormularioLimpio = !borradorNuevaComunidadInicializado || estado.editarComunidad;
     estado.editarComunidad = false;
-    estado.participantesIniciales = [];
-    estado.resultadosIniciales = [];
+    if (iniciarFormularioLimpio) {
+      estado.participantesIniciales = [];
+      estado.resultadosIniciales = [];
+      byId<HTMLInputElement>('initial-member-search')!.value = '';
+      byId<HTMLInputElement>('community-form-name')!.value = '';
+      byId<HTMLTextAreaElement>('community-form-description')!.value = '';
+      byId<HTMLInputElement>('community-form-category')!.value = '';
+      byId<HTMLSelectElement>('community-form-privacy')!.value = 'publica';
+      borradorNuevaComunidadInicializado = true;
+    }
     byId('initial-members-section')?.classList.remove('hidden');
-    byId<HTMLInputElement>('initial-member-search')!.value = '';
     byId('initial-members-error')!.textContent = '';
     renderParticipantesIniciales();
     byId('dialog-community-title')!.textContent = 'Crear comunidad';
-    byId<HTMLInputElement>('community-form-name')!.value = '';
-    byId<HTMLTextAreaElement>('community-form-description')!.value = '';
-    byId<HTMLInputElement>('community-form-category')!.value = '';
-    byId<HTMLSelectElement>('community-form-privacy')!.value = 'publica';
     byId('community-form-error')!.textContent = '';
     byId('btn-save-community')!.textContent = 'Crear comunidad';
     abrirDialog('dialog-community');
@@ -1404,7 +1566,10 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     } catch (error) { await operacionFallida(error); }
   });
   byId('form-channel-message')?.addEventListener('submit', (event) => void enviarMensaje(event as SubmitEvent));
-  byId<HTMLTextAreaElement>('channel-message-input')?.addEventListener('input', actualizarContador);
+  byId<HTMLTextAreaElement>('channel-message-input')?.addEventListener('input', () => {
+    actualizarContador();
+    guardarBorradorCanal();
+  });
   byId<HTMLTextAreaElement>('channel-message-input')?.addEventListener('keydown', (event) => {
     const keyboard = event as KeyboardEvent;
     if (keyboard.key === 'Enter' && !keyboard.shiftKey && !keyboard.isComposing) {
@@ -1476,6 +1641,18 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
   if (usuarioActual) {
     canalesSocketService.conectar();
+    window.addEventListener('online', () => {
+      try {
+        const socket = canalesSocketService.conectar();
+        if (!socket.connected && !socket.active) socket.connect();
+        if (estado.canal?.id && canalesSocketService.estaConectado()) {
+          canalesSocketService.unirse(estado.canal.id);
+          void reintentarEnviosCanalPendientes(estado.canal.id);
+        }
+      } catch (error) {
+        mostrarFeedback(error instanceof Error ? error.message : 'No se pudo recuperar la conexión.', true);
+      }
+    });
     void cargarInicial();
   }
 </script>
