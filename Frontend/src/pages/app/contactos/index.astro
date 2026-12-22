@@ -14,6 +14,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         <h1 class="mt-1 text-2xl font-black text-slate-900">
           Contactos
         </h1>
+        <h2 class="sr-only">Gestión de contactos</h2>
         <p class="mt-1 text-sm text-slate-500">
           Encuentra personas y administra tus contactos.
         </p>
@@ -67,15 +68,20 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         <h3 class="font-bold text-slate-800">Mis contactos</h3>
       </div>
       <div id="lista-contactos" data-user-content class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <p class="text-sm text-slate-400">Cargando contactos...</p>
+        <div class="skeleton-stack" role="status" data-ux-feedback="true">
+          <span class="sr-only">Cargando contactos…</span>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+        </div>
       </div>
     </div>
 
     <div id="panel-buscar" class="hidden space-y-4" role="tabpanel" aria-labelledby="tab-buscar" tabindex="0" hidden>
       <div>
         <h3 class="font-bold text-slate-800">Buscar personas</h3>
-        <p class="mt-1 text-sm text-slate-500">
-          Busca por nombre completo o nombre de usuario.
+        <p id="contact-search-help" class="mt-1 text-sm text-slate-500">
+          Busca por nombre completo o nombre de usuario. Escribe al menos 2 caracteres.
         </p>
       </div>
 
@@ -85,20 +91,23 @@ import AppLayout from '../../../layouts/AppLayout.astro';
           id="campo-busqueda"
           type="search"
           minlength="2"
+          aria-describedby="contact-search-help"
           placeholder="Ejemplo: juan o juan123"
           class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500"
         />
 
         <button
+          id="btn-buscar-contactos"
           type="submit"
-          class="rounded-xl bg-violet-600 px-6 py-3 text-sm font-bold text-white hover:bg-violet-700"
+          disabled
+          class="rounded-xl bg-violet-600 px-6 py-3 text-sm font-bold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Buscar
         </button>
       </form>
 
       <div id="resultados-busqueda" data-user-content class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <p class="text-sm text-slate-400">
+        <p class="text-sm text-slate-400" data-ux-feedback="true">
           Escribe al menos 2 caracteres para buscar personas.
         </p>
       </div>
@@ -107,14 +116,24 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     <div id="panel-recibidas" class="hidden space-y-4" role="tabpanel" aria-labelledby="tab-recibidas" tabindex="0" hidden>
       <h3 class="font-bold text-slate-800">Solicitudes recibidas</h3>
       <div id="lista-recibidas" data-user-content class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <p class="text-sm text-slate-400">Cargando solicitudes...</p>
+        <div class="skeleton-stack" role="status" data-ux-feedback="true">
+          <span class="sr-only">Cargando solicitudes…</span>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+        </div>
       </div>
     </div>
 
     <div id="panel-enviadas" class="hidden space-y-4" role="tabpanel" aria-labelledby="tab-enviadas" tabindex="0" hidden>
       <h3 class="font-bold text-slate-800">Solicitudes enviadas</h3>
       <div id="lista-enviadas" data-user-content class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <p class="text-sm text-slate-400">Cargando solicitudes...</p>
+        <div class="skeleton-stack" role="status" data-ux-feedback="true">
+          <span class="sr-only">Cargando solicitudes…</span>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+          <div class="ux-skeleton-row"><span class="ux-skeleton-avatar"></span><span class="ux-skeleton-lines"><span class="ux-skeleton-line ux-skeleton-line-main"></span><span class="ux-skeleton-line ux-skeleton-line-secondary"></span></span></div>
+        </div>
       </div>
     </div>
 
@@ -139,6 +158,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { conversacionesService } from '../../../services/api/conversaciones.service';
   import { seguridadService } from '../../../services/api/seguridad.service';
   import { multimodalFeedback } from '../../../services/multimodal-feedback.service';
+  import { establecerEstadoUX } from '../../../services/ux-state.service';
   import type { MotivoReporte } from '../../../types/usuario.types';
 
   import type {
@@ -152,6 +172,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   let recibidas: SolicitudContacto[] = [];
   let enviadas: SolicitudEnviada[] = [];
   let resultados: UsuarioContacto[] = [];
+  let terminoBusquedaActual = '';
+  let busquedaEjecutada = false;
 
   let tabActual = 'contactos';
 
@@ -260,6 +282,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const contenedor = obtenerElemento('lista-contactos');
 
     if (contactos.length === 0) {
+      contenedor.dataset.uxState = 'empty';
+      contenedor.setAttribute('aria-busy', 'false');
       contenedor.innerHTML = `
         <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
           <p class="font-bold text-slate-700">Todavía no tienes contactos</p>
@@ -272,8 +296,10 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       return;
     }
 
+    contenedor.dataset.uxState = 'ideal';
+    contenedor.setAttribute('aria-busy', 'false');
     contenedor.innerHTML = contactos.map((contacto) => `
-      <article class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <article data-contacto-id="${escapar(contacto.id)}" class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
         ${avatar(contacto)}
 
         <div class="min-w-0 flex-1">
@@ -287,17 +313,17 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
           <div class="mt-3 flex flex-wrap gap-2">
             <button type="button"
-              data-action="abrir-chat"
+              data-translate-ui data-action="abrir-chat"
               data-id="${escapar(contacto.id)}"
               class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-700"
             >
               Enviar mensaje
             </button>
 
-            <button type="button" data-action="bloquear" data-id="${escapar(contacto.id)}" class="rounded-lg px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50">Bloquear</button>
-            <button type="button" data-action="reportar" data-id="${escapar(contacto.id)}" data-nombre="${escapar(contacto.nombre_completo)}" class="rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Reportar</button>
+            <button type="button" data-translate-ui data-action="bloquear" data-id="${escapar(contacto.id)}" class="rounded-lg px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50">Bloquear</button>
+            <button type="button" data-translate-ui data-action="reportar" data-id="${escapar(contacto.id)}" data-nombre="${escapar(contacto.nombre_completo)}" class="rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Reportar</button>
             <button type="button"
-              data-action="eliminar"
+              data-translate-ui data-action="eliminar"
               data-id="${escapar(contacto.id)}"
               class="rounded-lg px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50"
             >
@@ -312,10 +338,28 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   function renderizarResultados(): void {
     const contenedor = obtenerElemento('resultados-busqueda');
 
-    if (resultados.length === 0) {
+    if (terminoBusquedaActual.trim().length < 2) {
       contenedor.innerHTML = `
         <p class="col-span-full rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
-          No se encontraron usuarios.
+          Escribe al menos 2 caracteres para buscar personas.
+        </p>
+      `;
+      return;
+    }
+
+    if (!busquedaEjecutada) {
+      contenedor.innerHTML = `
+        <p class="col-span-full rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+          Pulsa «Buscar» para consultar contactos con ese nombre o usuario.
+        </p>
+      `;
+      return;
+    }
+
+    if (resultados.length === 0) {
+      contenedor.innerHTML = `
+        <p class="col-span-full rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500" role="status">
+          No se encontraron usuarios para «${escapar(terminoBusquedaActual)}».
         </p>
       `;
       return;
@@ -328,7 +372,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     contenedor.innerHTML = resultados.map((usuario) => {
       let boton = `
         <button type="button"
-          data-action="enviar"
+          data-translate-ui data-action="enviar"
           data-id="${escapar(usuario.id)}"
           class="rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-700"
         >
@@ -351,7 +395,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
             <p class="truncate font-bold text-slate-800">${escapar(usuario.nombre_completo)}</p>
             <p class="truncate text-sm text-slate-500">@${escapar(usuario.nombre_usuario)}</p>
             <p class="mt-1 truncate text-xs text-slate-400">${escapar(usuario.biografia || '')}</p>
-            <div class="mt-3 flex flex-wrap items-center gap-2">${boton}<button type="button" data-action="bloquear" data-id="${escapar(usuario.id)}" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50">Bloquear</button><button type="button" data-action="reportar" data-id="${escapar(usuario.id)}" data-nombre="${escapar(usuario.nombre_completo)}" class="rounded-xl px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Reportar</button></div>
+            <div class="mt-3 flex flex-wrap items-center gap-2">${boton}<button type="button" data-translate-ui data-action="bloquear" data-id="${escapar(usuario.id)}" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50">Bloquear</button><button type="button" data-translate-ui data-action="reportar" data-id="${escapar(usuario.id)}" data-nombre="${escapar(usuario.nombre_completo)}" class="rounded-xl px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Reportar</button></div>
           </div>
         </article>
       `;
@@ -362,21 +406,25 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const contenedor = obtenerElemento('lista-recibidas');
 
     if (recibidas.length === 0) {
+      contenedor.dataset.uxState = 'empty';
+      contenedor.setAttribute('aria-busy', 'false');
       contenedor.innerHTML = '<p class="col-span-full text-sm text-slate-400">No tienes solicitudes pendientes.</p>';
       return;
     }
 
+    contenedor.dataset.uxState = 'ideal';
+    contenedor.setAttribute('aria-busy', 'false');
     contenedor.innerHTML = recibidas.map((solicitud) => `
-      <article class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <article data-solicitud-id="${escapar(solicitud.id)}" tabindex="-1" class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
         ${avatar(solicitud.usuario)}
         <div class="min-w-0 flex-1">
           <p class="truncate font-bold text-slate-800">${escapar(solicitud.usuario.nombre_completo)}</p>
           <p class="truncate text-sm text-slate-500">@${escapar(solicitud.usuario.nombre_usuario)}</p>
           <div class="mt-3 flex flex-wrap gap-2">
-            <button type="button" data-action="aceptar" data-id="${escapar(solicitud.id)}" class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white">
+            <button type="button" data-translate-ui data-action="aceptar" data-id="${escapar(solicitud.id)}" class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white">
               Aceptar
             </button>
-            <button type="button" data-action="rechazar" data-id="${escapar(solicitud.id)}" class="rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-600">
+            <button type="button" data-translate-ui data-action="rechazar" data-id="${escapar(solicitud.id)}" class="rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-600">
               Rechazar
             </button>
           </div>
@@ -389,10 +437,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const contenedor = obtenerElemento('lista-enviadas');
 
     if (enviadas.length === 0) {
+      contenedor.dataset.uxState = 'empty';
+      contenedor.setAttribute('aria-busy', 'false');
       contenedor.innerHTML = '<p class="col-span-full text-sm text-slate-400">No tienes solicitudes pendientes enviadas.</p>';
       return;
     }
 
+    contenedor.dataset.uxState = 'ideal';
+    contenedor.setAttribute('aria-busy', 'false');
     contenedor.innerHTML = enviadas.map((solicitud) => `
       <article class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
         ${avatar(solicitud.usuario)}
@@ -408,6 +460,13 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   async function cargarDatos(): Promise<void> {
+    const listaContactos = obtenerElemento('lista-contactos');
+    const listaRecibidas = obtenerElemento('lista-recibidas');
+    const listaEnviadas = obtenerElemento('lista-enviadas');
+    const habiaDatos = contactos.length + recibidas.length + enviadas.length > 0;
+    for (const contenedor of [listaContactos, listaRecibidas, listaEnviadas]) {
+      establecerEstadoUX(contenedor, 'loading', 'Cargando información…', { skeletonRows: 2 });
+    }
     try {
       const [lista, recibidasData, enviadasData] = await Promise.all([
         contactosService.listar(),
@@ -424,28 +483,40 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       renderizarRecibidas();
       renderizarEnviadas();
       renderizarResultados();
-
     } catch (error) {
-      mostrarMensaje(mostrarError(error), true);
+      const mensaje = mostrarError(error);
+      for (const contenedor of [listaContactos, listaRecibidas, listaEnviadas]) {
+        establecerEstadoUX(
+          contenedor,
+          habiaDatos ? 'partial' : 'error',
+          habiaDatos ? `No se pudo actualizar la lista. Se conserva la información anterior. ${mensaje}` : mensaje,
+          { preserveContent: true, retry: () => cargarDatos() },
+        );
+      }
+      mostrarMensaje(mensaje, true);
     }
   }
 
   async function buscarUsuarios(termino: string): Promise<void> {
     const contenedor = obtenerElemento('resultados-busqueda');
+    terminoBusquedaActual = termino.trim();
+    busquedaEjecutada = false;
 
-    if (termino.trim().length < 2) {
-      contenedor.innerHTML = '<p class="text-sm text-slate-400">Escribe al menos 2 caracteres.</p>';
+    if (terminoBusquedaActual.length < 2) {
+      resultados = [];
+      renderizarResultados();
       return;
     }
 
-    contenedor.innerHTML = '<p class="text-sm text-slate-400">Buscando personas...</p>';
+    busquedaEjecutada = true;
+    establecerEstadoUX(contenedor, 'loading', 'Buscando personas…', { skeletonRows: 2 });
 
     try {
-      resultados = await contactosService.buscarUsuarios(termino);
+      resultados = await contactosService.buscarUsuarios(terminoBusquedaActual);
       renderizarResultados();
     } catch (error) {
-      contenedor.innerHTML = '';
-      mostrarMensaje(mostrarError(error), true);
+      resultados = [];
+      establecerEstadoUX(contenedor, 'error', mostrarError(error), { retry: () => buscarUsuarios(terminoBusquedaActual) });
     }
   }
 
@@ -544,10 +615,27 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     });
   });
 
+  const campoBusquedaContactos = document.getElementById('campo-busqueda') as HTMLInputElement | null;
+  const botonBuscarContactos = document.getElementById('btn-buscar-contactos') as HTMLButtonElement | null;
+  const actualizarEstadoBusquedaContactos = () => {
+    if (botonBuscarContactos && campoBusquedaContactos) botonBuscarContactos.disabled = campoBusquedaContactos.value.trim().length < 2;
+  };
+  campoBusquedaContactos?.addEventListener('input', () => {
+    actualizarEstadoBusquedaContactos();
+    terminoBusquedaActual = campoBusquedaContactos.value.trim();
+    busquedaEjecutada = false;
+    resultados = [];
+    renderizarResultados();
+  });
+  actualizarEstadoBusquedaContactos();
   document.getElementById('form-buscar')?.addEventListener('submit', async (evento) => {
     evento.preventDefault();
-
-    const termino = obtenerElemento<HTMLInputElement>('campo-busqueda').value;
+    const termino = obtenerElemento<HTMLInputElement>('campo-busqueda').value.trim();
+    if (termino.length < 2) {
+      obtenerElemento('resultados-busqueda').textContent = 'Escribe al menos 2 caracteres para buscar personas.';
+      actualizarEstadoBusquedaContactos();
+      return;
+    }
     await buscarUsuarios(termino);
   });
 
@@ -615,5 +703,24 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     }
   });
 
-  cargarDatos();
+  const parametrosIniciales = new URLSearchParams(window.location.search);
+  const tabInicial = parametrosIniciales.get('tab');
+  const tabsPermitidos = new Set(['contactos', 'buscar', 'recibidas', 'enviadas']);
+  const solicitudInicial = parametrosIniciales.get('solicitudId');
+
+  void cargarDatos().then(() => {
+    if (tabInicial && tabsPermitidos.has(tabInicial)) cambiarTab(tabInicial);
+    if (!solicitudInicial) return;
+
+    const solicitud = [...document.querySelectorAll<HTMLElement>('[data-solicitud-id]')]
+      .find((elemento) => elemento.dataset.solicitudId === solicitudInicial);
+    if (!solicitud) {
+      mostrarMensaje('La solicitud de esta notificación ya no está pendiente. Actualiza la lista para comprobar su estado.', true);
+      return;
+    }
+    solicitud.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    solicitud.classList.add('ring-2', 'ring-violet-500', 'bg-violet-50');
+    solicitud.focus({ preventScroll: true });
+    window.setTimeout(() => solicitud.classList.remove('ring-2', 'ring-violet-500', 'bg-violet-50'), 5000);
+  });
 </script>

@@ -46,6 +46,17 @@ export class MensajesController {
     );
   }
 
+  @Get('referencia/:mensajeId/conversacion')
+  obtenerConversacionPorMensaje(
+    @Req() req: RequestConUsuario,
+    @Param('mensajeId') mensajeId: string,
+  ) {
+    return this.mensajesService.obtenerConversacionDeMensaje(
+      req.user.id,
+      mensajeId,
+    );
+  }
+
   @Get('conversacion/:conversacionId')
   listarMensajes(
     @Req() req: RequestConUsuario,

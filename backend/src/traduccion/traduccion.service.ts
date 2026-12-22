@@ -20,6 +20,8 @@ export class TraduccionService {
   private readonly duracionVentanaMs = 60_000;
   private readonly maxSolicitudesPorVentana = 40;
   private solicitudesDesdeLimpieza = 0;
+  private readonly limitesEnMemoria = new Map<string, { ventana: number; solicitudes: number }>();
+  private avisoAlmacenMemoriaEmitido = false;
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -35,6 +37,29 @@ export class TraduccionService {
     return createHmac('sha256', secreto)
       .update(ip || 'ip-desconocida')
       .digest('hex');
+  }
+
+  private aplicarLimiteEnMemoria(ipHash: string): void {
+    // Respaldo para instalaciones locales donde todavía no se ha creado
+    // rate_limits_traduccion. En despliegues multiinstancia debe preferirse SQL.
+    const ventana = Math.floor(Date.now() / this.duracionVentanaMs);
+    const actual = this.limitesEnMemoria.get(ipHash);
+    const solicitudes = actual?.ventana === ventana ? actual.solicitudes + 1 : 1;
+    this.limitesEnMemoria.set(ipHash, { ventana, solicitudes });
+
+    if (solicitudes > this.maxSolicitudesPorVentana) {
+      throw new HttpException(
+        'Se alcanzó el límite temporal de traducciones. Espera un minuto e inténtalo nuevamente.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    // Limpieza acotada para evitar que el mapa crezca indefinidamente.
+    if (this.limitesEnMemoria.size > 1000) {
+      for (const [clave, contador] of this.limitesEnMemoria) {
+        if (contador.ventana < ventana - 2) this.limitesEnMemoria.delete(clave);
+      }
+    }
   }
 
   private async aplicarLimite(ip: string): Promise<void> {
@@ -69,10 +94,8 @@ export class TraduccionService {
       }
 
       this.solicitudesDesdeLimpieza += 1;
-
       if (this.solicitudesDesdeLimpieza >= 500) {
         this.solicitudesDesdeLimpieza = 0;
-
         await this.prisma.$executeRaw`
           DELETE FROM rate_limits_traduccion
           WHERE actualizado_en < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 2 DAY)
@@ -81,11 +104,60 @@ export class TraduccionService {
       }
     } catch (error) {
       if (error instanceof HttpException) throw error;
-
-      throw new ServiceUnavailableException(
-        'No se pudo comprobar el límite de traducciones. Inténtalo nuevamente en unos momentos.',
-      );
+      if (!this.avisoAlmacenMemoriaEmitido) {
+        this.avisoAlmacenMemoriaEmitido = true;
+        console.warn('[TraduccionService] No está disponible rate_limits_traduccion; se utiliza el limitador local de respaldo.');
+      }
+      this.aplicarLimiteEnMemoria(ipHash);
     }
+  }
+
+  /** Diagnóstico sin revelar secretos ni devolver traducciones de prueba. */
+  async diagnosticarServicio(): Promise<{
+    jwtConfigurado: boolean;
+    tokenConfigurado: boolean;
+    apertiumDisponible: boolean;
+    tokenAceptado: boolean;
+    listo: boolean;
+    almacenamientoRateLimit: string;
+  }> {
+    const jwtConfigurado = Boolean(process.env.JWT_SECRET?.trim() && process.env.JWT_SECRET.trim().length >= 32);
+    const token = process.env.APERTIUM_SERVICE_TOKEN?.trim() ?? '';
+    const tokenConfigurado = token.length >= 32;
+    const baseUrl = (process.env.APERTIUM_URL || 'http://127.0.0.1:2737').trim().replace(/\/+$/, '');
+    let apertiumDisponible = false;
+    let tokenAceptado = false;
+
+    if (tokenConfigurado) {
+      try {
+        const health = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(2500) });
+        apertiumDisponible = health.ok;
+        if (health.ok) {
+          const prueba = await fetch(`${baseUrl}/translate`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'X-Internal-Token': token,
+            },
+            body: JSON.stringify({ texts: ['Hola'] }),
+            signal: AbortSignal.timeout(8000),
+          });
+          tokenAceptado = prueba.ok;
+        }
+      } catch {
+        apertiumDisponible = false;
+        tokenAceptado = false;
+      }
+    }
+
+    return {
+      jwtConfigurado,
+      tokenConfigurado,
+      apertiumDisponible,
+      tokenAceptado,
+      listo: jwtConfigurado && tokenConfigurado && apertiumDisponible && tokenAceptado,
+      almacenamientoRateLimit: 'MySQL con respaldo local en memoria',
+    };
   }
 
   private normalizarParaComparar(texto: string): string {
@@ -98,22 +170,21 @@ export class TraduccionService {
   }
 
   /**
-   * Apertium puede marcar palabras desconocidas con * y producir
-   * etiquetas internas con #. Esas salidas no deben mostrarse al usuario.
+   * Apertium marca palabras desconocidas anteponiendo * o #.
+   * Se eliminan esos marcadores y se conserva la palabra para no descartar
+   * toda una frase cuando el resto sí pudo traducirse.
    */
+  private limpiarSalidaApertium(traduccion: string): string {
+    return traduccion
+      .replace(/[*#]+(?=\p{L})/gu, '')
+      .replace(/[\t ]{2,}/g, ' ')
+      .trim();
+  }
+
   private esSalidaNoFiable(original: string, traduccion: string): boolean {
-    const salida = traduccion.trim();
-
+    const salida = this.limpiarSalidaApertium(traduccion);
     if (!salida) return true;
-
-    // Detecta los marcadores observados en las respuestas del par spa-quz.
-    if (/[*#]\s*\p{L}/u.test(salida)) return true;
-
-    // Evita aceptar como traducción una respuesta idéntica al original.
-    return (
-      this.normalizarParaComparar(original) ===
-      this.normalizarParaComparar(salida)
-    );
+    return this.normalizarParaComparar(original) === this.normalizarParaComparar(salida);
   }
 
   async traducirAlQuechua(
@@ -228,7 +299,7 @@ export class TraduccionService {
     const omitidas: number[] = [];
 
     const traducciones = entradas.map((original, indice) => {
-      const candidata = salidas[indice].trim();
+      const candidata = this.limpiarSalidaApertium(salidas[indice]);
 
       if (this.esSalidaNoFiable(original, candidata)) {
         omitidas.push(indice);

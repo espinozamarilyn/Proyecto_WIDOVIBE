@@ -39,14 +39,17 @@ export const DICCIONARIO_QUECHUA = [...entradasUnicas.values()];
 // Las frases completas tienen prioridad sobre los términos individuales.
 const mapaFrases = new Map();
 for (const entrada of frases) {
-  if (!entrada.autoTraducir) continue;
+  // Solo las formas documentadas se usan como equivalencias automáticas.
+  // Las entradas pendientes siguen visibles en el diccionario para consulta,
+  // pero no se presentan como traducciones verificadas de la interfaz.
+  if (!entrada.autoTraducir || entrada.estado !== 'documentado') continue;
   const clave = normalizarClave(entrada.espanol);
   if (clave && !mapaFrases.has(clave)) mapaFrases.set(clave, convertirEntrada(entrada));
 }
 
 const mapaTerminos = new Map();
 for (const entrada of terminos) {
-  if (!entrada.autoTraducir) continue;
+  if (!entrada.autoTraducir || entrada.estado !== 'documentado') continue;
   const clave = normalizarClave(entrada.espanol);
   // Solo acepta términos aislados; no reemplaza palabras en frases libres.
   if (!clave || /\s/u.test(clave) || mapaTerminos.has(clave)) continue;

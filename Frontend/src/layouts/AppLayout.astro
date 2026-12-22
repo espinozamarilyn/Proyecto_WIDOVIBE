@@ -47,13 +47,24 @@ const menu = [
 
     <!-- BARRA SUPERIOR -->
     <header class="sticky top-0 z-50 border-b border-slate-200 bg-white transition-colors duration-200 dark:border-slate-700 dark:bg-slate-900">
-      <div class="flex min-h-[64px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div class="app-header-inner flex min-h-[64px] items-center justify-between gap-4 px-4 sm:px-6">
 
         <!-- LOGO -->
         <BrandLogo href="/app/mensajes/" size="header" />
 
-        <!-- NAVEGACIÓN -->
-        <nav class="flex flex-1 items-center justify-center gap-2 overflow-x-auto" aria-label="Navegación principal">
+        <!-- NAVEGACIÓN ADAPTABLE -->
+        <button
+          id="mobile-nav-toggle"
+          class="mobile-nav-toggle"
+          type="button"
+          aria-label="Abrir navegación principal"
+          aria-controls="app-main-nav"
+          aria-expanded="false"
+          title="Abrir navegación"
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
+        <nav id="app-main-nav" class="app-main-nav flex flex-1 items-center justify-center gap-2 overflow-x-auto" aria-label="Navegación principal">
           {menu.map((item) => (
             <a
               id={item.id === 'administracion' ? 'nav-administracion' : undefined}
@@ -98,7 +109,7 @@ const menu = [
         </nav>
 
         <!-- PERFIL, TEMA Y NOTIFICACIONES -->
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="app-profile-actions flex shrink-0 items-center gap-2">
 
           <a
             href="/app/configuracion/"
@@ -219,6 +230,33 @@ const menu = [
       .getElementById('cerrar-sesion')
       ?.addEventListener('click', cerrarSesion);
 
+    const botonMenuMovil = document.getElementById('mobile-nav-toggle');
+    const navegacionPrincipal = document.getElementById('app-main-nav');
+    const cerrarMenuMovil = () => {
+      navegacionPrincipal?.classList.remove('is-open');
+      botonMenuMovil?.setAttribute('aria-expanded', 'false');
+      botonMenuMovil?.setAttribute('aria-label', 'Abrir navegación principal');
+      if (botonMenuMovil) {
+        botonMenuMovil.title = 'Abrir navegación';
+        botonMenuMovil.innerHTML = '<span aria-hidden="true">☰</span>';
+      }
+    };
+    botonMenuMovil?.addEventListener('click', () => {
+      const abierto = navegacionPrincipal?.classList.toggle('is-open') ?? false;
+      botonMenuMovil.setAttribute('aria-expanded', String(abierto));
+      botonMenuMovil.setAttribute('aria-label', abierto ? 'Cerrar navegación principal' : 'Abrir navegación principal');
+      botonMenuMovil.title = abierto ? 'Cerrar navegación' : 'Abrir navegación';
+      botonMenuMovil.innerHTML = `<span aria-hidden="true">${abierto ? '×' : '☰'}</span>`;
+    });
+    navegacionPrincipal?.querySelectorAll('a').forEach((enlace) => enlace.addEventListener('click', cerrarMenuMovil));
+    document.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape' && navegacionPrincipal?.classList.contains('is-open')) {
+        cerrarMenuMovil();
+        botonMenuMovil?.focus();
+      }
+    });
+    window.addEventListener('resize', () => { if (window.innerWidth > 720) cerrarMenuMovil(); }, { passive: true });
+
     const actualizarContadorNotificaciones = async () => {
       try {
         const total = await notificacionesService.contarNoLeidas();
@@ -251,3 +289,37 @@ const menu = [
 
   inicializarAplicacion();
 </script>
+
+
+<style is:global>
+  .mobile-nav-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    color: #334155;
+    background: #fff;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  .mobile-nav-toggle:focus-visible { outline: 3px solid #7c3aed; outline-offset: 2px; }
+  @media (max-width: 720px) {
+    .app-header-inner { position: relative; flex-wrap: wrap; gap: .35rem; padding-top: .35rem; padding-bottom: .35rem; }
+    .mobile-nav-toggle { display: inline-flex; }
+    .app-main-nav { display: none !important; order: 5; width: 100%; flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-start !important; overflow: visible !important; padding: .55rem 0 .2rem; border-top: 1px solid #e2e8f0; }
+    .app-main-nav.is-open { display: flex !important; }
+    .app-main-nav a { min-height: 42px; }
+    .app-profile-actions { gap: .15rem; }
+    .app-profile-actions > a, .app-profile-actions > button { min-width: 38px; min-height: 38px; }
+    #usuario-espacio { gap: .15rem; padding: .2rem; }
+    #usuario-espacio > span:first-child { display: none; }
+    #cerrar-sesion { padding: .35rem .45rem; }
+  }
+  @media (max-width: 390px) {
+    .app-main-nav a { flex: 1 1 calc(50% - .5rem); justify-content: flex-start; }
+  }
+</style>

@@ -1,12 +1,17 @@
 ---
 import AuthLayout from '../../layouts/AuthLayout.astro';
+import BrandLogo from '../../components/common/BrandLogo.astro';
 ---
 
-<AuthLayout title="Crear cuenta | Wydovibe">
+<AuthLayout title="Crear cuenta | Wydovibe" showBrand={false}>
   <div class="mb-5">
     <a id="registro-volver" href="/login/" class="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-700 transition hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300">
       <span aria-hidden="true">←</span> Volver al inicio de sesión
     </a>
+  </div>
+
+  <div class="auth-card-brand">
+    <BrandLogo href="/" size="auth" className="auth-logo-centered" />
   </div>
 
   <div class="mb-7 text-center">
@@ -93,9 +98,11 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
         autocomplete="new-password"
         minlength="8"
         maxlength="72"
+        aria-describedby="password-help"
         required
         class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
       />
+      <p id="password-help" class="mt-1 text-xs text-slate-600">La contraseña debe contener al menos 8 caracteres.</p>
     </div>
 
     <div>

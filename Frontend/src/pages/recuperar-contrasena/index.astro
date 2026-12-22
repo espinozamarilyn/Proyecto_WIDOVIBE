@@ -1,0 +1,85 @@
+---
+import AuthLayout from '../../layouts/AuthLayout.astro';
+---
+
+<AuthLayout title="Recuperar contraseña | Wydovibe">
+  <a href="/login/" class="mb-7 inline-flex items-center gap-2 text-sm font-medium text-violet-700 hover:text-violet-900">
+    <span aria-hidden="true">←</span> Volver al inicio de sesión
+  </a>
+
+  <div class="mb-7">
+    <h1 class="text-2xl font-bold text-slate-900">¿Olvidaste tu contraseña?</h1>
+    <p class="mt-2 text-sm leading-6 text-slate-500">
+      Escribe el correo asociado a tu cuenta. Si está registrado, te enviaremos un enlace para crear una contraseña nueva.
+    </p>
+  </div>
+
+  <form id="recover-form" class="space-y-5">
+    <div>
+      <label for="correo-recuperacion" class="mb-2 block text-sm font-medium text-slate-700">Correo electrónico</label>
+      <input
+        id="correo-recuperacion"
+        name="correo"
+        type="email"
+        placeholder="ejemplo@correo.com"
+        autocomplete="email"
+        maxlength="150"
+        required
+        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+      />
+    </div>
+
+    <p id="recover-status" class="hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></p>
+
+    <button
+      id="recover-button"
+      type="submit"
+      class="w-full rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      Enviar enlace de recuperación
+    </button>
+  </form>
+
+  <p class="mt-7 text-center text-sm text-slate-600">
+    ¿Recordaste tu contraseña? <a href="/login/" class="font-semibold text-violet-600 hover:text-violet-800">Inicia sesión</a>
+  </p>
+</AuthLayout>
+
+<script>
+  import { authService } from '../../services/api/auth.service';
+  import { ApiError } from '../../services/api/api.service';
+
+  const form = document.getElementById('recover-form') as HTMLFormElement;
+  const correo = document.getElementById('correo-recuperacion') as HTMLInputElement;
+  const status = document.getElementById('recover-status') as HTMLParagraphElement;
+  const button = document.getElementById('recover-button') as HTMLButtonElement;
+
+  function mostrarEstado(mensaje: string, tipo: 'success' | 'error') {
+    status.textContent = mensaje;
+    status.className = tipo === 'success'
+      ? 'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800'
+      : 'rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700';
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.classList.add('hidden');
+    button.disabled = true;
+    button.textContent = 'Procesando solicitud...';
+
+    try {
+      const respuesta = await authService.solicitarRecuperacion(correo.value.trim());
+      mostrarEstado(respuesta.mensaje, 'success');
+    } catch (error) {
+      mostrarEstado(
+        error instanceof ApiError
+          ? error.message
+          : 'No se pudo conectar con el servidor. Inténtalo nuevamente.',
+        'error',
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Enviar enlace de recuperación';
+    }
+  });
+</script>

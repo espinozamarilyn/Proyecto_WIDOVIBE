@@ -42,8 +42,10 @@ class CanalesSocketService {
       transports: ['websocket', 'polling'],
       withCredentials: true,
       reconnection: true,
-      reconnectionAttempts: 10,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
+      reconnectionDelayMax: 10000,
+      randomizationFactor: 0.5,
       timeout: 10000,
     });
 
@@ -89,6 +91,7 @@ class CanalesSocketService {
     const desconectado = () => callback(false);
     this.socket?.on('connect', conectado);
     this.socket?.on('disconnect', desconectado);
+    if (this.socket?.connected) callback(true);
     return () => {
       this.socket?.off('connect', conectado);
       this.socket?.off('disconnect', desconectado);

@@ -1,14 +1,19 @@
 ---
 import Layout from "./Layout.astro";
 import BrandLogo from "../components/common/BrandLogo.astro";
-interface Props { title?: string; }
-const { title = "Acceso | Wydovibe" } = Astro.props;
+interface Props { title?: string; showTagline?: boolean; showBrand?: boolean; }
+const { title = "Acceso | Wydovibe", showTagline = true, showBrand = true } = Astro.props;
 ---
 
 <Layout title={title}>
-  <main class="auth-shell flex min-h-screen items-center justify-center px-5 py-10">
-    <div class="w-full max-w-md">
-      <BrandLogo href="/" size="auth" className="mx-auto mb-7" />
+  <main class="auth-shell auth-login-shell flex min-h-screen items-center justify-center px-5 py-10">
+    <div class="auth-shell-content w-full max-w-md">
+      {showBrand && (
+        <div class="auth-brand-stage" aria-label="Wydovibe">
+          <BrandLogo href="/" size="auth" className="auth-logo-centered" />
+          {showTagline && <p class="auth-brand-tagline"></p>}
+        </div>
+      )}
       <div class="auth-card rounded-3xl border p-8 shadow-xl sm:p-10">
         <slot />
       </div>

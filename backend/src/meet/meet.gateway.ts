@@ -100,13 +100,15 @@ export class MeetGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('meet:join')
   async unirse(
     @ConnectedSocket() client: Socket,
-    @MessageBody() body: { codigo?: string },
+    @MessageBody() body: { codigo?: string } | string,
   ) {
     try {
       const usuarioId = client.data.usuarioId as string;
-      const codigo = body?.codigo?.trim();
-      if (!usuarioId || !codigo)
-        throw new Error('Código de reunión obligatorio');
+      const datos = body && typeof body === 'object' ? body as { codigo?: string; code?: string; roomCode?: string } : null;
+      const codigoRecibido = typeof body === 'string' ? body : (datos?.codigo ?? datos?.code ?? datos?.roomCode);
+      const codigo = typeof codigoRecibido === 'string' ? codigoRecibido.trim() : '';
+      if (!usuarioId || !/^[A-Za-z0-9_-]{20,80}$/.test(codigo))
+        throw new Error('No se recibió un código de reunión válido. Vuelve a abrir el enlace de la sala.');
       const reunion = await this.meetService.unirse(codigo, usuarioId);
       const sala = `meet:room:${codigo}`;
       await client.join(sala);
@@ -122,7 +124,7 @@ export class MeetGateway implements OnGatewayConnection, OnGatewayDisconnect {
           (item: { id: string }) => item.id === usuarioId,
         ),
       });
-      return { evento: 'meet:joined', reunion, participantes };
+      return { evento: 'meet:joined', codigo, reunion, participantes };
     } catch (error) {
       return {
         evento: 'error',
@@ -137,13 +139,15 @@ export class MeetGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('meet:leave')
   async salir(
     @ConnectedSocket() client: Socket,
-    @MessageBody() body: { codigo?: string },
+    @MessageBody() body: { codigo?: string } | string,
   ) {
     try {
       const usuarioId = client.data.usuarioId as string;
-      const codigo = body?.codigo?.trim();
-      if (!usuarioId || !codigo)
-        throw new Error('Código de reunión obligatorio');
+      const datos = body && typeof body === 'object' ? body as { codigo?: string; code?: string; roomCode?: string } : null;
+      const codigoRecibido = typeof body === 'string' ? body : (datos?.codigo ?? datos?.code ?? datos?.roomCode);
+      const codigo = typeof codigoRecibido === 'string' ? codigoRecibido.trim() : '';
+      if (!usuarioId || !/^[A-Za-z0-9_-]{20,80}$/.test(codigo))
+        throw new Error('No se recibió el código de la reunión para registrar tu salida.');
       await this.meetService.salir(codigo, usuarioId);
       const sala = `meet:room:${codigo}`;
       await client.leave(sala);
@@ -168,9 +172,9 @@ export class MeetGateway implements OnGatewayConnection, OnGatewayDisconnect {
     body: { codigo?: string; paraUsuarioId?: string; señal?: unknown },
   ) {
     const usuarioId = client.data.usuarioId as string;
-    const codigo = body?.codigo?.trim();
-    const paraUsuarioId = body?.paraUsuarioId;
-    if (!usuarioId || !codigo || !paraUsuarioId || !body?.señal)
+    const codigo = typeof body?.codigo === 'string' ? body.codigo.trim() : '';
+    const paraUsuarioId = typeof body?.paraUsuarioId === 'string' ? body.paraUsuarioId.trim() : '';
+    if (!usuarioId || !codigo || !/^[A-Za-z0-9_-]{20,80}$/.test(codigo) || !paraUsuarioId || !body?.señal)
       return { evento: 'error', mensaje: 'Señalización incompleta' };
     const sala = `meet:room:${codigo}`;
     if (!client.rooms.has(sala))

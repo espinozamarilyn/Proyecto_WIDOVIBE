@@ -1,0 +1,156 @@
+---
+import AuthLayout from '../../layouts/AuthLayout.astro';
+---
+
+<AuthLayout title="Crear nueva contraseña | Wydovibe">
+  <a id="reset-back-link" href="/login/" class="mb-7 inline-flex items-center gap-2 text-sm font-medium text-violet-700 hover:text-violet-900">
+    <span aria-hidden="true">←</span> Volver al inicio de sesión
+  </a>
+
+  <div class="mb-7">
+    <h1 id="reset-title" class="text-2xl font-bold text-slate-900">Crear nueva contraseña</h1>
+    <p id="reset-description" class="mt-2 text-sm leading-6 text-slate-500">
+      Elige una contraseña segura para volver a acceder a tu cuenta Wydovibe.
+    </p>
+  </div>
+
+  <p id="reset-link-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+    El enlace no es válido o no está completo. Solicita uno nuevo.
+    <a href="/recuperar-contrasena/" class="font-semibold underline">Solicitar otro enlace</a>
+  </p>
+
+  <form id="reset-form" class="space-y-5">
+    <div>
+      <label for="nueva-password" class="mb-2 block text-sm font-medium text-slate-700">Nueva contraseña</label>
+      <input
+        id="nueva-password"
+        name="password"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        maxlength="72"
+        required
+        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+      />
+      <p class="mt-2 text-xs text-slate-500">Debe contener al menos 8 caracteres y no superar los 72.</p>
+    </div>
+
+    <div>
+      <label for="confirmar-password" class="mb-2 block text-sm font-medium text-slate-700">Confirmar nueva contraseña</label>
+      <input
+        id="confirmar-password"
+        name="confirmar-password"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        maxlength="72"
+        required
+        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+      />
+    </div>
+
+    <p id="reset-status" class="hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></p>
+
+    <button
+      id="reset-button"
+      type="submit"
+      class="w-full rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      Guardar nueva contraseña
+    </button>
+  </form>
+
+  <p id="reset-new-link" class="mt-5 hidden text-center text-sm text-slate-600">
+    ¿El enlace venció o ya se utilizó?
+    <a href="/recuperar-contrasena/" class="font-semibold text-violet-600 hover:text-violet-800">Solicita uno nuevo</a>
+  </p>
+
+  <p id="reset-login-link" class="mt-7 hidden text-center text-sm text-slate-600">
+    <a href="/login/" class="font-semibold text-violet-600 hover:text-violet-800">Ir al inicio de sesión</a>
+  </p>
+</AuthLayout>
+
+<script>
+  import { authService } from '../../services/api/auth.service';
+  import { ApiError } from '../../services/api/api.service';
+
+  const form = document.getElementById('reset-form') as HTMLFormElement;
+  const password = document.getElementById('nueva-password') as HTMLInputElement;
+  const confirmacion = document.getElementById('confirmar-password') as HTMLInputElement;
+  const status = document.getElementById('reset-status') as HTMLParagraphElement;
+  const button = document.getElementById('reset-button') as HTMLButtonElement;
+  const linkError = document.getElementById('reset-link-error') as HTMLParagraphElement;
+  const loginLink = document.getElementById('reset-login-link') as HTMLParagraphElement;
+  const newLink = document.getElementById('reset-new-link') as HTMLParagraphElement;
+  const backLink = document.getElementById('reset-back-link') as HTMLAnchorElement;
+  const title = document.getElementById('reset-title') as HTMLHeadingElement;
+  const description = document.getElementById('reset-description') as HTMLParagraphElement;
+
+  const token =
+    new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') ??
+    new URLSearchParams(window.location.search).get('token') ??
+    '';
+  const tokenValido = /^[a-f0-9]{64}$/i.test(token);
+
+  // Retira el token del fragmento o de la consulta tan pronto como se lee.
+  if (token) window.history.replaceState({}, document.title, window.location.pathname);
+
+  if (!tokenValido) {
+    form.classList.add('hidden');
+    linkError.classList.remove('hidden');
+  }
+
+  function mostrarEstado(mensaje: string, tipo: 'success' | 'error') {
+    status.textContent = mensaje;
+    status.className = tipo === 'success'
+      ? 'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800'
+      : 'rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700';
+    status.classList.remove('hidden');
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.classList.add('hidden');
+
+    if (!tokenValido) {
+      form.classList.add('hidden');
+      linkError.classList.remove('hidden');
+      return;
+    }
+
+    if (password.value !== confirmacion.value) {
+      mostrarEstado('Las contraseñas no coinciden.', 'error');
+      confirmacion.focus();
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Guardando contraseña...';
+
+    try {
+      const respuesta = await authService.restablecerContrasena(token, password.value);
+      mostrarEstado(
+        respuesta?.mensaje || 'Tu contraseña se actualizó correctamente. Ya puedes iniciar sesión con tu nueva contraseña.',
+        'success',
+      );
+      form.classList.add('hidden');
+      backLink.classList.add('hidden');
+      title.textContent = '¡Contraseña actualizada!';
+      description.textContent = 'La contraseña de tu cuenta Wydovibe se cambió correctamente. Ahora puedes iniciar sesión con tu nueva contraseña.';
+      loginLink.classList.remove('hidden');
+    } catch (error) {
+      mostrarEstado(
+        error instanceof ApiError
+          ? error.message
+          : 'No se pudo conectar con el servidor. Inténtalo nuevamente.',
+        'error',
+      );
+      if (error instanceof ApiError && error.status === 400) {
+        newLink.classList.remove('hidden');
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Guardar nueva contraseña';
+    }
+  });
+</script>

@@ -32,6 +32,23 @@ class AuthService {
     return respuesta;
   }
 
+  async solicitarRecuperacion(correo: string): Promise<{ mensaje: string }> {
+    return apiService.post<{ mensaje: string }>(
+      '/auth/solicitar-recuperacion',
+      { correo },
+    );
+  }
+
+  async restablecerContrasena(
+    token: string,
+    password: string,
+  ): Promise<{ mensaje: string }> {
+    return apiService.post<{ mensaje: string }>(
+      '/auth/restablecer-contrasena',
+      { token, password },
+    );
+  }
+
   async obtenerPerfil(): Promise<Usuario> {
     const usuario = await apiService.get<Usuario>('/auth/perfil');
 

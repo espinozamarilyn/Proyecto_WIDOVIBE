@@ -1,5 +1,6 @@
 import { io, type Socket } from "socket.io-client";
 import { apiService } from "./api.service";
+import { meetService } from "./meet.service";
 import type {
   MeetRoom,
   MeetParticipant,
@@ -70,11 +71,15 @@ class MeetSocketService {
   async unirse(
     codigo: string,
   ): Promise<{ reunion: MeetRoom; participantes: MeetParticipant[] }> {
+    const codigoLimpio = typeof codigo === 'string' ? codigo.trim() : '';
+    if (!/^[A-Za-z0-9_-]{20,80}$/.test(codigoLimpio)) {
+      throw new Error("No se recibió un código de reunión válido. Regresa a Meet y vuelve a abrir la sala.");
+    }
     await this.conectar();
     const respuesta = await new Promise<MeetAck>((resolve, reject) => {
       this.socket!.timeout(10000).emit(
         "meet:join",
-        { codigo },
+        { codigo: codigoLimpio },
         (error: Error | null, ack: MeetAck) => {
           if (error)
             return reject(
@@ -89,21 +94,36 @@ class MeetSocketService {
       );
     });
     if (!respuesta.reunion)
-      throw new Error("El servidor devolvió una reunión incompleta.");
+      throw new Error("El servidor confirmó la entrada, pero no devolvió los datos de la reunión.");
+    // El código enviado ya fue validado por el servidor para esta conexión.
+    // Se usa como respaldo si un gateway antiguo omite el campo en el ACK.
+    const payloadReunion = respuesta.reunion as MeetRoom & { codigo?: string };
+    const reunion = meetService.normalizarSala({
+      ...payloadReunion,
+      codigo: typeof payloadReunion.codigo === 'string' && payloadReunion.codigo.trim()
+        ? payloadReunion.codigo
+        : codigoLimpio,
+    });
+    if (reunion.codigo !== codigoLimpio)
+      throw new Error("El servidor devolvió un código distinto al de la sala solicitada.");
     return {
-      reunion: respuesta.reunion,
-      participantes: respuesta.participantes ?? [],
+      reunion,
+      participantes: respuesta.participantes ?? reunion.participantes ?? [],
     };
   }
 
   async salir(codigo: string): Promise<void> {
+    const codigoLimpio = typeof codigo === 'string' ? codigo.trim() : '';
+    if (!/^[A-Za-z0-9_-]{20,80}$/.test(codigoLimpio)) {
+      throw new Error("No se recibió el código de la reunión para registrar tu salida.");
+    }
     if (!this.socket?.connected) {
       throw new Error("La conexión de Meet no está disponible.");
     }
     const respuesta = await new Promise<MeetAck>((resolve, reject) => {
       this.socket!.timeout(4000).emit(
         "meet:leave",
-        { codigo },
+        { codigo: codigoLimpio },
         (error: Error | null, ack: MeetAck) => {
           if (error)
             return reject(new Error("El servidor no confirmó tu salida."));
@@ -126,8 +146,9 @@ class MeetSocketService {
     paraUsuarioId: string,
     señal: RTCSessionDescriptionInit | RTCIceCandidateInit,
   ): void {
-    if (!this.socket?.connected) return;
-    this.socket.emit("meet:signal", { codigo, paraUsuarioId, señal });
+    const codigoLimpio = typeof codigo === 'string' ? codigo.trim() : '';
+    if (!this.socket?.connected || !/^[A-Za-z0-9_-]{20,80}$/.test(codigoLimpio)) return;
+    this.socket.emit("meet:signal", { codigo: codigoLimpio, paraUsuarioId, señal });
   }
 
   on<T = unknown>(evento: string, listener: (datos: T) => void): void {
