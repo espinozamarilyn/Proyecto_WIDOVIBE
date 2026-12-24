@@ -98,7 +98,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
           </header>
 
           <div id="aviso-desconexion" class="offline-banner hidden" role="status">
-            Sin conexión en tiempo real. Los mensajes pendientes se pueden reintentar cuando vuelva la conexión.
+            Sin conexión en tiempo real. Los mensajes de texto pendientes se conservarán y se enviarán automáticamente cuando vuelva la conexión.
           </div>
 
           <div class="history-toolbar">
@@ -810,10 +810,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   // Burbujas de relleno mientras llega el historial del chat elegido.
   function mostrarEsqueletoHistorial(): void {
     if (!mensajesContenedor) return;
+    mensajesContenedor.setAttribute('aria-busy', 'true');
     const cargando = crearElemento('div', 'chat-loading-body');
     cargando.setAttribute('role', 'status');
+    cargando.setAttribute('aria-label', 'Cargando historial de mensajes');
     const estado = crearElemento('p', 'chat-loading-status', 'Cargando mensajes…');
-    estado.prepend(crearElemento('span', 'ux-state-spinner'));
+    const indicador = crearElemento('span', 'ux-state-spinner');
+    indicador.setAttribute('aria-hidden', 'true');
+    estado.prepend(indicador);
     cargando.append(estado);
     for (const propio of [false, true, false]) {
       const burbuja = crearElemento('div', `chat-loading-bubble${propio ? ' is-own' : ''}`);
@@ -920,6 +924,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
   function renderizarMensajes(): void {
     if (!mensajesContenedor) return;
+    mensajesContenedor.setAttribute('aria-busy', 'false');
     liberarPrevisualizaciones();
     const mantenerAlFinal = mensajesContenedor.scrollHeight - mensajesContenedor.scrollTop - mensajesContenedor.clientHeight < 80;
     mensajesContenedor.replaceChildren();
@@ -985,7 +990,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         burbuja.append(preview);
       }
       const meta = crearElemento('div', 'message-meta');
-      meta.append(crearElemento('span', '', pendiente.estado === 'error' ? 'No enviado' : 'Enviando…'));
+      const esperandoConexion = pendiente.estado === 'pendiente' && (!navigator.onLine || !socketService.estaConectado());
+      meta.append(crearElemento('span', '', pendiente.estado === 'error' ? 'No enviado' : esperandoConexion ? 'En espera de conexión…' : 'Enviando…'));
       const estado = crearElemento('span', `message-status ${pendiente.estado === 'error' ? 'is-failed' : ''}`, pendiente.estado === 'error' ? 'Error' : 'Pendiente');
       meta.append(estado);
       burbuja.append(meta);
@@ -1094,7 +1100,6 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     finalizarCargaInicial();
     document.querySelector('.chat-shell')?.classList.add('has-active-chat');
     salaActual = conversacion.id;
-    if (socketService.estaConectado()) socketService.unirseConversacion(conversacion.id);
 
     chatVacio?.classList.add('hidden');
     chatActivo?.classList.remove('hidden');
@@ -1115,7 +1120,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     puedeEnviar = participante?.puede_enviar_mensajes !== false;
     puedeAdjuntar = participante?.puede_adjuntar_archivos !== false;
     if (inputMensaje) inputMensaje.disabled = !puedeEnviar;
-    if (botonEnviar) botonEnviar.disabled = !puedeEnviar || envioEnCurso;
+    if (botonEnviar) botonEnviar.disabled = !puedeEnviar;
     $('#btn-adjuntar')?.classList.toggle('hidden', !puedeEnviar || !puedeAdjuntar);
     $('#btn-grabar-audio')?.classList.toggle('hidden', !puedeEnviar || !puedeAdjuntar);
     avisoSoloLectura?.classList.toggle('hidden', puedeEnviar);
@@ -1124,6 +1129,21 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     renderizarConversaciones();
     mostrarError('');
     restaurarBorrador();
+
+    let salaConfirmada = false;
+
+    if (socketService.estaConectado()) {
+      try {
+        await socketService.unirseConversacion(conversacion.id);
+        salaConfirmada = true;
+      } catch (error) {
+        console.warn(
+          'No se pudo confirmar la entrada a la conversación:',
+          error
+        );
+      }
+    }
+
     mensajesActuales = [];
     renderizarMensajes();
     mostrarEsqueletoHistorial();
@@ -1140,8 +1160,17 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       renderizarMensajes();
       btnCargarAnteriores?.classList.toggle('hidden', !hayMensajesAnteriores);
       if (estadoHistorial) estadoHistorial.textContent = mensajes.length ? `${mensajes.length} mensajes cargados` : 'Inicio de conversación';
-      void marcarRecibidosComoEntregados(mensajes, document.visibilityState === 'visible');
+      void marcarRecibidosComoEntregados(
+        mensajes,
+        document.visibilityState === 'visible'
+      );
+
       void cargarConversaciones();
+
+      if (salaConfirmada && conversacionActiva?.id === idObjetivo) {
+        await reintentarPendientesAlReconectar();
+      }
+
       await multimodalFeedback.exito();
     } catch (error) {
       if (conversacionActiva?.id !== idObjetivo) return;
@@ -1281,21 +1310,30 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   async function reintentarPendientesAlReconectar(): Promise<void> {
-    if (reintentandoPendientesAutomaticamente || envioEnCurso || !conversacionActiva || !socketService.estaConectado()) return;
+    if (reintentandoPendientesAutomaticamente || envioEnCurso || !conversacionActiva || !navigator.onLine || !socketService.estaConectado()) return;
     reintentandoPendientesAutomaticamente = true;
+    let huboEnvios = false;
     try {
-      const pendientes = mensajesPendientes.filter(item => item.conversacionId === conversacionActiva?.id);
-      for (const pendiente of pendientes) {
-        if (!socketService.estaConectado() || !conversacionActiva || conversacionActiva.id !== pendiente.conversacionId) break;
-        if (!mensajesPendientes.some(item => item.id === pendiente.id)) continue;
+      // Procesar en FIFO: cada mensaje conserva su propia clave de idempotencia.
+      // Se vuelve a consultar la cola en cada vuelta para no usar una lista obsoleta.
+      while (navigator.onLine && socketService.estaConectado() && conversacionActiva) {
+        const pendiente = mensajesPendientes.find(item => item.conversacionId === conversacionActiva?.id);
+        if (!pendiente) break;
+
         await ejecutarEnvio(pendiente);
-        // Si sigue en error, no generar una ráfaga de reintentos; el siguiente
-        // evento de conexión o la acción manual del usuario podrá intentarlo.
-        if (pendiente.estado === 'error') break;
+        const siguePendiente = mensajesPendientes.some(item => item.id === pendiente.id);
+        if (!siguePendiente) huboEnvios = true;
+
+        // Si el elemento sigue en la cola, falló o se perdió la conexión.
+        // Detener aquí evita reintentos rápidos y conserva el orden de los mensajes.
+        if (siguePendiente) break;
       }
     } finally {
       reintentandoPendientesAutomaticamente = false;
     }
+
+    // Actualizar la lista una sola vez después de vaciar el grupo de pendientes.
+    if (huboEnvios) await cargarConversaciones();
   }
 
   function conectarSocket(): void {
@@ -1305,11 +1343,32 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     mostrarEstadoConexion(socket.connected, !socket.connected);
     socket.on('connect', () => {
       mostrarEstadoConexion(true);
-      if (salaActual) socketService.unirseConversacion(salaActual);
-      if (conversacionActiva) {
-        void recargarMensajes(false);
-        void reintentarPendientesAlReconectar();
-      }
+
+      const conversacionId = salaActual;
+
+      if (!conversacionId) return;
+
+      void (async () => {
+        try {
+          // Esperar confirmación del backend antes de enviar mensajes.
+          await socketService.unirseConversacion(conversacionId);
+
+          // Evitar operar sobre una conversación que el usuario ya cambió.
+          if (conversacionActiva?.id !== conversacionId) return;
+
+          await recargarMensajes(false);
+
+          // Enviar automáticamente los mensajes que quedaron pendientes.
+          await reintentarPendientesAlReconectar();
+
+        } catch (error) {
+          mostrarError(
+            error instanceof Error
+              ? error.message
+              : 'No se pudo recuperar la conexión de mensajes.'
+          );
+        }
+      })();
     });
     socket.on('disconnect', () => mostrarEstadoConexion(false));
     socket.on('connect_error', (error: Error) => {
@@ -1353,12 +1412,22 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       mostrarError('Abre la conversación original para reintentar este mensaje.');
       return;
     }
+    if (!navigator.onLine || !socketService.estaConectado()) {
+      pendiente.estado = 'pendiente';
+      pendiente.error = undefined;
+      guardarPendientes();
+      renderizarMensajes();
+      mostrarError('Mensaje guardado como pendiente. Se enviará automáticamente cuando se restablezca la conexión.');
+      return;
+    }
+
+    let envioConfirmado = false;
+    let conexionPerdida = false;
     envioEnCurso = true;
     pendiente.estado = 'pendiente';
     pendiente.error = undefined;
     guardarPendientes();
     renderizarMensajes();
-    botonEnviar.disabled = true;
     mostrarError('');
     try {
       await multimodalFeedback.progresoIniciar();
@@ -1370,6 +1439,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       });
       mensajesPendientes = mensajesPendientes.filter(item => item.id !== pendiente.id);
       guardarPendientes();
+      envioConfirmado = true;
       if (conversacionActiva?.id === conversacionId && !mensajesActuales.some(item => item.id === mensaje.id)) {
         mensajesActuales.push(mensaje);
       }
@@ -1418,37 +1488,58 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         }
       }
       if (conversacionActiva?.id === conversacionId) renderizarMensajes();
-      await cargarConversaciones();
+      if (!reintentandoPendientesAutomaticamente) await cargarConversaciones();
       await multimodalFeedback.exito();
       if (pendiente.archivo) limpiarArchivoSeleccionado(pendiente.archivo);
     } catch (error) {
-      pendiente.estado = 'error';
-      pendiente.error = error instanceof Error ? error.message : 'No se pudo enviar el mensaje.';
-      guardarPendientes();
+      conexionPerdida = !navigator.onLine || !socketService.estaConectado();
       const esArchivoPendiente = pendiente.archivo instanceof File;
-      if (!esArchivoPendiente && pendiente.contenido && !pendiente.contenido.startsWith('Archivo adjunto: ')) {
-        try {
-          const borradorGuardado = localStorage.getItem(claveBorrador(conversacionId)) || '';
-          if (!borradorGuardado) guardarBorradorDeConversacion(conversacionId, pendiente.contenido);
-        } catch { /* El borrador y el envío pendiente permanecen disponibles en la sesión. */ }
-      }
-      if (conversacionActiva?.id === conversacionId) {
-        const aviso = esArchivoPendiente
-          ? `${pendiente.error} El archivo o la nota de voz sigue disponible solo en esta pestaña. No la cierres ni recargues; cuando vuelva la conexión, reintenta el envío.`
-          : `${pendiente.error} Tu texto se conservó; puedes reintentar el envío.`;
-        mostrarError(aviso);
-        if (!esArchivoPendiente) {
-          if (inputMensaje && !inputMensaje.value.trim()) inputMensaje.value = pendiente.contenido;
-          guardarBorrador();
+
+      if (conexionPerdida) {
+        // Una interrupción de red no convierte el mensaje en un error manual:
+        // sigue en cola y espera a que Socket.IO confirme la reconexión.
+        pendiente.estado = 'pendiente';
+        pendiente.error = undefined;
+        guardarPendientes();
+        if (conversacionActiva?.id === conversacionId) {
+          mostrarError('Se perdió la conexión. El mensaje permanece pendiente y se enviará automáticamente al reconectar.');
+          renderizarMensajes();
         }
-        renderizarMensajes();
+      } else {
+        pendiente.estado = 'error';
+        pendiente.error = error instanceof Error ? error.message : 'No se pudo enviar el mensaje.';
+        guardarPendientes();
+        if (!esArchivoPendiente && pendiente.contenido && !pendiente.contenido.startsWith('Archivo adjunto: ')) {
+          try {
+            const borradorGuardado = localStorage.getItem(claveBorrador(conversacionId)) || '';
+            if (!borradorGuardado) guardarBorradorDeConversacion(conversacionId, pendiente.contenido);
+          } catch { /* El borrador y el envío pendiente permanecen disponibles en la sesión. */ }
+        }
+        if (conversacionActiva?.id === conversacionId) {
+          const aviso = esArchivoPendiente
+            ? `${pendiente.error} El archivo o la nota de voz sigue disponible solo en esta pestaña. No la cierres ni recargues; reintenta el envío cuando puedas.`
+            : `${pendiente.error} Tu texto se conservó; puedes reintentar el envío.`;
+          mostrarError(aviso);
+          if (!esArchivoPendiente) {
+            if (inputMensaje && !inputMensaje.value.trim()) inputMensaje.value = pendiente.contenido;
+            guardarBorrador();
+          }
+          renderizarMensajes();
+        }
+        await multimodalFeedback.error();
       }
-      await multimodalFeedback.error();
     } finally {
       if (botonEnviar) botonEnviar.disabled = !puedeEnviar;
       if (inputMensaje && puedeEnviar) inputMensaje.focus();
       envioEnCurso = false;
       multimodalFeedback.detenerProgreso();
+
+      // Si la reconexión ocurrió mientras una petición aún estaba pendiente,
+      // volver a revisar la cola después de liberar el bloqueo actual.
+      const revisarColaAlFinalizar = conexionPerdida || (envioConfirmado && !reintentandoPendientesAutomaticamente);
+      if (revisarColaAlFinalizar && navigator.onLine && socketService.estaConectado()) {
+        window.setTimeout(() => void reintentarPendientesAlReconectar(), 0);
+      }
     }
   }
 
@@ -1476,7 +1567,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   async function enviarMensaje(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     if (!conversacionActiva || !inputMensaje || !puedeEnviar) return;
-    if (envioEnCurso) {
+    const sinConexion = !navigator.onLine || !socketService.estaConectado();
+
+    if (envioEnCurso && !sinConexion) {
       mostrarError('El mensaje anterior todavía se está enviando.');
       return;
     }
@@ -1492,14 +1585,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       await multimodalFeedback.error();
       return;
     }
-    const reintentoExistente = mensajesPendientes.find(item =>
-      item.conversacionId === conversacionActiva?.id && item.contenido === contenido && item.archivo === null
-    );
-    if (reintentoExistente) {
-      if (reintentoExistente.estado === 'error') await reintentarMensaje(reintentoExistente);
-      else mostrarError('Este mensaje ya se está enviando.');
-      return;
-    }
+    // Cada envío del usuario es un mensaje independiente, incluso si el texto
+    // coincide con otro pendiente. Los reintentos reutilizan la clave original.
     const archivo = archivoActual;
     const esAudio = Boolean(archivo?.type.startsWith('audio/'));
     const texto = contenido || (esAudio ? 'Audio de voz' : `Archivo adjunto: ${archivo?.name || 'archivo'}`);
@@ -1514,6 +1601,17 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     };
     mensajesPendientes.push(pendiente);
     guardarPendientes();
+
+    if (sinConexion) {
+      inputMensaje.value = '';
+      guardarBorrador();
+      actualizarContador();
+      if (archivo) limpiarArchivoSeleccionado(archivo);
+      renderizarMensajes();
+      mostrarError('Mensaje guardado como pendiente. Puedes seguir enviando; se enviará automáticamente al recuperar la conexión.');
+      return;
+    }
+
     await ejecutarEnvio(pendiente);
   }
 
