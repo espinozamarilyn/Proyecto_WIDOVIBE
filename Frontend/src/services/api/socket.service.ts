@@ -63,19 +63,15 @@ class SocketService {
       transports: ["websocket", "polling"],
       withCredentials: true,
       reconnection: true,
-      reconnectionAttempts: 10,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
+      reconnectionDelayMax: 10000,
+      randomizationFactor: 0.5,
       timeout: 10000,
     });
 
     this.socket.on("connect", () => {
       console.log("Conectado al servidor de mensajes:", this.socket?.id);
-
-      if (this.conversacionActiva) {
-        this.socket?.emit("conversacion:unirse", {
-          conversacionId: this.conversacionActiva,
-        });
-      }
     });
 
     this.socket.on("connect_error", (error) => {
@@ -97,15 +93,59 @@ class SocketService {
     return this.socket?.connected ?? false;
   }
 
-  unirseConversacion(conversacionId: string): void {
-    if (!conversacionId) return;
+  unirseConversacion(conversacionId: string): Promise<void> {
+    if (!conversacionId) {
+      return Promise.reject(
+        new Error("El ID de la conversación es obligatorio.")
+      );
+    }
 
     this.conversacionActiva = conversacionId;
 
-    if (!this.socket?.connected) return;
+    const socket = this.socket;
 
-    this.socket.emit("conversacion:unirse", {
-      conversacionId,
+    if (!socket?.connected) {
+      return Promise.reject(
+        new Error("No hay conexión con el servidor de mensajes.")
+      );
+    }
+
+    return new Promise((resolve, reject) => {
+      socket.timeout(10000).emit(
+        "conversacion:unirse",
+        { conversacionId },
+        (
+          error: Error | null,
+          respuesta: RespuestaSocket
+        ) => {
+          if (error) {
+            reject(
+              new Error("No se pudo confirmar la entrada a la conversación.")
+            );
+            return;
+          }
+
+          if (!respuesta) {
+            reject(
+              new Error("El servidor no confirmó la entrada a la conversación.")
+            );
+            return;
+          }
+
+          if (respuesta.evento !== "conversacion:unida") {
+            reject(
+              new Error(
+                typeof respuesta.mensaje === "string"
+                  ? respuesta.mensaje
+                  : "No se pudo ingresar a la conversación."
+              )
+            );
+            return;
+          }
+
+          resolve();
+        }
+      );
     });
   }
 
@@ -134,7 +174,7 @@ class SocketService {
       }
 
       const mensaje = await new Promise<Mensaje>((resolve, reject) => {
-        this.socket!.timeout(10000).emit(
+        this.socket!.timeout(45000).emit(
           "mensaje:enviar",
           datos,
           (error: Error | null, respuesta: RespuestaSocket) => {

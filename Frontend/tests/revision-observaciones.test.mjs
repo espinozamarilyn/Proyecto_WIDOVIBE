@@ -62,6 +62,23 @@ test('chats y canales reintentan texto al recuperar conexión sin cambiar la cla
   assert.match(service, /La clave de idempotencia ya fue utilizada con otro contenido/);
 });
 
+test('el chat encola varios mensajes offline, los reenvía en orden y mantiene el esqueleto de carga', async () => {
+  const chat = await readFront('src/pages/app/mensajes/index.astro');
+  const socket = await readFront('src/services/api/socket.service.ts');
+  assert.match(chat, /const sinConexion = !navigator\.onLine \|\| !socketService\.estaConectado\(\)/);
+  assert.match(chat, /mensajesPendientes\.push\(pendiente\)/);
+  assert.match(chat, /Puedes seguir enviando/);
+  assert.doesNotMatch(chat, /const reintentoExistente = mensajesPendientes\.find/);
+  assert.match(chat, /while \(navigator\.onLine && socketService\.estaConectado\(\) && conversacionActiva\)/);
+  assert.match(chat, /claveIdempotencia: pendiente\.clave/);
+  assert.match(chat, /window\.addEventListener\('online'/);
+  assert.match(chat, /socket\.on\('connect'/);
+  assert.match(socket, /timeout\(45000\)\.emit\(/);
+  assert.match(chat, /function mostrarEsqueletoHistorial/);
+  assert.match(chat, /chat-loading-bubble/);
+  assert.match(chat, /setAttribute\('aria-busy', 'true'\)/);
+});
+
 test('los archivos y las notas de voz no se marcan como persistidos cuando solo se guarda texto pendiente', async () => {
   const chat = await readFront('src/pages/app/mensajes/index.astro');
   const communities = await readFront('src/pages/app/comunidades/index.astro');
