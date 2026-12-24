@@ -1,0 +1,267 @@
+---
+import "../styles/global.css";
+import BrandLogo from "../components/common/BrandLogo.astro";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090909" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="description" content="La página que buscas no está disponible en Wydovibe." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Página no encontrada | Wydovibe</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("chatmod_tema");
+        const theme = saved === "oscuro" ? "dark" : "light";
+        const contrast = localStorage.getItem("wydovibe_contraste_alto") === "true";
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        document.documentElement.classList.toggle("high-contrast", contrast);
+        document.documentElement.dataset.theme = theme;
+      } catch {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+  </head>
+  <body>
+    <main class="not-found-page">
+      <div class="not-found-orb not-found-orb-one" aria-hidden="true"></div>
+      <div class="not-found-orb not-found-orb-two" aria-hidden="true"></div>
+
+      <div class="not-found-content">
+        <header class="not-found-header">
+          <BrandLogo href="/" size="landing" className="not-found-brand" />
+        </header>
+
+        <section class="not-found-card" aria-labelledby="not-found-title">
+          <div class="not-found-illustration" aria-hidden="true">
+            <div class="not-found-ring ring-one"></div>
+            <div class="not-found-ring ring-two"></div>
+            <div class="not-found-number">404</div>
+            <div class="not-found-spark spark-one"></div>
+            <div class="not-found-spark spark-two"></div>
+            <div class="not-found-spark spark-three"></div>
+          </div>
+
+          <p class="not-found-eyebrow">
+            <span class="not-found-status-dot"></span>
+            PÁGINA NO ENCONTRADA
+          </p>
+
+          <h1 id="not-found-title">Parece que te has desviado.</h1>
+          <p class="not-found-description">
+            No encontramos la página que estás buscando. Es posible que el enlace haya cambiado
+            o que la dirección esté escrita incorrectamente.
+          </p>
+
+          <nav class="not-found-actions" aria-label="Opciones de navegación">
+            <a class="not-found-button not-found-button-primary" href="/">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" />
+              </svg>
+              Ir al inicio
+            </a>
+            <a class="not-found-button not-found-button-secondary" href="/login/">
+              Iniciar sesión
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </nav>
+
+          <p class="not-found-help">¿Crees que esto es un error? Vuelve al inicio e inténtalo nuevamente.</p>
+        </section>
+
+        <footer class="not-found-footer">
+          <span>© 2026 Wydovibe</span>
+          <span class="not-found-footer-separator" aria-hidden="true">·</span>
+          <span>Conecta, crea y comparte.</span>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  :root {
+    --nf-bg: #f7f5fc;
+    --nf-card: rgb(255 255 255 / 88%);
+    --nf-card-border: rgb(124 58 237 / 11%);
+    --nf-text: #171323;
+    --nf-muted: #716b80;
+    --nf-soft: #eee8f8;
+    --nf-primary: #7c3aed;
+    --nf-primary-hover: #6d28d9;
+    --nf-shadow: 0 28px 90px rgb(49 25 82 / 10%);
+  }
+
+  :root.dark {
+    --nf-bg: #080808;
+    --nf-card: rgb(17 17 17 / 90%);
+    --nf-card-border: rgb(179 76 255 / 18%);
+    --nf-text: #f7f4fb;
+    --nf-muted: #aaa3b5;
+    --nf-soft: #21152d;
+    --nf-primary: #b34cff;
+    --nf-primary-hover: #c477ff;
+    --nf-shadow: 0 28px 90px rgb(0 0 0 / 42%);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--nf-text);
+    background: var(--nf-bg);
+  }
+
+  .not-found-page {
+    position: relative;
+    display: grid;
+    min-height: 100vh;
+    overflow: hidden;
+    place-items: center;
+    padding: 34px 22px 24px;
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse at 50% 38%, rgb(147 51 234 / 9%), transparent 43%),
+      var(--nf-bg);
+  }
+
+  .not-found-page::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: linear-gradient(rgb(130 95 170 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(130 95 170 / 4%) 1px, transparent 1px);
+    background-size: 46px 46px;
+    content: "";
+    mask-image: radial-gradient(ellipse at center, black, transparent 78%);
+  }
+
+  .dark .not-found-page { background-color: #080808; }
+
+  .not-found-orb {
+    position: absolute;
+    z-index: -1;
+    width: 340px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(85px);
+    opacity: .17;
+    pointer-events: none;
+  }
+
+  .not-found-orb-one { top: -180px; left: -100px; background: #9b5de5; }
+  .not-found-orb-two { right: -140px; bottom: -190px; background: #d946ef; }
+  .not-found-content { width: min(100%, 760px); text-align: center; }
+  .not-found-header { display: flex; justify-content: center; margin-bottom: 26px; }
+  .not-found-brand { transform: scale(.76); transform-origin: center; }
+
+  .not-found-card {
+    padding: clamp(30px, 6vw, 58px) clamp(22px, 6vw, 66px) 42px;
+    border: 1px solid var(--nf-card-border);
+    border-radius: 32px;
+    background: var(--nf-card);
+    box-shadow: var(--nf-shadow);
+    backdrop-filter: blur(18px);
+  }
+
+  .not-found-illustration {
+    position: relative;
+    display: grid;
+    width: 220px;
+    height: 150px;
+    margin: 0 auto 22px;
+    place-items: center;
+  }
+
+  .not-found-number {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(5.2rem, 16vw, 8.4rem);
+    font-weight: 950;
+    letter-spacing: -.095em;
+    line-height: 1;
+    color: transparent;
+    background: linear-gradient(135deg, #a855f7 10%, #7c3aed 52%, #ec4899 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    filter: drop-shadow(0 12px 22px rgb(124 58 237 / 17%));
+  }
+
+  .not-found-ring {
+    position: absolute;
+    border: 1px solid rgb(168 85 247 / 24%);
+    border-radius: 50%;
+    transform: rotate(-18deg);
+  }
+
+  .ring-one { width: 210px; height: 82px; }
+  .ring-two { width: 176px; height: 112px; transform: rotate(42deg); border-color: rgb(236 72 153 / 19%); }
+  .not-found-spark { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #c084fc; box-shadow: 0 0 18px #a855f7; }
+  .spark-one { top: 20px; left: 30px; }
+  .spark-two { top: 22px; right: 25px; width: 5px; height: 5px; background: #f0abfc; }
+  .spark-three { right: 42px; bottom: 17px; width: 4px; height: 4px; }
+
+  .not-found-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    color: var(--nf-primary);
+    font-size: .72rem;
+    font-weight: 850;
+    letter-spacing: .16em;
+  }
+
+  .not-found-status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgb(168 85 247 / 12%); }
+  .not-found-card h1 { margin: 0; color: var(--nf-text); font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 850; letter-spacing: -.045em; line-height: 1.15; }
+  .not-found-description { max-width: 500px; margin: 15px auto 0; color: var(--nf-muted); font-size: 1rem; line-height: 1.75; }
+  .not-found-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+
+  .not-found-button {
+    display: inline-flex;
+    min-height: 49px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 21px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    font-size: .92rem;
+    font-weight: 750;
+    text-decoration: none;
+    transition: transform .18s ease, background .18s ease, border-color .18s ease;
+  }
+
+  .not-found-button:hover { transform: translateY(-2px); }
+  .not-found-button:focus-visible { outline: 3px solid #c084fc; outline-offset: 3px; }
+  .not-found-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .not-found-button-primary { color: white; background: var(--nf-primary); box-shadow: 0 8px 22px rgb(124 58 237 / 22%); }
+  .not-found-button-primary:hover { background: var(--nf-primary-hover); }
+  .not-found-button-secondary { color: var(--nf-text); border-color: var(--nf-card-border); background: var(--nf-soft); }
+  .not-found-button-secondary:hover { border-color: var(--nf-primary); }
+  .not-found-help { margin: 26px 0 0; color: var(--nf-muted); font-size: .82rem; line-height: 1.6; }
+  .not-found-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; color: var(--nf-muted); font-size: .78rem; }
+  .not-found-footer-separator { color: var(--nf-primary); }
+
+  @media (max-width: 520px) {
+    .not-found-page { padding: 25px 14px 20px; }
+    .not-found-card { border-radius: 24px; }
+    .not-found-illustration { transform: scale(.88); margin-top: -8px; margin-bottom: 12px; }
+    .not-found-actions { flex-direction: column; }
+    .not-found-button { width: 100%; }
+    .not-found-brand { transform: scale(.66); margin-top: -8px; margin-bottom: -8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
